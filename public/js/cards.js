@@ -16,6 +16,17 @@ Object.assign(BN, {
   'Light cream': 'হালকা ক্রিম',
   'Weekday': 'বার',
   'Date': 'তারিখ',
+  'Sunset sky': 'গোধূলির আকাশ',
+  'Sunset sky card': 'গোধূলির আকাশ কার্ড',
+  'Watch one short ad to use the Sunset sky card for 30 days.': 'একটি ছোট বিজ্ঞাপন দেখলে গোধূলির আকাশ কার্ডটি ৩০ দিন ব্যবহার করতে পারবেন।',
+  'Watch ad': 'বিজ্ঞাপন দেখুন',
+  'The Sunset sky card is open until {0}.': 'গোধূলির আকাশ কার্ডটি {0} পর্যন্ত খোলা।',
+  'The Sunset sky card is ready.': 'গোধূলির আকাশ কার্ডটি এখন ব্যবহার করতে পারেন।',
+  'The ad was closed early. You can try again any time.': 'বিজ্ঞাপনটি আগেই বন্ধ হয়ে গেছে। যখন খুশি আবার চেষ্টা করতে পারেন।',
+  'No ad is available now. The card is open for you anyway.': 'এখন কোনো বিজ্ঞাপন নেই। তবু কার্ডটি আপনার জন্য খুলে দেওয়া হলো।',
+  'Ad choices': 'বিজ্ঞাপনের পছন্দ',
+  'There is nothing to choose in your country.': 'আপনার দেশে বেছে নেওয়ার কিছু নেই।',
+  'There are no ads unless you choose to watch one.': 'আপনি নিজে দেখতে না চাইলে কোনো বিজ্ঞাপন নেই।',
   'Picture saved': 'ছবি রাখা হয়েছে',
   'Could not make the card. Please try again.': 'কার্ড তৈরি হয়নি। আবার চেষ্টা করুন।'
 });
@@ -52,7 +63,7 @@ async function sendCard(blob, saveFile) {
   return saveFile(filename, blob, T('Picture saved'));
 }
 
-function installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile, today, clock, currentCity, duaInfo, SKYLINE, ARCH, SKY }) {
+function installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile, save, today, clock, currentCity, duaInfo, SKYLINE, ARCH, SKY }) {
   const cardButton = id => `<button data-act="card" data-v="${esc(id)}">${ic('share')}${T('Share a card')}</button>`;
   const cardActions = () => `<div class="acts card-links">${cardButton('month')}<button data-act="printMonth">${T('Print timetable')}</button></div>`;
   const webView = () => /Android.*; wv\)/i.test(navigator.userAgent) || typeof window.print !== 'function';
@@ -90,7 +101,8 @@ function installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile
       <label>${T('Your name (optional)')}<input type="text" data-card="name" autocomplete="off" maxlength="40" dir="auto" value="${esc(editor.name)}"></label>
       <canvas width="1080" height="1080" role="img"></canvas>
       ${choice('size', T('Size'), { square: T('Square'), story: T('Story') })}
-      ${choice('look', T('Look'), { dark: T('Night green'), light: T('Light cream') })}
+      ${choice('look', T('Look'), { dark: T('Night green'), light: T('Light cream'), sunset: T('Sunset sky') })}
+      <div class="sunset-offer"></div>
       <button class="wide solid" data-act="sendCard" disabled>${ic('share')}${T('Share')}</button>
       ${webView() ? `<p class="note">${T('You can share the timetable as a picture and print it from another app.')}</p>` : ''}
     </div>`;
@@ -102,7 +114,31 @@ function installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile
     editor[key] = e.target.value.slice(0, 40);
     update();
   });
+  // One extra design. In the Android app it opens with an ad people choose to watch. Everywhere else it is simply there.
+  const locked = () => window.nativeAd?.on && !(S.sunset > Date.now());
+  let adBusy = false;
+  const offer = () => locked() ? `<p>${T('Watch one short ad to use the Sunset sky card for 30 days.')}</p><button data-act="watchAd" data-key="watch-ad" ${adBusy ? 'disabled' : ''}>${adBusy ? T('Loading…') : T('Watch ad')}</button>`
+    : `<p>${T`The Sunset sky card is open until ${fmtDate(new Date(S.sunset).toISOString().slice(0, 10), { day: 'numeric', month: 'long' })}.`}</p>`;
+  const adSettings = () => window.nativeAd?.on ? `<h3>${T('Sunset sky card')}</h3><div class="ad-offer">${offer()}</div><button data-act="adChoices">${T('Ad choices')}</button>` : '';
+  const showOffers = () => sheet.querySelectorAll('.ad-offer').forEach(el => { el.innerHTML = offer(); });
+  ACT.watchAd = async () => {
+    if (adBusy) return;
+    adBusy = true; showOffers();
+    const result = await window.nativeAd.watch();
+    adBusy = false;
+    // If Google has no ad to show, the design opens anyway.
+    if (result !== 'closed') { S.sunset = Date.now() + 30 * 864e5; save(); }
+    toast(result === 'earned' ? T('The Sunset sky card is ready.') : result === 'closed' ? T('The ad was closed early. You can try again any time.') : T('No ad is available now. The card is open for you anyway.'));
+    showOffers();
+    if (result !== 'closed' && editor) sheet.querySelector('[data-p=look][data-v=sunset]')?.click();
+  };
+  ACT.adChoices = async () => { if (!await window.nativeAd.choices()) toast(T('There is nothing to choose in your country.')); };
   ACT.cardChoice = (v, b) => {
+    if (b.dataset.p === 'look') {
+      const box = $('.sunset-offer', sheet), ask = v === 'sunset' && locked();
+      box.innerHTML = ask ? `<div class="ad-offer">${offer()}</div>` : '';
+      if (ask) return box.scrollIntoView({ block: 'nearest' });
+    }
     editor[b.dataset.p] = v;
     for (const el of b.parentNode.children) el.setAttribute('aria-pressed', el === b);
     update();
@@ -153,7 +189,7 @@ function installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile
       if (version === revision) toast(T('Could not make the card. Please try again.'));
     }
   }
-  return { cardActions, cardButton };
+  return { cardActions, cardButton, adSettings };
 }
 
 // Break only at spaces. Narrow the measure until the lines balance without adding a line.
@@ -178,13 +214,14 @@ function cardLines(ctx, text, width) {
 }
 
 function drawCard(canvas, type, look, data, { arch, frame, skyline, SKY }) {
-  const c = canvas.getContext('2d'), h = canvas.height, tall = h > 1080, light = look === 'light', month = type === 'month';
+  const c = canvas.getContext('2d'), h = canvas.height, tall = h > 1080, month = type === 'month';
+  const tone = (light, dark, sunset) => look === 'light' ? light : look === 'sunset' ? sunset : dark;
   const rtl = !!language().rtl;
-  const ink = light ? '#103d31' : '#fff9e9', accent = light ? '#20694e' : '#bce9ac';
-  const base = light ? '#164d3c' : '#031f19', sky = c.createLinearGradient(0, 0, 0, h);
-  sky.addColorStop(0, light ? '#fff5d7' : '#05291f');
-  sky.addColorStop(.58, light ? '#fffbed' : '#0e4635');
-  sky.addColorStop(1, light ? '#f4dda8' : '#266651');
+  const ink = tone('#103d31', '#fff9e9', '#fff6e6'), accent = tone('#20694e', '#bce9ac', '#ffdc96');
+  const base = tone('#164d3c', '#031f19', '#1d0f24'), sky = c.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, tone('#fff5d7', '#05291f', '#241a45'));
+  sky.addColorStop(.58, tone('#fffbed', '#0e4635', '#7d3347'));
+  sky.addColorStop(1, tone('#f4dda8', '#266651', '#a84f38'));
   c.fillStyle = sky; c.fillRect(0, 0, 1080, h);
   c.textAlign = 'center';
   const font = (size, weight) => `${weight} ${size}px Atkinson, Bangla, Scheherazade, sans-serif`;
@@ -203,7 +240,7 @@ function drawCard(canvas, type, look, data, { arch, frame, skyline, SKY }) {
     c.restore();
   }
   function moon(x, y, r) {
-    c.save(); c.translate(x, y); c.scale(r, r); c.fillStyle = light ? accent : '#fff1cb';
+    c.save(); c.translate(x, y); c.scale(r, r); c.fillStyle = tone(accent, '#fff1cb', '#ffe9b8');
     c.fill(new Path2D('M.11 -1A1 1 0 1 0 .99 .18A.81 .81 0 0 1 .11 -1'));
     c.restore();
     star(x + r * .64, y - r * .55, r * .3);
@@ -211,9 +248,9 @@ function drawCard(canvas, type, look, data, { arch, frame, skyline, SKY }) {
   function horizon() {
     const depth = month ? (tall ? 175 : 95) : (tall ? 415 : 236);
     c.save(); c.translate(0, h - depth); c.scale(1080 / 390, depth / 90);
-    c.fillStyle = light ? '#dfce9e' : '#52846b';
+    c.fillStyle = tone('#dfce9e', '#52846b', '#8a3b3f');
     c.fill(new Path2D('M0 56Q70 44 201 65T390 40V90H0Z'));
-    c.fillStyle = light ? '#89a988' : '#235342';
+    c.fillStyle = tone('#89a988', '#235342', '#4f2238');
     c.fill(new Path2D('M0 70Q200 28 390 66V90H0Z'));
     c.fillStyle = base;
     if (month) {
@@ -236,8 +273,8 @@ function drawCard(canvas, type, look, data, { arch, frame, skyline, SKY }) {
     columns.forEach((text, j) => line(text, xs[j], top - (tall ? 38 : 21), tall ? 28 : 21, 650, accent, widths[j]));
     rows.forEach((row, i) => {
       const y = top + i * step;
-      if (i % 2 === 0) { c.fillStyle = light ? '#1764420d' : '#ffffff0b'; c.fillRect(31, y, 1018, step); }
-      if (i % 5 === 0) { c.fillStyle = light ? '#20694e60' : '#bce9ac70'; c.fillRect(31, y, 1018, 1.5); }
+      if (i % 2 === 0) { c.fillStyle = tone('#1764420d', '#ffffff0b', '#ffffff12'); c.fillRect(31, y, 1018, step); }
+      if (i % 5 === 0) { c.fillStyle = tone('#20694e60', '#bce9ac70', '#ffdc9670'); c.fillRect(31, y, 1018, 1.5); }
       row.forEach((text, j) => {
         const fast = j === 3 || j === 7;
         line(text, xs[j], y + step / 2, tall ? 30 : 20, fast || !j ? 750 : 500, fast ? accent : ink, widths[j]);
@@ -251,7 +288,7 @@ function drawCard(canvas, type, look, data, { arch, frame, skyline, SKY }) {
   const crown = tall ? 408 : 205;
   for (const inset of [35, 49]) {
     c.save(); c.translate(inset, inset); c.scale((1080 - 2 * inset) / 60, crown / 32);
-    c.strokeStyle = light ? '#20694e55' : '#bce9ac55'; c.lineWidth = .18;
+    c.strokeStyle = tone('#20694e55', '#bce9ac55', '#ffdc9655'); c.lineWidth = .18;
     c.stroke(frame); c.restore();
   }
   const y = tall ? 262 : 148;
@@ -268,7 +305,7 @@ function drawCard(canvas, type, look, data, { arch, frame, skyline, SKY }) {
     line(data.city, 540, tall ? 482 : 294, tall ? 115 : 88, 700);
     line(data.date, 540, tall ? 606 : 387, tall ? 49 : 39, 500, accent);
     const middle = tall ? 1100 : 638;
-    c.fillStyle = light ? '#20694e55' : '#bce9ac55';
+    c.fillStyle = tone('#20694e55', '#bce9ac55', '#ffdc9655');
     c.fillRect(539, middle - (tall ? 260 : 141), 2, tall ? 520 : 302);
     const timeSize = tall ? 108 : 82;
     c.font = font(timeSize, 700);

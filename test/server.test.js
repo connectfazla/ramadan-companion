@@ -21,7 +21,7 @@ async function setup(t, send = async () => {}, { files, ...env } = {}) {
   const saved = process.env;
   let app;
   try {
-    process.env = { ...saved, ANDROID_PACKAGE: '', ANDROID_CERT_SHA256: '', ADSENSE_PUBLISHER: '', ...env };
+    process.env = { ...saved, ANDROID_PACKAGE: '', ANDROID_CERT_SHA256: '', ...env };
     app = createApp({ dir, send, publicDir });
   } finally { process.env = saved; }
   await new Promise(resolve => app.server.listen(0, '127.0.0.1', resolve));
@@ -185,14 +185,14 @@ const android = { ANDROID_PACKAGE: 'org.example.ramadan', ANDROID_CERT_SHA256: '
 test('Play files default to 404 and reject partial or malformed settings', async t => {
   for (const env of [
     {},
-    { ANDROID_PACKAGE: android.ANDROID_PACKAGE, ADSENSE_PUBLISHER: 'pub-123456789012345' },
-    { ANDROID_CERT_SHA256: android.ANDROID_CERT_SHA256, ADSENSE_PUBLISHER: 'pub-12345678901234567' },
-    { ...android, ANDROID_PACKAGE: 'org.3bad', ADSENSE_PUBLISHER: 'pub-1234567890123456, OTHER' },
-    { ...android, ANDROID_CERT_SHA256: android.ANDROID_CERT_SHA256 + ',AA:BB', ADSENSE_PUBLISHER: 'ca-pub-1234567890123456' },
+    { ANDROID_PACKAGE: android.ANDROID_PACKAGE },
+    { ANDROID_CERT_SHA256: android.ANDROID_CERT_SHA256 },
+    { ...android, ANDROID_PACKAGE: 'org.3bad' },
+    { ...android, ANDROID_CERT_SHA256: android.ANDROID_CERT_SHA256 + ',AA:BB' },
     { ...android, ANDROID_CERT_SHA256: 'GG'.repeat(32) }
   ]) {
     const { origin } = await setup(t, undefined, env);
-    for (const path of [links, '/ads.txt']) assert.equal((await fetch(origin + path)).status, 404);
+    assert.equal((await fetch(origin + links)).status, 404);
   }
 });
 
@@ -208,17 +208,7 @@ test('Digital Asset Links serves one or several normalized Android signing certi
       target: { namespace: 'android_app', package_name: android.ANDROID_PACKAGE,
         sha256_cert_fingerprints: [Array(32).fill('AB').join(':'), second].slice(0, certs.length) }
     }]);
-    assert.equal((await fetch(origin + '/ads.txt')).status, 404);
   }
-});
-
-test('ads.txt uses only the configured AdSense publisher and Google seller ID', async t => {
-  const { origin } = await setup(t, undefined, { ADSENSE_PUBLISHER: 'pub-1234567890123456' });
-  const response = await fetch(origin + '/ads.txt');
-  assert.equal(response.status, 200);
-  assert.match(response.headers.get('content-type'), /^text\/plain/);
-  assert.equal(await response.text(), 'google.com, pub-1234567890123456, DIRECT, f08c47fec0942fa0\n');
-  assert.equal((await fetch(origin + links)).status, 404);
 });
 
 test('OTF fonts use font/otf and are served unchanged', async t => {

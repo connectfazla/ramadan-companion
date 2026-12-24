@@ -7,7 +7,15 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Real ids come from GitHub repository variables. Debug builds always use Google's public test ids.
+// Without real ids a release has no ad at all. The sample app id only stops the consent library from failing.
+def sampleApp = "ca-app-pub-3940256099942544~3347511713"
+def realApp = System.getenv("ADMOB_APP_ID") ?: "", realAd = System.getenv("ADMOB_REWARDED_ID") ?: ""
+def adsReady = realApp ==~ /ca-app-pub-\d{16}~\d{10}/ && realAd ==~ /ca-app-pub-\d{16}\/\d{10}/
+if (!adsReady && (realApp || realAd)) throw new GradleException("ADMOB_APP_ID and ADMOB_REWARDED_ID must both be real AdMob ids")
+
 android {
+    buildFeatures { buildConfig = true }
     namespace = "io.github.connectfazla.ramadancompanion"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
@@ -34,7 +42,15 @@ android {
         }
     }
     buildTypes {
+        debug {
+            manifestPlaceholders = [admobAppId: sampleApp]
+            buildConfigField "String", "ADMOB_APP_ID", "\"$sampleApp\""
+            buildConfigField "String", "ADMOB_REWARDED_ID", '"ca-app-pub-3940256099942544/5224354917"'
+        }
         release {
+            manifestPlaceholders = [admobAppId: adsReady ? realApp : sampleApp]
+            buildConfigField "String", "ADMOB_APP_ID", "\"$realApp\""
+            buildConfigField "String", "ADMOB_REWARDED_ID", "\"$realAd\""
             signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -48,6 +64,8 @@ dependencies {
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
+    implementation "com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk:1.7.0"
+    implementation "com.google.android.ump:user-messaging-platform:4.0.0"
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

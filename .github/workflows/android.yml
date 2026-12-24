@@ -61,6 +61,8 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ADMOB_APP_ID: ${{ vars.ADMOB_APP_ID }}
+          ADMOB_REWARDED_ID: ${{ vars.ADMOB_REWARDED_ID }}
         run: |
           set -euo pipefail
           for key in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
@@ -106,7 +108,12 @@ jobs:
   smoke:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        # Releases and android-test branches also run on older phones.
+        api: ${{ fromJSON(github.ref == 'refs/heads/main' && '[36]' || '[26, 30, 33, 34, 36]') }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -123,7 +130,7 @@ jobs:
       - name: Start the installed app offline
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 36
+          api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           disable-animations: true
@@ -132,7 +139,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v6
         with:
-          name: android-smoke
+          name: android-smoke-${{ matrix.api }}
           path: smoke/
           if-no-files-found: warn
           retention-days: 7

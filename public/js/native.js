@@ -57,6 +57,14 @@ if (Android) {
     }
   };
 
+  // The one ad in the app, shown only after a tap on Watch ad
+  window.nativeAd = {
+    on: false,
+    watch: () => Ramadan.watchAd().then(r => r.result, () => 'none'),
+    choices: () => Ramadan.adChoices().then(r => r.needed, () => false)
+  };
+  Ramadan.adStatus?.().then(r => { nativeAd.on = r.on; }, () => {});
+
   // Use the city's real day even while the sample Ramadan clock is on screen.
   function widget(clock) {
     const { n, cc, tz } = S.place, today = cityDate(Date.now(), tz);

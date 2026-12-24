@@ -463,7 +463,7 @@ function remindSheet() {
   const act = Push.controls?.() ?? {
     preview: `<h3>${T('Turn on')}</h3><p>${T('Notifications start working when this app is on its own web address. This preview link cannot send them.')}</p>`,
     'install-ios': `<h3>${T('First, add the app to your Home Screen')}</h3>${steps([T('Tap the <b>Share</b> button in Safari.'), T('Choose <b>Add to Home Screen</b>, then <b>Add</b>.'), T('Open <b>Ramadan</b> from your Home Screen and come back here.')])}<p class="note">${T('iPhone allows notifications only from the Home Screen app.')}</p>`,
-    none: /Android/.test(navigator.userAgent) && !inPlay ? `<h3>${T('Get alarms on this phone')}</h3><p>${T('The Android app has its own alarms. They work without internet.')}</p><p><a class="btn solid wide" href="https://github.com/connectfazla/ramadan-companion/releases/latest">${T('Get the Android app')}</a></p>`
+    none: /Android/.test(navigator.userAgent) ? `<h3>${T('Get alarms on this phone')}</h3><p>${T('The Android app has its own alarms. They work without internet.')}</p><p><a class="btn solid wide" href="https://github.com/connectfazla/ramadan-companion/releases/latest">${T('Get the Android app')}</a></p>`
       : `<h3>${T('Turn on')}</h3><p>${T('This browser cannot get notifications right now. Use the calendar alarms below, or open the app in Chrome or Safari.')}</p>`,
     blocked: `<h3>${T('Notifications are blocked')}</h3><p>${T('Open your phone settings, find this app or your browser, and allow notifications. Then come back here.')}</p>`,
     ready: `${Push.installEvent ? `<button class="wide" data-act="install">${T('Add to Home Screen')}</button>` : ''}<button class="solid wide" data-act="push-on">${ic('bell')}${T('Turn on notifications')}</button><p class="note">${T('To send them, our server keeps your reminder times and your browser’s push address. It never gets your city or your trackers. You can turn this off at any time.')}</p>`,
@@ -486,7 +486,8 @@ function setSheet() {
    <div class="pick" role="group" aria-label="${T('Look')}"><b>${T('Look')}</b><div class="seg">${[['dark', 'Dark'], ['light', 'Light']].map(([v, l]) => `<button data-act="theme" data-v="${v}" data-key="look-${v}" aria-pressed="${S.theme === v}">${T(l)}</button>`).join('')}</div></div>
    <label class="tog"><span><b>${T('24-hour clock')}</b><small>${T('Show 17:50 instead of 5:50 pm')}</small></span><input type="checkbox" role="switch" id="h24" data-set="h24" ${S.h24 ? 'checked' : ''}></label>
    <h3>${T('Your data')}</h3><p>${T('Your trackers are saved only on this device.')}</p><div class="step">${dl.save ? `<button data-act="backup">${T('Save a backup')}</button>` : ''}<button data-act="restore">${T('Open a backup')}</button><button data-act="wipe">${V.wipe ? T('Tap again to delete all') : T('Delete everything')}</button></div><input type="file" id="file" accept=".json" hidden>
-   <h3>${T('About')}</h3><p>${T('Free and open source. No account.')} ${adsOn(inPlay) ? T('This Play Store version shows one small ad to pay for the reminder server.') : T('No ads and no tracking.')} ${T('City data from GeoNames.')}</p><p class="about"><a href="privacy.html">${T('Privacy')}</a> <a href="terms.html">${T('Terms of use')}</a> <a href="notices.html">${T('Credits')}</a> <a href="https://github.com/connectfazla/ramadan-companion">${T('Source code')}</a></p>`;
+   ${adSettings()}
+   <h3>${T('About')}</h3><p>${T('Free and open source. No account.')} ${window.nativeAd?.on ? T('There are no ads unless you choose to watch one.') : T('No ads and no tracking.')} ${T('City data from GeoNames.')}</p><p class="about"><a href="privacy.html">${T('Privacy')}</a> <a href="terms.html">${T('Terms of use')}</a> <a href="notices.html">${T('Credits')}</a> <a href="https://github.com/connectfazla/ramadan-companion">${T('Source code')}</a></p>`;
 }
 
 // ---------- Draw ----------
@@ -502,8 +503,6 @@ function draw() {
     document.title = T('Ramadan 2027: Sehri and Iftar Time, Quran, Duas');
     $('meta[name=apple-mobile-web-app-title]').content = T('Ramadan');
     $('#tabs').setAttribute('aria-label', T('Main'));
-    $('#ad').setAttribute('aria-label', T('Advertisement'));
-    if ($('#ad small')) $('#ad small').textContent = T('Advertisement');
     if (!inFrame) navigator.serviceWorker?.controller?.postMessage({ lang: S.lang });
   }
   const root = document.documentElement, sky = tab() === 'today' && skyNow(phase()).color;
@@ -514,7 +513,6 @@ function draw() {
    ${S.mode === 'preview' ? `<div class="demo"><span>${T('Preview with sample entries')}</span><label class="vh" for="slot">${T('Time of day')}</label><select id="slot" data-set="slot">${[['sahari', 'Before sehri'], ['day', 'While fasting'], ['iftar', 'At iftar'], ['night', 'At night'], ['now', 'My time now']].map(([v, l]) => `<option value="${v}" ${S.slot === v ? 'selected' : ''}>${T(l)}</option>`).join('')}</select><button data-act="mode" data-v="real">${T('Exit')}</button></div>` : ''}`;
   $('#main').innerHTML = VIEWS[t]();
   $('#main').dataset.v = t;
-  showAd(t);
   if (t === 'quran' && !QURAN) loadQuran().then(() => { if ($('#qlist')) $('#qlist').innerHTML = surahList(); }, () => { if ($('#qlist')) $('#qlist').innerHTML = `<p>${T('The Quran did not load. Check your internet, then open this tab again.')}</p>`; });
   $('#tabs').innerHTML = TABS.map(([v, l]) => `<a href="#${v}" ${v === t ? 'aria-current="page"' : ''}>${ic(v)}<span>${T(l)}</span></a>`).join('');
   if (openDays.length) document.querySelectorAll('.month details').forEach((el, i) => el.open = openDays[i]);
@@ -525,16 +523,6 @@ function draw() {
   const st = $('#strip'); if (st) st.scrollLeft = sx ?? (language().rtl ? -1e5 : 1e5);
   if (isBn() && S.place.cc === 'BD' && !bnCity(S.place.n, 'BD') && !CITIES) loadCities().then(draw);
   lastKey = tickKey();
-}
-// ---------- Play Store ad spot (off until both ids in js/tools.js are filled in) ----------
-let inPlay = document.referrer.startsWith('android-app://');
-try { if (inPlay) sessionStorage.play = 1; else inPlay = !!sessionStorage.play; } catch {}
-function showAd(t) {
-  const el = $('#ad'), on = adsOn(inPlay) && S.mode === 'real' && AD_TABS.includes(t); el.hidden = !on;
-  if (!on || el.dataset.on) return; // loaded once, so taps never reload it
-  el.dataset.on = 1; el.innerHTML = `<small>${T('Advertisement')}</small><ins class="adsbygoogle" data-ad-client="${AD.client}" data-ad-slot="${AD.slot}"></ins>`;
-  const j = document.createElement('script'); j.async = true; j.crossOrigin = 'anonymous'; j.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=' + AD.client; document.head.append(j);
-  (window.adsbygoogle ||= []).push({});
 }
 let lastKey = '';
 const tickKey = () => {
@@ -617,7 +605,7 @@ const ACT = {
 };
 const guide = makeGuide({ $, esc, ic, head, openSheet, drawSheet, sheet, ACT, save, draw, now, today, clock, count, plain, duaInfo, PRAYERS });
 Object.assign(ACT, guide.actions);
-const { cardActions, cardButton } = installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile, today, clock, currentCity, duaInfo, SKYLINE, ARCH, SKY });
+const { cardActions, cardButton, adSettings } = installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile, save, today, clock, currentCity, duaInfo, SKYLINE, ARCH, SKY });
 document.addEventListener('click', e => {
   if (e.target === sheet) {
     const r = sheet.getBoundingClientRect();

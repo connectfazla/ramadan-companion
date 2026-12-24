@@ -3,6 +3,8 @@
   "appName": "Ramadan: Sehri, Iftar & Quran",
   "webDir": "public",
   "backgroundColor": "#06170f",
+  "android": { "minWebViewVersion": 123 },
+  "server": { "errorPath": "update.html" },
   "plugins": {
     "SystemBars": { "style": "DARK", "insetsHandling": "native" },
     "LocalNotifications": { "smallIcon": "ic_notification", "iconColor": "#0f3f2c" }

@@ -53,6 +53,27 @@ public class RamadanPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void adStatus(PluginCall call) {
+        call.resolve(new JSObject().put("on", OptionalAd.available()));
+    }
+
+    @PluginMethod
+    public void watchAd(PluginCall call) {
+        if (!OptionalAd.available()) {
+            call.resolve(new JSObject().put("result", "none"));
+            return;
+        }
+        getActivity().runOnUiThread(() ->
+            OptionalAd.show(getActivity(), result -> call.resolve(new JSObject().put("result", result))));
+    }
+
+    @PluginMethod
+    public void adChoices(PluginCall call) {
+        getActivity().runOnUiThread(() ->
+            OptionalAd.choices(getActivity(), needed -> call.resolve(new JSObject().put("needed", needed))));
+    }
+
+    @PluginMethod
     public void print(PluginCall call) {
         getActivity().runOnUiThread(() -> {
             try {

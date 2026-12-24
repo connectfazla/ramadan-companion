@@ -81,7 +81,7 @@ dialog{scroll-padding-top:72px;border:0;padding:0 18px 28px;background:var(--bg)
 .q-say{text-align:center;font-size:1.25rem;margin-top:8px}.dial{display:block;width:min(300px,100%);margin:12px auto}.dial circle{fill:var(--card);stroke:var(--line);stroke-width:1.5}.dial #dial{transform-origin:100px 104px}.dial text{font:700 13px Atkinson,Bangla,sans-serif;fill:var(--soft);text-anchor:middle}.dial .top,.dial .hand{fill:var(--g)}.dial .kaaba{fill:var(--ink)}.dial .band{fill:#d9b64a}.dial .hub{fill:var(--bg);stroke:var(--g)}
 .mid{text-align:center;justify-content:center}.ar.mid{text-align:center}.bead{display:grid!important;place-content:center;justify-items:center;width:min(230px,70%);aspect-ratio:1;margin:18px auto;border-radius:50%;background:var(--g);border:0;color:var(--on);user-select:none}.bead b{font-size:4rem;line-height:1;font-variant-numeric:tabular-nums}.bead small{color:inherit;font-size:1.0625rem}
 input[data-z]{width:100%;min-height:48px;padding:8px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card)}.zout{margin-top:20px}@media(min-height:640px){@container (width > 18em){.zout{position:sticky;bottom:0}}}
-#ad{max-width:360px;margin:0 auto 20px;padding:0 16px;text-align:center}#ad small{display:block}#ad ins{display:block;width:100%;height:100px;overflow:hidden}
+.ad-offer{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}.ad-offer p{flex:1 1 200px;margin:0}
 .about{display:flex;gap:20px;margin-top:4px}.about a{color:var(--g);padding:10px 0}
 .words{flex-wrap:wrap}.words button{flex:1 0 auto;padding:6px 4px;font-size:.875rem;overflow-wrap:normal}
 .nw{display:inline-block;max-width:100%}

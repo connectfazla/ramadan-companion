@@ -18,7 +18,7 @@ const LATE = 10 * 6e4; // a reminder more than 10 minutes late is dropped, not s
 
 const compress = promisify(gzip);
 
-function playFiles({ ANDROID_PACKAGE: name, ANDROID_CERT_SHA256: certs, ADSENSE_PUBLISHER: publisher }) {
+function playFiles({ ANDROID_PACKAGE: name, ANDROID_CERT_SHA256: certs }) {
   const fingerprints = (certs || '').split(',').map(x => x.trim().toUpperCase());
   const valid = /^[A-Za-z]\w*(?:\.[A-Za-z]\w*)+$/.test(name) &&
     fingerprints.every(x => /^(?:[A-F0-9]{64}|(?:[A-F0-9]{2}:){31}[A-F0-9]{2})$/.test(x));
@@ -27,8 +27,7 @@ function playFiles({ ANDROID_PACKAGE: name, ANDROID_CERT_SHA256: certs, ADSENSE_
       relation: ['delegate_permission/common.handle_all_urls'],
       target: { namespace: 'android_app', package_name: name,
         sha256_cert_fingerprints: fingerprints.map(x => x.match(/[A-F0-9]{2}/g).join(':')) }
-    }])],
-    ['/ads.txt', /^pub-\d{16}$/.test(publisher) && `google.com, ${publisher}, DIRECT, f08c47fec0942fa0\n`]
+    }])]
   ]);
 }
 

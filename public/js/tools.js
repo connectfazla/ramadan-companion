@@ -21,10 +21,6 @@ function zakat(z) {
   return { missing, total, limit, due: !missing && total >= limit ? total * .025 : 0 };
 }
 
-// Ads: one small spot, only in the Play Store app, never near duas, Quran, trackers or alarms.
-// Fill in both values from AdSense to switch it on. Empty means no ad, no empty box and no ad code loaded.
-const AD = { client: '', slot: '' }, AD_TABS = ['today', 'times'];
-const adsOn = inPlayApp => inPlayApp && /^ca-pub-\d{16}$/.test(AD.client) && /^\d{6,12}$/.test(AD.slot);
 
 // Tasbih after salat. Sources and open questions: docs/tools-review.md
 const ZIKR = [
