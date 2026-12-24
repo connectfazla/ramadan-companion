@@ -1,23 +1,70 @@
-# Ramadan companion
+<p align="center"><img src="public/icons/icon-192.png" width="96" alt=""></p>
+<h1 align="center">Ramadan: Sehri, Iftar &amp; Quran</h1>
+<p align="center">Everything for Ramadan in one free app, for any city in the world.<br>No account. No tracking. Works without internet.</p>
+<p align="center">
+  <a href="https://ramadan-companion-kohl.vercel.app"><b>Open the app</b></a> ·
+  <a href="https://github.com/connectfazla/ramadan-companion/releases/latest"><b>Download for Android</b></a> ·
+  <a href="docs/android.md">Android help</a>
+</p>
 
-Everything for Ramadan in one place, for any city. Free, open source, no account.
+![The app on six phones: Today, timetable, tracker, Quran, share card and the Ramadan guide](docs/screens/app.png)
 
-- Sehri and iftar countdown, prayer times and a 30-day timetable
-- Alarms and gentle dua reminders, plus calendar alarms that work without internet
-- Fasting, salat and Quran trackers that stay on the phone
-- The full Quran with meaning, in Madinah or IndoPak style
-- Duas with sources, Qibla, tasbih and a zakat calculator
+## What it does
 
-## Run it
-Needs Node 22.13 or newer.
+| | |
+|---|---|
+| **Sehri and iftar** | Countdown for your city, all five prayers, and a timetable for the whole month that you can print or share |
+| **Alarms** | A warning before sehri ends and before iftar, plus gentle dua and prayer reminders |
+| **Quran** | All 114 surahs with meanings, two Arabic styles, bookmarks and verse by verse recitation |
+| **Duas** | Large Arabic with vowel marks, the meaning and the source of each dua |
+| **Trackers** | Fasts, prayers, Quran reading, make-up fasts and the six fasts of Shawwal |
+| **Ramadan guide** | Last ten nights, Eid prayer, a fitra calculator and 21 questions about what breaks a fast |
+| **Tools** | Qibla, tasbih, zakat calculator and picture cards to share |
 
-    npm install
-    npm start        # http://localhost:3000
-    npm test
+**Languages:** English, বাংলা, اردو, العربية, Bahasa Indonesia, Türkçe
 
-## Put it online
-Notifications need HTTPS and a server that is always running, because the server sends each reminder at the right minute.
-Keep the data folder between restarts. If the keys in it are lost, everyone has to turn notifications on again.
+**Bangladesh:** all 64 districts have their own times, fitted to the Islamic Foundation tables for Ramadan 1448. A test checks 3,836 official times. 3,820 match exactly and 16 are one minute off on the careful side.
+
+## Get it on your phone
+
+**Android app.** Download the `.apk` from [Releases](https://github.com/connectfazla/ramadan-companion/releases/latest) and open it. The alarms run on the phone itself, so they need no internet. There is a home screen widget too. [Step by step help](docs/android.md)
+
+**iPhone.** Open [the app](https://ramadan-companion-kohl.vercel.app) in Safari, tap Share, then **Add to Home Screen**.
+
+**Any other device.** Open the same link in a browser. After the first visit it works offline.
+
+> [!NOTE]
+> The live link above has no reminder server behind it. On iPhone and in browsers, use the calendar alarms in the app. The Android app has its own alarms.
+
+## Please check with your mosque
+
+Prayer times are calculated and the moon decides the first and last day. You can shift sehri, iftar and the first day in Settings to match your mosque.
+
+The duas, the guide and the translations were prepared carefully from named sources, but **a scholar has not reviewed them yet**. If you can help, start with these files: [duas](docs/dua-review.md), [guide](docs/guide-review.md), [tools](docs/tools-review.md), [Bangla](docs/bn-review.md) and [the other languages](docs/languages.md).
+
+## Run it yourself
+
+You need Node 22.13 or newer.
+
+```sh
+npm install
+npm start      # http://localhost:3000
+npm test
+```
+
+The app is plain HTML, CSS and JavaScript in `public/`. There is no build step.
+
+| Folder | What is in it |
+|---|---|
+| `public/` | The whole app. Any static host can serve it |
+| `server/` | A small Node server that also sends web notifications |
+| `android/` | The Android app, built by GitHub Actions |
+| `test/` | Tests for times, trackers, translations, reminders and the Quran text |
+| `docs/` | Sources, review notes, hosting and store guides |
+
+### Web notifications
+
+Browser notifications need HTTPS and a server that never sleeps, because the server sends each reminder at the right minute. See [docs/hosting.md](docs/hosting.md). Keep the data folder between restarts. If the keys in it are lost, everyone has to turn notifications on again.
 
 | Setting | What it does |
 |---|---|
@@ -28,21 +75,33 @@ Keep the data folder between restarts. If the keys in it are lost, everyone has 
 | `TRUST_PROXY` | Set to 1 behind one reverse proxy, so rate limits see real visitors |
 | `RATE_LIMIT` | Requests per minute per visitor, 300 by default |
 
+### Android builds
+
+Every push builds a test APK in the cloud and opens it on an Android emulator. Pushing a tag like `v1.0.0` publishes a signed APK in Releases. Details are in [docs/android.md](docs/android.md), and store steps are in [docs/play-store.md](docs/play-store.md).
+
 ## Privacy
-Trackers and the chosen city stay on the phone. If someone turns on notifications, the server stores their browser's push address and a list of times with short messages. Those times could hint at a region.
 
-## Google Play and ads
-See `docs/play-store.md`. One small ad spot exists for the Play Store version only. It is off until both ids in `public/js/tools.js` are filled in. It sits at the bottom of Today and Timetable, and never on the Quran, Duas or Tracker tabs or in a pop-up.
+Your city and trackers stay on your phone. The app has no analytics. If you turn on notifications on the website, the server keeps your browser's push address and a list of times with short messages, and those times can hint at your region. The Android app sends nothing to that server. When you listen to the Quran, the audio host sees your internet address. Full text: [privacy policy](public/privacy.html).
 
-## Hosting
-See `docs/hosting.md`.
+There is one small ad spot, meant only for a Google Play version. It is off, and it never appears near the Quran, duas or trackers.
 
-## Before launch
-- A scholar must review `docs/dua-review.md`, `docs/tools-review.md` and the content they describe.
-- Check times against official timetables. Country defaults are in `public/js/times.js`.
-- Update the first day of Ramadan there once it is announced.
-- When files change, raise `CACHE` in `public/sw.js`.
+## Help out
+
+Ideas, corrections and translations are welcome. [Open an issue](https://github.com/connectfazla/ramadan-companion/issues) or send a pull request.
+
+- **Wrong time for your city?** Send the city, the date and a link to the official timetable.
+- **A mistake in a dua or translation?** Send the right wording with its source.
+- **A new language?** Copy `public/js/lang/tr.js`, translate the values and add it to `LANGUAGES` in `public/js/i18n.js`. The tests list anything missing.
+- When files in `public/` change, raise `CACHE` in `public/sw.js` so phones get the new version.
 
 ## Credits
-Prayer times: adhan-js (MIT). Cities: GeoNames (CC BY 4.0). Bangladesh sehri and iftar: fitted to the Islamic Foundation Bangladesh district tables for Ramadan 1448. Arabic Quran text: Quran.com. Meanings of surahs: M. Pickthall (1930). Bangla meanings: Rowwad Translation Center, QuranEnc.com, version 1.1.4. IndoPak Quran text: DigitalKhatt via QUL (CC BY 4.0).
-Fonts: Atkinson Hyperlegible Next, Scheherazade New and DigitalKhatt IndoPak (SIL Open Font License).
+
+- **Prayer times:** adhan-js (MIT). Cities from GeoNames (CC BY 4.0). Bangladesh sehri and iftar fitted to the Islamic Foundation Bangladesh tables.
+- **Quran meanings:** M. Pickthall (1930) in English. Bangla, Urdu, Indonesian and Turkish from QuranEnc.com, unchanged.
+- **Recitations:** Mohamed Siddiq al-Minshawi and Mishary Rashid Alafasy, streamed from Quran Foundation.
+- **Fonts:** Atkinson Hyperlegible Next, Noto Sans Bengali, Scheherazade New and DigitalKhatt IndoPak (SIL Open Font License).
+- **Android:** Capacitor (MIT).
+
+Editions, versions and full licence texts are on the [credits page](public/notices.html).
+
+The code is free to use under the [MIT License](LICENSE). Texts, fonts and recitations keep their own terms.

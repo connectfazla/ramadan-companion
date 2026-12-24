@@ -189,6 +189,7 @@ function drawCard(canvas, type, look, data, { arch, frame, skyline, SKY }) {
   c.textAlign = 'center';
   const font = (size, weight) => `${weight} ${size}px Atkinson, Bangla, Scheherazade, sans-serif`;
   function line(text, x, y, size, weight = 500, color = ink, width = 880) {
+    if (month && rtl && size <= 30) size *= /[٠-٩۰-۹]:/.test(text) ? 1.35 : 1.1; // Scheherazade draws small
     c.font = font(size, weight);
     const ratio = width / c.measureText(text).width;
     if (ratio < 1) c.font = font(size * ratio, weight);
@@ -304,7 +305,7 @@ function drawCard(canvas, type, look, data, { arch, frame, skyline, SKY }) {
         break;
       }
     }
-    paragraph(data.ar, tall ? 560 : 314, tall ? 1060 : 581, tall ? 118 : 94, true);
+    paragraph(data.ar, tall ? 560 : 314, data.en ? (tall ? 1060 : 581) : tall ? 1372 : 782, tall ? 118 : 94, true);
     paragraph(data.en, tall ? 1140 : 625, tall ? 1372 : 782, tall ? 48 : 38, false);
     line(data.source, 540, tall ? 1465 : 836, tall ? 38 : 30, 600, accent);
   } else {

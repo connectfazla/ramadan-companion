@@ -133,7 +133,7 @@ function makeGuide({ $, esc, ic, head, openSheet, drawSheet, sheet, ACT, save, d
   function results(query) {
     const q = plain(query);
     return GUIDE_QUESTIONS.filter(({ question, answer }) =>
-      [question, answer, BN[question], BN[answer]].some(x => plain(x).includes(q))).map(({ question, answer, refs, health }) =>
+      [question, answer, BN[question], BN[answer], T(question), T(answer)].some(x => plain(x).includes(q))).map(({ question, answer, refs, health }) =>
       `<details><summary><b>${T(question)}</b>${ic('down')}</summary><p>${T(answer)}</p>
         ${health ? `<p class="note">${T('Talk to your doctor. Do not stop or change your medicine on your own.')}</p>` : ''}
         <p class="note">${T('Sources')}</p>${refs.map(id => {

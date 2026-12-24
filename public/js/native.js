@@ -1,5 +1,8 @@
 // Capacitor injects the plugin proxies before the bundled page loads.
 Object.assign(BN, {
+  'Get alarms on this phone': 'এই ফোনে অ্যালার্ম পান',
+  'The Android app has its own alarms. They work without internet.': 'অ্যান্ড্রয়েড অ্যাপে নিজস্ব অ্যালার্ম আছে। ইন্টারনেট ছাড়াই কাজ করে।',
+  'Get the Android app': 'অ্যান্ড্রয়েড অ্যাপ নিন',
   'These reminders work offline. They stay on your phone.': 'ইন্টারনেট ছাড়াও এই নোটিফিকেশনগুলো পাবেন। এগুলো আপনার ফোনেই থাকে।',
   'Allow alarms in settings so reminders arrive on time. Until then they may be late.': 'ঠিক সময়ে নোটিফিকেশন পেতে সেটিংসে অ্যালার্মের অনুমতি দিন। এর আগে দেরি হতে পারে।',
   'Allow alarms': 'অ্যালার্মের অনুমতি দিন',

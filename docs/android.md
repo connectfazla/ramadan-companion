@@ -29,7 +29,7 @@ Install a newer signed APK from the same source over the existing app. A web upd
 
 All APKs are built in the cloud. Push to `main` or a branch such as `android-test/widget`. You can also open **Actions → Android → Run workflow** and select a branch. Manual runs always build a debug APK. GitHub shows the manual button once the workflow is on the default branch.
 
-1. Open the workflow run. The build job installs Node 24, JDK 21 and Android platform 36, runs the tests, syncs the bundled web files and builds the APK. The debug artifact is **ramadan-companion-debug**.
+1. Open the workflow run. The build job installs Node 24, JDK 21 and Android platform 36, runs the tests, syncs the bundled web files and builds the APK. The debug artifact is **debug-apk**.
 2. The smoke job installs that run’s APK on a clean Android 16 emulator, disables mobile data and Wi-Fi, and launches the app. It checks that the app stays open, the WebView appears and the logs contain no app crash or ANR.
 3. Download **android-smoke** for screenshots and logcat, including failure diagnostics when available. The files expire after seven days. Inspect the screenshots for missing or clipped content. The launch check does not exercise alarms, widgets or Back.
 4. For a name change, keep `appName` in `capacitor.config.json` and `app_name` in Android’s `strings.xml` in sync. Update the Bangla translation in `values-bn`. The launcher uses the separate short label **Ramadan**.

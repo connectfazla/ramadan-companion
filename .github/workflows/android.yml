@@ -39,7 +39,7 @@ jobs:
           if [[ "$RELEASE" == true ]]; then
             echo "artifact=signed-apk" >> "$GITHUB_OUTPUT"
           else
-            echo "artifact=ramadan-companion-debug" >> "$GITHUB_OUTPUT"
+            echo "artifact=debug-apk" >> "$GITHUB_OUTPUT"
           fi
       - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Build debug APK
