@@ -108,4 +108,4 @@ Ideas, corrections and translations are welcome. [Open an issue](https://github.
 
 Editions, versions and full licence texts are on the [credits page](public/notices.html).
 
-The code is free to use under the [MIT License](LICENSE). Texts, fonts and recitations keep their own terms.
+The code is free to use under the [MIT License](LICENSE). Texts, fonts and recitations keep their own terms. The iPhone pictures on the website (`site/img/*-front`, `*-hand`, `*-tilt` and `*-trio`) use mockups from [ls.graphics](https://www.ls.graphics) and are not covered by the MIT License.
