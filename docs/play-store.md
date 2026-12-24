@@ -5,7 +5,7 @@
 The Android app uses Capacitor 9 and bundles the entire site. It opens offline on first launch. The website and the Android app have separate storage and separate notification permissions. Publishing a website change does not update the Android app.
 
 1. Complete the content reviews and timetable checks in the README. Follow the [Android build and release guide](android.md). Build the signed AAB for the reviewed version and download the **play-bundle** artifact. The APK is for direct installation.
-2. Verify your publisher account and complete any [device verification](https://support.google.com/googleplay/android-developer/answer/14316361?hl=en). Create a free app named **Ramadan companion**. Use the permanent application ID `io.github.connectfazla.ramadancompanion`. Provide a monitored support contact.
+2. Verify your publisher account and complete any [device verification](https://support.google.com/googleplay/android-developer/answer/14316361?hl=en). Create a free app named **Ramadan 2027: Sehri & Iftar**. Use the permanent application ID `io.github.connectfazla.ramadancompanion`. Provide a monitored support contact.
 3. Complete [Play App Signing](https://support.google.com/googleplay/android-developer/answer/9842756?hl=en). Decide before the first upload whether Play and GitHub installs must update each other. They need matching app signing certificates for that. Play may use a different app signing key from the upload key. Store all keys securely.
 4. Check the [target API policy](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en) before submission. This project targets API 36. Check that the version code exceeds every previous upload. Upload the AAB to **Internal testing** first. Use the Play opt-in link on a physical phone and test the installed release.
 
@@ -27,29 +27,19 @@ Review the [Data safety form](https://support.google.com/googleplay/android-deve
 
 Go to **Grow users → Store presence → Store listing**. Add the support email and the following English copy.
 
-**Name** (30 characters maximum)
+**Name:** Ramadan 2027: Sehri & Iftar
 
-Ramadan: Sehri, Iftar & Quran
+**Short description:** Sehri and iftar time for your city, alarms, prayer times, Quran and duas
 
-**Short description** (80 characters maximum)
-
-Check sehri and iftar times, plan reminders and track your Ramadan days
-
-**Full description** (4,000 characters maximum)
-
-> Choose your city to see today’s sehri, iftar and prayer times. Browse the Ramadan timetable and adjust the times to match your local mosque.
->
-> Set optional reminders before sehri and iftar, or save alarms to your calendar. Reminders work offline. Your phone settings can delay or silence them.
->
-> Keep track of fasting, prayers and Quran reading on your device. Read duas and surahs at your own pace. No account needed.
+Google indexes the name, short description and full description. Keep names free of words such as “free”, “best” or “no ads”. Translate the listing into the app’s six languages. Change the year in the name and icon after Ramadan.
 
 | Required phone listing assets | Specification |
 | --- | --- |
-| App icon | 512 × 512 px, 32-bit PNG with alpha, maximum 1,024 KB. Check `public/icons/icon-512.png`. |
+| App icon | 512 × 512 px, 32-bit PNG with alpha, maximum 1,024 KB. Use a square version without rounded corners, because Play rounds it. |
 | Feature graphic | 1,024 × 500 px, JPEG or 24-bit PNG without alpha. |
 | Phone screenshots | 2–8 actual screenshots, JPEG or 24-bit PNG without alpha, up to 8 MB each. Each side 320–3,840 px, longer side at most 2.3 times the shorter side. |
 
-Use four 1,080 × 1,920 portrait captures of Today, Timetable, Tracker and Quran for recommendation eligibility. Use test data and add descriptive alt text. Check separate asset requirements before adding other form factors.
+Use eight 1,080 × 1,920 portrait captures. Lead with Today, alarms and the timetable. Use test data and add descriptive alt text. Check separate asset requirements before adding other form factors.
 
 Sources — [listing fields and limits](https://support.google.com/googleplay/android-developer/answer/9859152?hl=en), [preview asset specifications](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en).
 
