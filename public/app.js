@@ -172,6 +172,7 @@ const VIEWS = {
   times() {
     const s = startDate(S), td = today(), max = 16 * 36e5;
     return pageHead(T('Ramadan timetable'), T`For ${bold(placeName())}. Tap a day to see all prayer times.`) + `<div class="wrap"><div class="acts"><button class="solid" data-act="remind">${ic('bell')}${T('Set alarms')}</button><button data-act="place">${T('Change city')}</button></div>
+     ${cardActions()}
      ${isPolar(S) ? `<p class="polar"><b>${T('Your city is very far north or south.')}</b> ${T('Day and night are unusual there, so these times are estimates. Please follow your local mosque.')}</p>` : ''}<div class="month card"><div class="mh"><span>${T('Day')}</span><span>${T('Sehri ends')}</span><span></span><span>${T('Iftar')}</span></div>${Array.from({ length: daysOf(S) }, (_, i) => {
       const d = addDays(s, i), t = times(d, S), len = t.iftar - t.sahari;
       return `<details class="${d === td ? 'now' : ''}" ${d === td ? 'id="now"' : ''}><summary data-key="day${i}"><span class="dn"><b>${digits(i + 1)}</b><small>${fmtDate(d, { weekday: 'short' })}<br>${fmtDate(d, { day: 'numeric', month: 'short' })}</small></span><time>${clock(t.sahari)}</time><span class="len"><i style="width:${len / max * 100}%"></i><small>${left(len, true)}</small></span><time>${clock(t.iftar)}</time></summary><dl>${PRAYERS.slice(0, 5).map(([k, n]) => `<div><dt>${T(n)}</dt><dd>${clock(t[k])}</dd></div>`).join('')}</dl></details>`;
@@ -251,7 +252,8 @@ function duaSheet(id) {
   const u = duaInfo(original), grade = localDua(id)?.g;
   const labels = { Sound: T('Graded sound.'), Weak: T('Graded weak.'), Quran: T('From the Quran.') };
   const status = grade && original.g !== 'Quran' ? grade + sentenceEnd() : labels[original.g] || T('Grade not checked yet.');
-  return head(esc(u.t)) + `<p>${esc(u.w)}</p>${tools}${ar(u.ar)}${u.tr ? `<h3>${T('How to say it')}</h3><p class="tr" dir="auto">${esc(u.tr)}</p>` : ''}${u.en ? `<h3>${T('What it means')}</h3><p>${esc(u.en)}</p>` : ''}<h3>${T('Where it comes from')}</h3><p>${esc(T(u.s))}${sentenceEnd()} ${status}</p>`;
+  return head(esc(u.t)) + `<p>${esc(u.w)}</p>${tools}${ar(u.ar)}${u.tr ? `<h3>${T('How to say it')}</h3><p class="tr" dir="auto">${esc(u.tr)}</p>` : ''}${u.en ? `<h3>${T('What it means')}</h3><p>${esc(u.en)}</p>` : ''}<h3>${T('Where it comes from')}</h3><p>${esc(T(u.s))}${sentenceEnd()} ${status}</p>
+    ${cardButton(id)}`;
 }
 async function openDua(id) {
   if (SURAHS.some(q => q.id === id)) await loadMeanings();
@@ -598,7 +600,7 @@ const ACT = {
   qibla: () => openSheet(qiblaSheet), compass: startCompass, beads: () => openSheet(beadsSheet), zakat: () => { V.z ??= { by: 'silver' }; openSheet(zakatSheet); },
   zikr: v => { S.beads = { k: +v, n: 0 }; save(); drawSheet(); },
   bead: () => { const b = S.beads, z = ZIKR[b.k]; if (b.n >= z.goal) return toast(b.k < 2 ? T('This one is done. Go to the next.') : T('All done. May Allah accept it.')); b.n++; save(); navigator.vibrate?.(b.n === z.goal ? [80, 60, 80] : 15); if (b.n === z.goal) return drawSheet(); const el = $('.bead'); $('b', el).textContent = digits(b.n); el.setAttribute('aria-label', T`Count. ${b.n} of ${z.goal}`); },
-  share: async () => { const d = ramDay(today(), S) ? today() : startDate(S), t = times(d, S), text = T`Ramadan times for ${currentCity()}, ${fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}\nSahari ends: ${clock(t.sahari)}\nIftar: ${clock(t.iftar)}`; try { if (navigator.share) await navigator.share({ text, ...(inFrame ? {} : { url: location.origin + location.pathname }) }); else { await navigator.clipboard.writeText(text); toast(T('Times copied. Paste them in a message.')); } } catch (e) { if (e.name !== 'AbortError') toast(T('Your phone did not allow sharing.')); } },
+  shareText: async () => { const d = ramDay(today(), S) ? today() : startDate(S), t = times(d, S), text = T`Ramadan times for ${currentCity()}, ${fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}\nSahari ends: ${clock(t.sahari)}\nIftar: ${clock(t.iftar)}`; try { if (navigator.share) await navigator.share({ text, ...(inFrame ? {} : { url: location.origin + location.pathname }) }); else { await navigator.clipboard.writeText(text); toast(T('Times copied. Paste them in a message.')); } } catch (e) { if (e.name !== 'AbortError') toast(T('Your phone did not allow sharing.')); } },
   adj: (v, b) => { const k = b.dataset.p, r = rules(S), lim = k === 'shift' ? 2 : 30; S[k] = Math.min(lim, Math.max(-lim, (k === 'shift' ? S.shift : r[k]) + +v)); save(); setClock(); draw(); drawSheet(); resync(); },
   install: async () => { const e = Push.installEvent; Push.installEvent = null; await e.prompt(); drawSheet(); },
   'push-on': async () => { if (!S.ok) { toast(T('First check that your city is right.')); return ACT.place(); } try { toast(await Push.on(buildReminders(S, clock)) ? T('Reminders are on') : T('Notifications were not allowed.')); } catch (e) { console.error(e); toast(T('Could not turn on notifications. Try again.')); } drawSheet(); draw(); },
@@ -611,6 +613,7 @@ const ACT = {
 };
 const guide = makeGuide({ $, esc, ic, head, openSheet, drawSheet, sheet, ACT, save, draw, now, today, clock, count, plain, duaInfo, PRAYERS });
 Object.assign(ACT, guide.actions);
+const { cardActions, cardButton } = installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile, today, clock, currentCity, duaInfo, SKYLINE, ARCH, SKY });
 document.addEventListener('click', e => {
   if (e.target === sheet) {
     const r = sheet.getBoundingClientRect();
@@ -618,7 +621,7 @@ document.addEventListener('click', e => {
     return;
   }
   const b = e.target.closest('[data-act]'); if (!b) return;
-  if (!sheet.open && ['lang', 'place', 'remind', 'settings', 'dua', 'surah', 'resume', 'qibla', 'beads', 'zakat', 'guide'].includes(b.dataset.act)) openerKey = b.dataset.key ? `[data-key="${CSS.escape(b.dataset.key)}"]` : `[data-act="${b.dataset.act}"]`;
+  if (!sheet.open && ['lang', 'place', 'remind', 'settings', 'dua', 'surah', 'resume', 'qibla', 'beads', 'zakat', 'guide', 'share', 'card', 'printMonth'].includes(b.dataset.act)) openerKey = b.dataset.key ? `[data-key="${CSS.escape(b.dataset.key)}"]` : `[data-act="${b.dataset.act}"]`;
   ACT[b.dataset.act](b.dataset.v, b);
 });
 document.addEventListener('input', e => {
@@ -666,5 +669,5 @@ Push.init().then(() => {
   if (sheet.open && sheetDraw === remindSheet) drawSheet();
 });
 if (inFrame) { if (window.claude?.use) window.claude.use('downloads').then(d => { if (d) dl.save = x => d.save(x); if (sheet.open && sheetDraw !== placeSheet) drawSheet(); }); }
-else dl.save = async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: filename.endsWith('.ics') ? 'text/calendar' : 'application/json' })); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4); };
+else dl.save = async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: filename.endsWith('.ics') ? 'text/calendar' : 'application/json' })); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4); };
 }

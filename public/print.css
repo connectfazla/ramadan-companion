@@ -1,0 +1,31 @@
+.card-links button{background:transparent;color:var(--g);border-color:transparent;padding:6px;font-size:1rem}
+.card-editor{display:grid;gap:12px}
+.card-editor [hidden],.card-select:has([hidden]){display:none}
+.card-select{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;border-radius:16px;min-height:48px;padding:8px 16px;border:1.5px solid var(--line);background:var(--card)}
+.card-select select{position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+.card-select:focus-within{outline:3px solid var(--g);outline-offset:2px}
+.card-editor label,.card-editor .seg,.card-editor .wide,.card-editor .note{margin:0}
+.card-editor input{display:block;width:100%;min-height:48px;margin-top:6px;padding:8px 16px;border:1.5px solid var(--line);background:var(--card);border-radius:16px}
+.card-editor canvas{display:block;width:auto;height:auto;max-width:100%;max-height:min(40vh,400px);justify-self:center;border-radius:12px;box-shadow:0 4px 16px var(--lift)}
+.card-editor .seg{flex-wrap:wrap}
+.card-editor .seg button{flex:1 1 6em;padding-inline:6px}
+.print-month{display:none}
+
+@page{margin:10mm}
+@media print{
+  html:has(.print-month){color-scheme:light;background:white}
+  html:has(.print-month) body{background:white;color:black;padding:0;font:12pt/1.2 Atkinson,Bangla,sans-serif}
+  body:has(.print-month)>:not(main),#main:has(.print-month) :is(.phead,.month,.acts){display:none!important}
+  #main:has(.print-month) .wrap{display:flex;flex-direction:column;padding:0;max-width:none}
+  .print-month{display:block;order:-1}
+  .print-month h1,.print-month h2{text-align:center;margin:0;font-size:19pt;line-height:1.2!important}
+  .print-month h2{margin:1.5mm 0 3mm;font-size:15pt}
+  .print-month table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .print-month :is(td,th){height:7mm;padding:0 .5mm}
+  .wrap:has(.polar) .print-month :is(td,th){height:6.65mm}
+  .print-month thead{font-size:10.5pt;border-block:1.2pt solid}
+  .print-month tbody tr{border-bottom:.4pt solid #aaa}
+  .print-month tbody tr:nth-child(5n){border-bottom:1pt solid}
+  .print-month td:is(:nth-child(4),:nth-child(8)){font-weight:750}
+  #main:has(.print-month) :is(.note,.polar){margin:2mm 0 0;padding:0;background:white;color:black;font-size:10pt;line-height:1.35;text-wrap:balance}
+}
