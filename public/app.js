@@ -230,6 +230,7 @@ const sheet = $('#sheet');
 const recitation = createRecitation(sheet, { ic, ICON, esc, save });
 let sheetDraw = null, openerKey;
 sheet.addEventListener('close', () => {
+  if (V.setup && S.ok && Push.installEvent) setTimeout(askInstall, 1200); // set-up is done, so offer the Home Screen
   V.setup = 0;
   if (!sheet.open && history.state?.sheet) history.back(); // closed with the button, so drop the step made for Back
   if (!sheet.open && openerKey && (document.activeElement === document.body || sheet.contains(document.activeElement))) $(openerKey)?.focus({ preventScroll: true });
@@ -478,6 +479,22 @@ const setupSheet = () => {
   return `<div class="setup"><div class="steps" role="img" aria-label="${T`Step ${n + 1} of 3`}">${[0, 1, 2].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>${head([T('Choose your language'), T('Is this your city?'), T('Never miss sehri or iftar')][n])}${body}</div>`;
 };
 
+// Phones can keep the website as an app. Android has a real install button. An iPhone has none, so show where to tap.
+const inApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|; wv\)/.test(navigator.userAgent), onAndroid = /Android/.test(navigator.userAgent);
+const canInstall = () => (isIOS || onAndroid) && !inFrame && !Push.bindAndroid && !isInstalled();
+const asked = v => { try { return v ? localStorage.setItem('ramadan.install', v) : localStorage.getItem('ramadan.install'); } catch { return v; } };
+function installSheet() {
+  const how = l => `<ol class="how">${l.map(x => `<li>${x}</li>`).join('')}</ol>`;
+  const body = inApp ? how([T('Tap <b>•••</b> or <b>⋮</b> at the top and choose to open this page in your browser.'), T('There, tap <b>Add to Home Screen</b> again.')])
+    : isIOS ? how([ic('share') + T('Tap <b>Share</b>. If you do not see it, tap <b>•••</b> first.'), T('Choose <b>Add to Home Screen</b>, then <b>Add</b>.'), T('Open <b>Ramadan</b> from your Home Screen.')]) + `<p class="note">${T('The Home Screen app keeps its own records, so add it before you mark your fasts.')}</p>`
+    : Push.installEvent ? `<button class="solid wide" data-act="install" data-key="next">${T('Add to Home Screen')}</button>` : how([T('Tap <b>⋮</b> at the top of your browser.'), T('Choose <b>Add to Home Screen</b> or <b>Install app</b>.')]);
+  return `<div class="setup keep">${head(T('Add to Home Screen'))}<div class="city"><img src="icons/icon-192.png" width="56" height="56" alt=""><span><b>${T('Ramadan companion')}</b><small>${T('It opens like an app and works without internet.')}</small></span></div>${body}
+   ${onAndroid ? `<h3>${T('Get alarms on this phone')}</h3><p>${T('The Android app has its own alarms. They work without internet.')}</p><p><a class="btn ${Push.installEvent ? '' : 'solid'} wide" href="https://github.com/connectfazla/ramadan-companion/releases/latest">${T('Get the Android app')}</a></p>` : ''}<button class="wide" data-act="later" data-key="later">${T('Not now')}</button></div>`;
+}
+const showInstall = () => { openSheet(installSheet); const h = $('#sheet-title', sheet); h.tabIndex = -1; h.focus({ preventScroll: true }); };
+// Ask once. An iPhone is asked before set-up, because its Home Screen app starts with empty records.
+const askInstall = () => { if (!canInstall() || asked() || sheet.open || S.mode !== 'real') return false; asked('1'); showInstall(); return true; };
+
 const timesFor = () => { const d = ramDay(cityDate(Date.now(), S.place.tz), S) ? cityDate(Date.now(), S.place.tz) : startDate(S); return `${T`${ramDay(d, S)} Ramadan, `}${fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}`; };
 const dl = { save: null };
 function remindSheet() {
@@ -512,7 +529,7 @@ function setSheet() {
    <div class="pick" role="group" aria-label="${T('Look')}"><b>${T('Look')}</b><div class="seg">${[['dark', 'Dark'], ['light', 'Light']].map(([v, l]) => `<button data-act="theme" data-v="${v}" data-key="look-${v}" aria-pressed="${S.theme === v}">${T(l)}</button>`).join('')}</div></div>
    <label class="tog"><span><b>${T('24-hour clock')}</b><small>${T('Show 17:50 instead of 5:50 pm')}</small></span><input type="checkbox" role="switch" id="h24" data-set="h24" ${S.h24 ? 'checked' : ''}></label>
    <h3>${T('Your data')}</h3><p>${T('Your trackers are saved only on this device.')} ${T('A backup file holds your trackers and your city with its rough location. Keep it private.')}</p>${V.restored ? `<div class="polar"><p>${T('This backup replaces everything now in the app.')}</p><div class="step"><button class="solid" data-act="replace" data-key="replace">${T('Replace')}</button><button data-act="replace" data-v="no">${T('Not now')}</button></div></div>` : ''}<div class="step">${dl.save ? `<button data-act="backup">${T('Save a backup')}</button>` : ''}<button data-act="restore">${T('Open a backup')}</button><button data-act="wipe">${V.wipe ? T('Tap again to delete all') : T('Delete everything')}</button></div><input type="file" id="file" accept=".json" hidden>
-   ${adSettings()}
+   ${canInstall() ? `<button class="wide" data-act="install">${T('Add to Home Screen')}</button>` : ''}${adSettings()}
    <h3>${T('About')}</h3><p>${T('Free and open source. No account.')} ${window.nativeAd?.on ? T('There are no ads unless you choose to watch one.') : T('No ads and no tracking.')} ${T('City data from GeoNames.')}</p><p class="about"><a href="privacy.html">${T('Privacy')}</a> <a href="terms.html">${T('Terms of use')}</a> <a href="notices.html">${T('Credits')}</a> <a href="https://github.com/connectfazla/ramadan-companion">${T('Source code')}</a></p>`;
 }
 
@@ -626,7 +643,8 @@ const ACT = {
   bead: () => { const b = S.beads, z = ZIKR[b.k]; if (b.n >= z.goal) return toast(b.k < 2 ? T('This one is done. Go to the next.') : T('All done. May Allah accept it.')); b.n++; save(); navigator.vibrate?.(b.n === z.goal ? [80, 60, 80] : 15); if (b.n === z.goal) return drawSheet(); const el = $('.bead'); $('b', el).textContent = digits(b.n); el.setAttribute('aria-label', T`Count. ${b.n} of ${z.goal}`); },
   shareText: async () => { const d = ramDay(today(), S) ? today() : startDate(S), t = times(d, S), text = T`Ramadan times for ${currentCity()}, ${fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}\nSahari ends: ${clock(t.sahari)}\nIftar: ${clock(t.iftar)}`; try { if (window.nativeShare) await window.nativeShare({ text }); else if (navigator.share) await navigator.share({ text, ...(inFrame ? {} : { url: location.origin + location.pathname }) }); else { await navigator.clipboard.writeText(text); toast(T('Times copied. Paste them in a message.')); } } catch (e) { if (e.name !== 'AbortError') toast(T('Your phone did not allow sharing.')); } },
   adj: (v, b) => { const k = b.dataset.p, r = rules(S), lim = k === 'shift' ? 2 : 30; S[k] = Math.min(lim, Math.max(-lim, (k === 'shift' ? S.shift : r[k]) + +v)); save(); setClock(); draw(); drawSheet(); resync(); },
-  install: async () => { const e = Push.installEvent; Push.installEvent = null; await e.prompt(); drawSheet(); },
+  install: async () => { const e = Push.installEvent; if (!e) return showInstall(); Push.installEvent = null; await e.prompt(); const { outcome } = await e.userChoice; if (sheetDraw === installSheet && outcome === 'accepted') ACT.later(); else if (sheet.open) drawSheet(); },
+  later: () => { if (!S.ok && !S.seen) { S.seen = true; save(); ACT.setup(0); } else sheet.close(); },
   'push-on': async () => { if (!S.ok) { toast(T('First check that your city is right.')); return ACT.place(); } try { toast(await Push.on(buildReminders(S, clock)) ? T('Reminders are on') : T('Notifications were not allowed.')); } catch (e) { console.error(e); toast(T('Could not turn on notifications. Try again.')); } drawSheet(); draw(); },
   'push-test': async () => { try { await Push.test(); toast(T('Sent. It should arrive in a few seconds.')); } catch { toast(T('The test did not go through. Try again.')); } },
   'push-off': async () => { await Push.off(); drawSheet(); draw(); toast(T('Reminders are off')); },
@@ -651,7 +669,7 @@ document.addEventListener('click', e => {
     return;
   }
   const b = e.target.closest('[data-act]'); if (!b) return;
-  if (!sheet.open && ['lang', 'place', 'remind', 'settings', 'dua', 'surah', 'resume', 'qibla', 'beads', 'zakat', 'guide', 'share', 'card', 'printMonth'].includes(b.dataset.act)) openerKey = b.dataset.key ? `[data-key="${CSS.escape(b.dataset.key)}"]` : `[data-act="${b.dataset.act}"]`;
+  if (!sheet.open && ['lang', 'place', 'remind', 'settings', 'install', 'dua', 'surah', 'resume', 'qibla', 'beads', 'zakat', 'guide', 'share', 'card', 'printMonth'].includes(b.dataset.act)) openerKey = b.dataset.key ? `[data-key="${CSS.escape(b.dataset.key)}"]` : `[data-act="${b.dataset.act}"]`;
   ACT[b.dataset.act](b.dataset.v, b);
 });
 document.addEventListener('input', e => {
@@ -688,11 +706,13 @@ const route = event => { if (event && document.startViewTransition && !document.
 if (history.state?.sheet) history.replaceState(null, '');
 addEventListener('popstate', () => { if (sheet.open && !history.state?.sheet) sheet.close(); }); // Back closes the panel first
 addEventListener('hashchange', route);
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); Push.installEvent = e; if (sheet.open && sheetDraw === remindSheet) drawSheet(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); Push.installEvent = e; if (sheet.open) { if ([remindSheet, installSheet].includes(sheetDraw)) drawSheet(); } else if (S.ok) askInstall(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (!sheet.open) { load(); S.place ??= guessPlace(); setClock(); draw(); } reconnect(); });
 
 Push.bindAndroid?.({ ACT, sheet, clock, toast, refresh() { draw(); if (sheet.open && sheetDraw === remindSheet) drawSheet(); } });
 setClock(); route();
+if (/[?&]install\b/.test(location.search)) { history.replaceState(null, '', location.pathname + location.hash); if (canInstall() && !sheet.open) { asked('1'); showInstall(); } }
+else if (isIOS || inApp) askInstall();
 if (!S.ok && !S.seen && !inFrame && S.mode === 'real' && !sheet.open) { S.seen = true; save(); ACT.setup(0); }
 Push.init().then(() => {
   if (!inFrame && !Push.bindAndroid) navigator.serviceWorker?.ready.then(reg => reg.active?.postMessage({ lang: S.lang }));
