@@ -17,8 +17,11 @@ await run(`document.querySelector('[data-key=taf1]').click()`); await wait(4000)
 const tafsir = await run(`document.querySelector('#taf p:not([role=status])')?.innerText || ''`); shot('tafsir');
 if (tafsir.length < 20) throw Error('The tafsir did not open offline');
 console.log('Tafsir opened offline.');
-await run(`document.querySelector('[data-act=ahsan]').click()`); await wait(2000);
-if (!await run(`!!document.querySelector('#taf .polar')`)) throw Error('Ahsanul Bayan should say it needs internet');
+await run(`document.querySelector('[data-act=ahsan]').click()`);
+const asked = Date.now(), refused = () => run(`!!document.querySelector('#taf .polar')`); // the app gives up after 15 seconds
+while (!await refused() && Date.now() - asked < 20000) await wait(500);
+if (!await refused()) throw Error('Ahsanul Bayan should say it needs internet. Text now: ' + await run(`document.querySelector('#taf')?.innerText`));
+console.log(`Ahsanul Bayan said it needs internet after ${((Date.now() - asked) / 1000).toFixed(1)} seconds.`);
 await run(`document.querySelector('#sheet [data-act=close]').click()`);
 
 const title = 'Alarm check ' + Date.now(), at = Date.now() + 45000;
