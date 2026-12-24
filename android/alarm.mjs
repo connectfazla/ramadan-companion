@@ -10,6 +10,17 @@ await run(`localStorage['ramadan.v1'] = JSON.stringify({ ...JSON.parse(localStor
 await wait(6000);
 for (const tab of ['today', 'times', 'quran', 'duas']) { await run(`location.hash = '${tab}'`); await wait(1500); shot(tab); }
 
+// The short tafsir is inside the app, so it must open with no internet.
+await run(`location.hash = 'quran'`); await wait(1500);
+await run(`document.querySelector('[data-key=s-112]').click()`); await wait(2500);
+await run(`document.querySelector('[data-key=taf1]').click()`); await wait(4000);
+const tafsir = await run(`document.querySelector('#taf p:not([role=status])')?.innerText || ''`); shot('tafsir');
+if (tafsir.length < 20) throw Error('The tafsir did not open offline');
+console.log('Tafsir opened offline.');
+await run(`document.querySelector('[data-act=ahsan]').click()`); await wait(2000);
+if (!await run(`!!document.querySelector('#taf .polar')`)) throw Error('Ahsanul Bayan should say it needs internet');
+await run(`document.querySelector('#sheet [data-act=close]').click()`);
+
 const title = 'Alarm check ' + Date.now(), at = Date.now() + 45000;
 await run(`(async () => {
   const { LocalNotifications, Ramadan } = Capacitor.Plugins;
