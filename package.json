@@ -1,0 +1,11 @@
+{
+  "name": "ramadan-companion",
+  "version": "0.1.0",
+  "description": "Sahari and iftar times, trackers, duas and gentle reminders",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.13" },
+  "scripts": { "start": "node server/index.js", "test": "node --test test/*.test.js" },
+  "dependencies": { "web-push": "^3.6.7" }
+}
