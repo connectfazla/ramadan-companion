@@ -15,7 +15,7 @@ const ICON = {
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 
 // ---------- Saved data (stays on this device) ----------
-const blank = () => ({ lang: firstLanguage(), place: null, ok: false, method: null, asr: null, shift: 0, sAdj: null, iAdj: null, h24: false, theme: 'dark', mode: inFrame ? 'preview' : 'real', slot: 'day', goal: 1, fav: [], size: 34, script: 'madinah', mean: true, stop: null, days: 30, beads: { k: 0, n: 0 }, remind: { ...REMIND_DEFAULT }, log: { preview: null, real: {} }, made: { preview: 0, real: 0 }, seen: false });
+const blank = () => ({ lang: firstLanguage(), place: null, ok: false, method: null, asr: null, shift: 0, sAdj: null, iAdj: null, h24: false, theme: 'dark', mode: inFrame ? 'preview' : 'real', slot: 'day', goal: 1, fav: [], size: 34, script: 'madinah', reciter: 'minshawi', mean: true, stop: null, days: 30, beads: { k: 0, n: 0 }, remind: { ...REMIND_DEFAULT }, log: { preview: null, real: {} }, made: { preview: 0, real: 0 }, seen: false });
 S = blank();
 const fill = o => { const b = blank(); for (const k in b) if (o[k] == null) o[k] = b[k]; return o; };
 const load = () => { try { S = fill({ ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }); } catch {} if (!['en', 'bn'].includes(S.lang)) S.lang = firstLanguage(); S.size = +S.size || 34; };
@@ -45,6 +45,7 @@ function readBackup(text) {
       !['real', 'preview'].every(k => Number.isSafeInteger(b.made?.[k]) && b.made[k] >= 0) ||
       !['now', 'sahari', 'day', 'iftar', 'night'].includes(b.slot) ||
       b.theme != null && !['dark', 'light'].includes(b.theme) ||
+      Object.hasOwn(b, 'reciter') && !Object.keys(RECITERS).includes(b.reciter) ||
       b.seen != null && typeof b.seen !== 'boolean' ||
       b.days != null && ![29, 30].includes(b.days) ||
       b.script != null && !['madinah', 'indopak'].includes(b.script) || b.mean != null && typeof b.mean !== 'boolean' ||
@@ -217,16 +218,18 @@ function duaList() {
 
 // ---------- Pop-up sheets ----------
 const sheet = $('#sheet');
+const recitation = createRecitation(sheet, { ic, ICON, esc, save });
 let sheetDraw = null, openerKey;
 sheet.addEventListener('close', () => {
   V.setup = 0;
   if (!sheet.open && openerKey && (document.activeElement === document.body || sheet.contains(document.activeElement))) $(openerKey)?.focus({ preventScroll: true });
 });
-const openSheet = fn => { sheetDraw = fn; drawSheet(); if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; };
+const openSheet = (fn, reading) => { recitation.open(reading); sheetDraw = fn; drawSheet(); if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; };
 const drawSheet = () => {
   const el = document.activeElement, key = el.dataset.key;
   const selector = key ? `[data-key="${CSS.escape(key)}"]` : el.id ? '#' + CSS.escape(el.id) : `[data-act="${el.dataset.act}"]`;
   const y = sheet.scrollTop; sheet.innerHTML = sheetDraw();
+  recitation.draw();
   if (sheet.open) { ($(selector, sheet) || $('.sh button', sheet)).focus({ preventScroll: true }); sheet.scrollTop = y; }
 };
 const head = t => `<div class="sh"><h2 id="sheet-title">${t}</h2><button data-act="close" aria-label="${T('Close')}">${ic('cross')}</button></div>`;
@@ -248,7 +251,7 @@ function duaSheet(id) {
 }
 async function openDua(id) {
   if (isBn() && SURAHS.some(q => q.id === id)) await loadBangla();
-  openSheet(() => duaSheet(id));
+  openSheet(() => duaSheet(id), duaReading(id));
 }
 
 // ---------- Quran ----------
@@ -312,7 +315,7 @@ const keepEnd = t => esc(t).replace(/(\S+ \u06dd\S*)$/, '<span class="nw">$1</sp
 const BISMILLAH_INDO = () => esc(INDO[0][0]).replace(/[\s\u00a0]*[\u06dd\u0660-\u0669\u06f0-\u06f9]+[^]*$/, '');
 async function openSurah(n, v) {
   try { await Promise.all([loadQuran(), loadBangla()]); } catch { return noQuran(); }
-  openSheet(() => quranSheet(n));
+  openSheet(() => quranSheet(n), { n, start: v });
   if (v > 1) requestAnimationFrame(() => requestAnimationFrame(() => { const el = $('#v' + v, sheet); $('.stop', el)?.focus({ preventScroll: true }); el?.scrollIntoView({ block: 'start' }); }));
 }
 
@@ -554,6 +557,7 @@ const ACT = {
     save(); draw(); if (sheet.open) drawSheet(); resync();
   },
   close: () => sheet.close(),
+  audio: recitation.act,
   place: () => { V.q = ''; V.cc = null; openSheet(placeSheet); fillPlaces(); loadCities(); },
   okplace: () => { S.ok = true; save(); draw(); if (V.setup) ACT.setup(2); },
   setup: v => { V.setup = +v + 1; openSheet(setupSheet); $('[data-key=next]', sheet).focus({ preventScroll: true }); },

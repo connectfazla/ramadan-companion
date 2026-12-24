@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 const file = path => new URL('../public/' + path, import.meta.url);
 const read = path => readFileSync(file(path), 'utf8');
 const hasContent = existsSync(file('js/bn-content.js'));
-const scripts = ['adhan.umd.min', 'geo', 'quran', 'duas', ...(hasContent ? ['bn-content'] : []), 'i18n', 'bd', 'times', 'tools', 'reminders'];
+const scripts = ['adhan.umd.min', 'geo', 'quran', 'duas', ...(hasContent ? ['bn-content'] : []), 'i18n', 'audio', 'bd', 'times', 'tools', 'reminders'];
 const app = read('app.js');
 const context = vm.createContext({ navigator: { userAgent: '', languages: ['en', 'bn-BD'] } });
 const run = code => vm.runInContext(code, context);
@@ -18,7 +18,7 @@ const BN = run('BN');
 
 test('every UI and reminder key is translated and placeholders are preserved', () => {
   const keys = new Set();
-  for (const path of ['app.js', 'sw.js', 'js/i18n.js', 'js/times.js', 'js/tools.js', 'js/reminders.js']) {
+  for (const path of ['app.js', 'sw.js', 'js/i18n.js', 'js/audio.js', 'js/times.js', 'js/tools.js', 'js/reminders.js']) {
     const source = read(path);
     for (const [, , key] of source.matchAll(/\bT\(\s*(['"])(.*?)\1\s*\)/g)) keys.add(key);
     for (const [, template] of source.matchAll(/\bT`([^`]*)`/g)) {
@@ -94,6 +94,10 @@ test('legacy backups keep the chosen language and newer backups validate it', ()
     return { blank, readBackup };
   })()`);
   const data = { ...blank(), place: { ...run('S.place'), n: 'Dhaka' }, stop: { n: 1, v: 1, name: 'Al-Fatihah' } };
+  assert.equal(readBackup(JSON.stringify({ ...data, reciter: 'alafasy' })).reciter, 'alafasy');
+  for (const reciter of [null, '__proto__', ['minshawi'], 'unknown']) assert.throws(() => readBackup(JSON.stringify({ ...data, reciter })), /Invalid backup/);
+  delete data.reciter;
+  assert.equal(readBackup(JSON.stringify(data)).reciter, 'minshawi');
   assert.equal(data.theme, 'dark');
   assert.equal(readBackup(JSON.stringify({ ...data, theme: 'light' })).theme, 'light');
   assert.throws(() => readBackup(JSON.stringify({ ...data, theme: 'auto' })), /Invalid backup/);
