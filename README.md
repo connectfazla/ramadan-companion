@@ -81,7 +81,7 @@ Every push builds a test APK in the cloud and opens it on an Android emulator. P
 
 ## Privacy
 
-Your city and trackers stay on your phone. The app has no analytics. If you turn on notifications on the website, the server keeps your browser's push address and a list of times with short messages, and those times can hint at your region. The Android app sends nothing to that server. When you listen to the Quran, the audio host sees your internet address. Full text: [privacy policy](public/privacy.html).
+Your city and trackers stay on your phone. The app has no analytics. If you turn on notifications on the website, the server keeps your browser's push address and a list of times with short messages, and those times can hint at your region. The Android app sends nothing to that server. When you listen to the Quran, the audio host sees your internet address. Full text: [privacy policy](public/privacy.html) and [terms of use](public/terms.html).
 
 There is one small ad spot, meant only for a Google Play version. It is off, and it never appears near the Quran, duas or trackers.
 
@@ -97,6 +97,8 @@ Ideas, corrections and translations are welcome. [Open an issue](https://github.
 ## Credits
 
 - **Prayer times:** adhan-js (MIT). Cities from GeoNames (CC BY 4.0). Bangladesh sehri and iftar fitted to the Islamic Foundation Bangladesh tables.
+- **Arabic Quran text:** Tanzil Project, Uthmani 1.1, unchanged. IndoPak text by DigitalKhatt (CC BY 4.0). See [sources](docs/quran-text-source.md).
+- **Pronunciation guide:** quran-json (CC BY-SA 4.0). It is made by computer and still needs review.
 - **Quran meanings:** M. Pickthall (1930) in English. Bangla, Urdu, Indonesian and Turkish from QuranEnc.com, unchanged.
 - **Recitations:** Mohamed Siddiq al-Minshawi and Mishary Rashid Alafasy, streamed from Quran Foundation.
 - **Fonts:** Atkinson Hyperlegible Next, Noto Sans Bengali, Scheherazade New and DigitalKhatt IndoPak (SIL Open Font License).

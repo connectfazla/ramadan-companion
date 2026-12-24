@@ -86,6 +86,9 @@ input[data-z]{width:100%;min-height:48px;padding:8px 14px;border:1.5px solid var
 .words{flex-wrap:wrap}.words button{flex:1 0 auto;padding:6px 4px;font-size:.875rem;overflow-wrap:normal}
 .nw{display:inline-block;max-width:100%}
 
+.about{flex-wrap:wrap}
+.ar .num{width:auto;min-width:1.5em;padding-inline:.2em;border-radius:1em;white-space:nowrap}
+main.narrow p+p{margin-top:12px}
 /* The language choice is always visible, including on narrow phones. */
 .lang{flex:none;min-width:44px;padding-inline:8px}
 #top .where span{white-space:normal;overflow:visible;text-align:start}

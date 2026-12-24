@@ -198,12 +198,12 @@ const VIEWS = {
     return pageHead(T('My Ramadan')) + `<div class="wrap"><div class="seg" role="group" aria-label="${T('Tracker')}">${seg.map(([k, l]) => `<button data-act="seg" data-v="${k}" data-key="g${k}" aria-pressed="${V.seg === k}">${T(l)}</button>`).join('')}</div>${body}<p class="note">${T('Everything you mark stays on this phone. Nobody else can see it.')}</p></div>`;
   },
   quran() {
-    return pageHead(T('Quran'), S.stop ? '' : T('All 114 surahs with how to say them and what they mean.')) + `<div class="wrap">${S.stop ? `<button class="link go" data-act="resume" data-key="resume">${ic('mark')}<span><b>${T('Continue reading')}</b><small>${bookmark()}</small></span></button>` : ''}
+    return pageHead(T('Quran'), S.stop ? '' : T('All 114 surahs with their meanings.')) + `<div class="wrap">${S.stop ? `<button class="link go" data-act="resume" data-key="resume">${ic('mark')}<span><b>${T('Continue reading')}</b><small>${bookmark()}</small></span></button>` : ''}
      <label for="qfind">${T('Find a surah')}</label><input id="qfind" type="search" autocomplete="off" placeholder="${T('Name or number, like Yasin or 36')}" value="${esc(V.qq)}"><div class="surahs card" id="qlist">${surahList()}</div>
-     <p class="note">${T('Arabic text from Quran.com. Meaning by M. Pickthall (1930). IndoPak text and font by DigitalKhatt.')}</p></div>`;
+     <p class="note">${quranCredit()}</p></div>`;
   },
   duas() {
-    return pageHead(T('Duas and surahs'), T('Large Arabic with zer, zabar and pesh, how to say it, and what it means.')) + `<div class="wrap">
+    return pageHead(T('Duas and surahs'), T('Large Arabic text with vowel marks and meanings.')) + `<div class="wrap">
       <label for="dfind">${T('Find a dua')}</label><input id="dfind" type="search" autocomplete="off" placeholder="${T('Search duas and short surahs')}" value="${esc(V.dq)}">
       <div id="dlist">${duaList()}</div><p class="note">${T('Draft content. A scholar still needs to check the duas, sources and meanings before launch.')}</p></div>`;
   }
@@ -240,14 +240,14 @@ const drawSheet = () => {
 const head = t => `<div class="sh"><h2 id="sheet-title">${t}</h2><button data-act="close" aria-label="${T('Close')}">${ic('cross')}</button></div>`;
 
 function duaSheet(id) {
-  const q = SURAHS.find(x => x.id === id), original = DUAS.find(x => x.id === id), bis = SURAHS[0].v[0][0];
+  const q = SURAHS.find(x => x.id === id), original = DUAS.find(x => x.id === id), bis = q && madinahOpening(q);
   const tools = `<div class="tools"><button data-act="size" data-v="-4" data-key="z-" aria-label="${T('Smaller Arabic')}">${T('A−')}</button><button data-act="size" data-v="4" data-key="z+" aria-label="${T('Larger Arabic')}">${T('A+')}</button><button data-act="fav" data-v="${id}" data-key="fav" aria-pressed="${S.fav.includes(id)}">${ic('star')}${S.fav.includes(id) ? T('Saved') : T('Save')}</button><button data-act="copy" data-v="${id}">${T('Copy')}</button></div>`;
   const ar = t => `<p class="ar" lang="ar" dir="rtl" style="font-size:${S.size / 16}rem">${t}</p>`;
   if (q) {
     const info = surahInfo(q);
-    return head(esc(info.name)) + `<p>${esc(info.en)}${q.note ? sentenceEnd() + ' ' + T(q.note) : ''}</p>${tools}${meaningNotice(q.n || 2)}${q.n && q.n !== 1 ? ar(bis) : ''}
-      ${q.v.map((v, i) => `<div class="verse">${ar(v[0].trim() + (q.v.length > 1 ? ` <span class="num">${verseNumber(i + 1)}</span>` : ''))}${meaning(q.n || 2, q.n ? i : 254, v)}</div>`).join('')}
-      <p class="note">${T('Arabic text from Quran.com. Meaning by M. Pickthall (1930).')}</p>`;
+    return head(esc(info.name)) + `<p>${esc(info.en)}${q.note ? sentenceEnd() + ' ' + T(q.note) : ''}</p>${tools}${meaningNotice(q.n || 2)}${bis ? ar(esc(bis)) : ''}
+      ${q.v.map((v, i) => `<div class="verse">${ar(esc(i ? v[0] : v[0].slice(bis.length)) + (q.v.length > 1 ? ` <span class="num">${verseNumber(i + 1)}</span>` : ''))}${meaning(q.n || 2, q.n ? i : 254, v)}</div>`).join('')}
+      <p class="note">${quranCredit()}</p>`;
   }
   const u = duaInfo(original), grade = localDua(id)?.g;
   const labels = { Sound: T('Graded sound.'), Weak: T('Graded weak.'), Quran: T('From the Quran.') };
@@ -261,6 +261,8 @@ async function openDua(id) {
 }
 
 // ---------- Quran ----------
+// Each row holds Tanzil Arabic, the quran-json guide and Pickthall. See docs/quran-text-source.md.
+// Keep the opening in the stored verse. Only split it when drawing the Madinah text.
 let QURAN = null, INDO = null, meanings = null, loadingMeanings;
 const loadJson = async u => { const r = await fetch(u); if (!r.ok) throw Error(u + ' ' + r.status); return r.json(); };
 async function loadMeanings() {
@@ -282,10 +284,11 @@ function translatedVerses(n) {
   return verses;
 }
 function meaningNotice(n) {
-  if (!language().edition) return '';
+  if (S.lang === 'ar') return '';
+  if (!language().edition) return `<p class="note">${T('The pronunciation guide is computer generated. It may contain mistakes.')}</p>`;
   if (!translatedVerses(n)) return `<p class="polar">${T('Translation unavailable. Showing English instead.')}</p>`;
   const [id, author, version] = language().edition;
-  const publisher = `<a href="https://quranenc.com/${S.lang}/browse/${id}">QuranEnc.com</a>`;
+  const publisher = `<a href="https://quranenc.com/${S.lang}/browse/${id}">${T('QuranEnc.com')}</a>`;
   return `<p class="note">${T`Translation by ${author} · Published by Encyclopedia of the Noble Quran (${publisher}) · Version ${version}`}</p>`;
 }
 function meaning(n, i, [, tr, en]) {
@@ -303,7 +306,7 @@ const noQuran = () => toast(T('The Quran did not load. Check your internet and t
 const plain = x => asciiDigits(norm(x)).replace(/ী/g, 'ি').replace(/ূ/g, 'ু').replace(/[\u064b-\u065f\u0670]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9\u0600-\u06ff\u0980-\u09ff]/g, '');
 function matchesSurah(s, q) {
   const bn = bnSurah(s.n), local = surahInfo(s);
-  return !q || String(s.n) === q || [s.name, s.en, local.name, local.en, bn?.name, bn?.en, ...(!s.n ? [BN[s.name], BN[s.en]] : [])].some(v => v && plain(v).includes(q));
+  return !q || String(s.n) === q || [s.name, s.en, local.name, local.en, bn?.name, bn?.en, ...(!s.n ? [BN[s.name], BN[s.en]] : [])].some(v => v && (plain(v).includes(q) || surahSpelling(plain(v)).includes(surahSpelling(q))));
 }
 function surahList() {
   if (!QURAN) return `<p>${T('Loading…')}</p>`;
@@ -315,11 +318,11 @@ function surahList() {
 }
 function quranSheet(n) {
   const s = QURAN[n - 1], indo = S.script === 'indopak' && INDO, ar = (t, no) => `<p class="ar ${indo ? 'indo' : ''}" lang="ar" dir="rtl" style="font-size:${S.size / 16}rem">${t}${no && !indo ? ` <span class="num">${verseNumber(no)}</span>` : ''}</p>`;
-  const info = surahInfo(s);
+  const info = surahInfo(s), bis = madinahOpening(s);
   return head(esc(info.name)) + `<p>${T`${esc(info.en)}. Surah ${n}, ${s.v.length} verses.`}</p>${S.mean ? meaningNotice(n) : ''}
    <div class="tools"><button data-act="size" data-v="-4" data-key="z-" aria-label="${T('Smaller Arabic')}">${T('A−')}</button><button data-act="size" data-v="4" data-key="z+" aria-label="${T('Larger Arabic')}">${T('A+')}</button>${S.lang === 'ar' ? '' : `<button data-act="mean" data-key="mean" aria-pressed="${S.mean}">${T('Meaning')}</button>`}<label class="vh" for="script">${T('Arabic style')}</label><select id="script" data-key="script" data-set="script"><option value="madinah" ${indo ? '' : 'selected'}>${T('Madinah style')}</option><option value="indopak" ${indo ? 'selected' : ''}>${T('IndoPak style')}</option></select></div>
-   ${n === 1 || n === 9 ? '' : ar(indo ? BISMILLAH_INDO() : QURAN[0].v[0][0])}
-   ${s.v.map((verse, i) => { const on = S.stop?.n === n && S.stop.v === i + 1; return `<div class="verse" id="v${i + 1}">${ar(indo ? keepEnd(INDO[n - 1][i]) : esc(verse[0]), i + 1)}${S.mean ? meaning(n, i, verse) : ''}<button class="stop" data-act="stop" data-n="${n}" data-v="${i + 1}" data-key="stop${i + 1}" aria-pressed="${on}">${ic('mark')}${on ? T('I stopped here') : T`Stop at ${i + 1}`}</button></div>`; }).join('')}
+   ${indo && n !== 1 && n !== 9 ? ar(BISMILLAH_INDO()) : bis ? ar(esc(bis)) : ''}
+   ${s.v.map((verse, i) => { const on = S.stop?.n === n && S.stop.v === i + 1; return `<div class="verse" id="v${i + 1}">${ar(indo ? keepEnd(INDO[n - 1][i]) : esc(i ? verse[0] : verse[0].slice(bis.length)), i + 1)}${S.mean ? meaning(n, i, verse) : ''}<button class="stop" data-act="stop" data-n="${n}" data-v="${i + 1}" data-key="stop${i + 1}" aria-pressed="${on}">${ic('mark')}${on ? T('I stopped here') : T`Stop at ${i + 1}`}</button></div>`; }).join('')}
    ${n < 114 ? `<button class="solid wide" data-act="surah" data-v="${n + 1}">${T`Next: ${esc(surahInfo(QURAN[n]).name)}`}</button>` : ''}`;
 }
 const keepEnd = t => esc(t).replace(/(\S+ \u06dd\S*)$/, '<span class="nw">$1</span>'); // the verse mark stays beside the last word
@@ -483,7 +486,7 @@ function setSheet() {
    <div class="pick" role="group" aria-label="${T('Look')}"><b>${T('Look')}</b><div class="seg">${[['dark', 'Dark'], ['light', 'Light']].map(([v, l]) => `<button data-act="theme" data-v="${v}" data-key="look-${v}" aria-pressed="${S.theme === v}">${T(l)}</button>`).join('')}</div></div>
    <label class="tog"><span><b>${T('24-hour clock')}</b><small>${T('Show 17:50 instead of 5:50 pm')}</small></span><input type="checkbox" role="switch" id="h24" data-set="h24" ${S.h24 ? 'checked' : ''}></label>
    <h3>${T('Your data')}</h3><p>${T('Your trackers are saved only on this device.')}</p><div class="step">${dl.save ? `<button data-act="backup">${T('Save a backup')}</button>` : ''}<button data-act="restore">${T('Open a backup')}</button><button data-act="wipe">${V.wipe ? T('Tap again to delete all') : T('Delete everything')}</button></div><input type="file" id="file" accept=".json" hidden>
-   <h3>${T('About')}</h3><p>${T('Free and open source. No account.')} ${adsOn(inPlay) ? T('This Play Store version shows one small ad to pay for the reminder server.') : T('No ads and no tracking.')} ${T('City data from GeoNames.')}</p><p class="about"><a href="privacy.html">${T('Privacy')}</a> <a href="notices.html">${T('Credits')}</a> <a href="https://github.com/connectfazla/ramadan-companion">${T('Source code')}</a></p>`;
+   <h3>${T('About')}</h3><p>${T('Free and open source. No account.')} ${adsOn(inPlay) ? T('This Play Store version shows one small ad to pay for the reminder server.') : T('No ads and no tracking.')} ${T('City data from GeoNames.')}</p><p class="about"><a href="privacy.html">${T('Privacy')}</a> <a href="terms.html">${T('Terms of use')}</a> <a href="notices.html">${T('Credits')}</a> <a href="https://github.com/connectfazla/ramadan-companion">${T('Source code')}</a></p>`;
 }
 
 // ---------- Draw ----------
@@ -594,7 +597,7 @@ const ACT = {
   made: v => { S.made[S.mode] = Math.max(0, S.made[S.mode] + +v); save(); draw(); },
   size: v => { S.size = Math.min(58, Math.max(26, S.size + +v)); save(); drawSheet(); },
   fav: v => { S.fav = S.fav.includes(v) ? S.fav.filter(x => x !== v) : [...S.fav, v]; save(); drawSheet(); draw(); },
-  copy: v => { const u = duaInfo(DUAS.find(x => x.id === v)), q = SURAHS.find(x => x.id === v); navigator.clipboard.writeText(u ? [u.ar, u.tr, u.en, T(u.s)].filter(Boolean).join('\n\n') : q.v.map(x => x[0].trim()).join('\n')).then(() => toast(T('Copied')), () => toast(T('Your phone did not allow copying.'))); },
+  copy: v => { const u = duaInfo(DUAS.find(x => x.id === v)), q = SURAHS.find(x => x.id === v); navigator.clipboard.writeText(u ? [u.ar, u.tr, u.en, T(u.s)].filter(Boolean).join('\n\n') : [...q.v.map(x => x[0]), '', T('Tanzil Project') + ' https://tanzil.net/'].join('\n')).then(() => toast(T('Copied')), () => toast(T('Your phone did not allow copying.'))); },
   surah: v => openSurah(+v), resume: () => openSurah(S.stop.n, S.stop.v),
   mean: () => { S.mean = !S.mean; save(); drawSheet(); },
   stop: (v, b) => { const n = +b.dataset.n; S.stop = S.stop?.n === n && S.stop.v === +v ? null : { n, v: +v, name: QURAN[n - 1].name }; save(); drawSheet(); draw(); toast(S.stop ? T('Saved. You can continue from here.') : T('Bookmark removed')); },

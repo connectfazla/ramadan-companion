@@ -8,7 +8,7 @@ const read = path => readFileSync(file(path), 'utf8');
 const hasContent = existsSync(file('js/bn-content.js'));
 const languages = ['ur', 'ar', 'id', 'tr'];
 const dictionaries = languages.map(lang => 'lang/' + lang);
-const scripts = ['adhan.umd.min', 'geo', 'quran', 'duas', ...(hasContent ? ['bn-content'] : []), 'i18n', ...dictionaries, 'audio', 'guide-content', 'guide', 'bd', 'times', 'tools', 'reminders', 'cards', 'native'];
+const scripts = ['adhan.umd.min', 'geo', 'quran', 'duas', ...(hasContent ? ['bn-content'] : []), 'i18n', ...dictionaries, 'audio', 'guide-content', 'guide', 'quran-text', 'legal', 'bd', 'times', 'tools', 'reminders', 'cards', 'native'];
 const app = read('app.js');
 const context = vm.createContext({ navigator: { userAgent: '', languages: ['en', 'bn-BD'] } });
 const run = code => vm.runInContext(code, context);
@@ -20,7 +20,7 @@ const BN = run('BN');
 
 test('every UI and reminder key is translated and placeholders are preserved', () => {
   const keys = new Set();
-  for (const path of ['app.js', 'sw.js', 'js/i18n.js', 'js/audio.js', 'js/times.js', 'js/tools.js', 'js/reminders.js', 'js/guide.js', 'js/guide-content.js', ...dictionaries.map(name => 'js/' + name + '.js'), 'js/cards.js', 'js/native.js']) {
+  for (const path of ['app.js', 'sw.js', 'js/i18n.js', 'js/audio.js', 'js/quran-text.js', 'js/legal.js', 'js/times.js', 'js/tools.js', 'js/reminders.js', 'js/guide.js', 'js/guide-content.js', ...dictionaries.map(name => 'js/' + name + '.js'), 'js/cards.js', 'js/native.js']) {
     const source = read(path);
     for (const [, , key] of source.matchAll(/\bT\(\s*(['"])(.*?)\1\s*\)/g)) keys.add(key);
     for (const [, template] of source.matchAll(/\bT`([^`]*)`/g)) {
@@ -29,6 +29,9 @@ test('every UI and reminder key is translated and placeholders are preserved', (
       const key = template.replace(/\$\{(?:[^{}]|\{[^{}]*\})*\}/g, () => '{' + i++ + '}').replaceAll('\\n', '\n');
       keys.add(key);
     }
+  }
+  for (const path of ['privacy.html', 'terms.html', 'notices.html']) {
+    for (const [, key] of read(path).matchAll(/ data-t>([^<]+)</g)) keys.add(key);
   }
   // The app also passes labels from data tables to T at render time.
   for (const key of run(`[
@@ -42,10 +45,12 @@ test('every UI and reminder key is translated and placeholders are preserved', (
   for (const label of ['n/a', 'Saved', 'Short surahs', 'gold', 'silver', 'once', 'twice', 'three times', 'N', 'S', 'E', 'W']) keys.add(label);
 
   const placeholders = s => (s.match(/\{\d+\}/g) || []).sort();
-  const missing = {};
+  const missing = {}, inApp = read('app.js') + read('js/quran-text.js');
+  const legal = new Set([...read('js/legal.js').matchAll(/^  "([^"]+)": /gm)].map(m => m[1]).filter(key => !['"', "'"].some(q => inApp.includes(q + key + q))));
   for (const lang of ['bn', ...languages]) {
     const strings = run(`language('${lang}').strings`);
-    const absent = [...keys].filter(key => !Object.hasOwn(strings, key) || !strings[key].trim());
+    // The legal pages exist in English and Bangla only.
+    const absent = [...keys].filter(key => (!Object.hasOwn(strings, key) || !strings[key].trim()) && (lang === 'bn' || !legal.has(key)));
     if (absent.length) missing[lang] = absent;
     for (const [key, value] of Object.entries(strings)) {
       assert.deepEqual(placeholders(value), placeholders(key), lang + ': ' + key);

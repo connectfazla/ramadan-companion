@@ -176,13 +176,9 @@ const BN = {
   // Quran and duas
   "Translation by {0} · Published by Encyclopedia of the Noble Quran ({1}) · Version {2}": "বাংলা অনুবাদে {0} · প্রকাশনায় কুরআন কারীম বিশ্বকোষ ({1}) · সংস্করণ {2}",
   "Continue reading": "আবার পড়া শুরু করুন",
-  "All 114 surahs with how to say them and what they mean.": "অর্থসহ কুরআনের ১১৪টি সূরা।",
   "Find a surah": "সূরা খুঁজুন",
   "Name or number, like Yasin or 36": "নাম বা নম্বর, যেমন ইয়াসীন বা ৩৬",
-  "Arabic text from Quran.com. Meaning by M. Pickthall (1930). IndoPak text and font by DigitalKhatt.": "আরবি পাঠ কুরআন ডট কম থেকে। ইংরেজি অর্থ এম. পিকথলের (১৯৩০)। ইন্দোপাক হরফ ও ফন্ট ডিজিটাল খাত্তের।",
-  "Arabic text from Quran.com. Meaning by M. Pickthall (1930).": "আরবি পাঠ কুরআন ডট কম থেকে। ইংরেজি অর্থ এম. পিকথলের (১৯৩০)।",
   "Duas and surahs": "দোয়া ও সূরা",
-  "Large Arabic with zer, zabar and pesh, how to say it, and what it means.": "বড় হরফে যের, যবর, পেশসহ আরবি আর অর্থ। দোয়ার উচ্চারণও আছে।",
   "Find a dua": "দোয়া খুঁজুন",
   "Search duas and short surahs": "দোয়া বা ছোট সূরা খুঁজুন",
   "No matching duas or surahs.": "কোনো দোয়া বা সূরা পাওয়া যায়নি।",
