@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Ramadan companion",
+  "name": "Ramadan: Sehri, Iftar & Quran",
   "short_name": "Ramadan",
-  "description": "Sahari and iftar times, trackers, duas and gentle reminders",
+  "description": "Sehri and iftar time for your city, Ramadan calendar, alarms, prayer times, Quran and duas",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

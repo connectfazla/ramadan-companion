@@ -1,5 +1,19 @@
 // English source strings are the keys. Keep numbered placeholders intact.
 const BN = {
+  "Ramadan 2027: Sehri and Iftar Time, Quran, Duas": "রমজান ২০২৭: সেহরি ও ইফতারের সময়সূচি, কুরআন ও দোয়া",
+  "You can change this later in Settings.": "পরে সেটিংস থেকে বদলাতে পারবেন।",
+  "Continue": "এগিয়ে যান",
+  "Yes, this is my city": "হ্যাঁ, এটাই আমার শহর",
+  "Choose another city": "অন্য শহর বেছে নিন",
+  "A sound and a message on this phone, at your city’s own time.": "আপনার শহরের সময়মতো এই ফোনে শব্দ আর বার্তা আসবে।",
+  "Start": "শুরু করুন",
+  "Turn on alarms": "অ্যালার্ম চালু করুন",
+  "Not now": "এখন নয়",
+  "Step {0} of 3": "৩ ধাপের {0} নম্বর ধাপ",
+  "Choose your language": "ভাষা বেছে নিন",
+  "Is this your city?": "এটা কি আপনার শহর?",
+  "Never miss sahari or iftar": "সাহরি ও ইফতারের সময় মনে করিয়ে দেব",
+  "Today is complete. May Allah accept it.": "আজকের সব আমল হয়েছে। আল্লাহ কবুল করুন।",
   // App and clock
   "Ramadan companion": "রমজান সঙ্গী",
   "Ramadan": "রমজান",
