@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">রমজান: সেহরি, ইফতার ও কুরআন</string>
+    <string name="title_activity_main">রমজান</string>
+    <string name="open_app">অ্যাপ খুলুন</string>
+    <string name="preview_city">ঢাকা</string>
+    <string name="preview_morning">সেহরির শেষ ভোর ৫:১৮</string>
+    <string name="preview_evening">ইফতার সন্ধ্যা ৫:৫২</string>
+</resources>

@@ -1,0 +1,154 @@
+name: Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'android-test/**']
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      RELEASE: ${{ github.event_name == 'push' && github.ref_type == 'tag' }}
+    outputs:
+      apk: ${{ steps.package.outputs.artifact }}
+      title: ${{ steps.package.outputs.title }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      - run: npx --no-install cap sync android
+      - name: Select APK artifact
+        id: package
+        run: |
+          app_name=$(jq -er .appName capacitor.config.json)
+          echo "title=$app_name" >> "$GITHUB_OUTPUT"
+          if [[ "$RELEASE" == true ]]; then
+            echo "artifact=signed-apk" >> "$GITHUB_OUTPUT"
+          else
+            echo "artifact=ramadan-companion-debug" >> "$GITHUB_OUTPUT"
+          fi
+      - run: $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Build debug APK
+        if: env.RELEASE != 'true'
+        working-directory: android
+        run: ./gradlew --no-daemon :app:assembleDebug
+      - uses: actions/upload-artifact@v6
+        if: env.RELEASE != 'true'
+        with:
+          name: ${{ steps.package.outputs.artifact }}
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Sign APK and Play bundle
+        if: env.RELEASE == 'true'
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for key in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [[ -z "${!key}" ]]; then
+              echo "::error::Missing Android release secret $key"
+              exit 1
+            fi
+          done
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([.-][0-9A-Za-z.-]+)?$ ]] || { echo "::error::Use a tag like v1.2.3"; exit 1; }
+          [[ "${ANDROID_KEY_ALIAS,,}" != androiddebugkey ]] || { echo "::error::Debug key refused"; exit 1; }
+          export ANDROID_VERSION_NAME="${GITHUB_REF_NAME#v}"
+          export ANDROID_VERSION_CODE="$GITHUB_RUN_NUMBER"
+          export ANDROID_KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$ANDROID_KEYSTORE_FILE"' EXIT
+          umask 077
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_FILE"
+          unset ANDROID_KEYSTORE_BASE64
+          ./gradlew --no-daemon :app:assembleRelease :app:bundleRelease
+          mkdir -p ../release
+          apk="ramadan-companion-$GITHUB_REF_NAME.apk"
+          cp app/build/outputs/apk/release/app-release.apk "../release/$apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "../release/$apk" > "$RUNNER_TEMP/certs"
+          if grep -qi 'CN=Android Debug' "$RUNNER_TEMP/certs"; then
+            echo "::error::Debug signature refused"
+            exit 1
+          fi
+          jarsigner -verify app/build/outputs/bundle/release/app-release.aab | grep -q 'jar verified'
+          cd ../release
+          sha256sum "$apk" > "$apk.sha256"
+      - uses: actions/upload-artifact@v6
+        if: env.RELEASE == 'true'
+        with:
+          name: play-bundle
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v6
+        if: env.RELEASE == 'true'
+        with:
+          name: ${{ steps.package.outputs.artifact }}
+          path: release/
+          if-no-files-found: error
+
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v7
+        with:
+          name: ${{ needs.build.outputs.apk }}
+          path: apk
+      - name: Enable emulator acceleration
+        run: sudo chown "$(id -u)" /dev/kvm
+      - name: Start the installed app offline
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash android/smoke.sh
+      - name: Save screenshots and device logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-smoke
+          path: smoke/
+          if-no-files-found: warn
+          retention-days: 7
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [build, smoke]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: ${{ needs.build.outputs.apk }}
+      - name: Publish verified APK
+        env:
+          APP_NAME: ${{ needs.build.outputs.title }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sha256sum --check *.sha256
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "$APP_NAME $GITHUB_REF_NAME" --generate-notes *.apk *.sha256

@@ -457,7 +457,7 @@ function remindSheet() {
   const tog = (k, l, s) => `<label class="tog"><span><b>${l}</b><small>${s}</small></span><input type="checkbox" role="switch" id="r-${k}" data-key="r-${k}" data-rem="${k}" ${r[k] ? 'checked' : ''}></label>`;
   const pick = (k, opts, l) => `<label class="pick" for="r-${k}">${l}<select id="r-${k}" data-key="r-${k}" data-rem="${k}">${opts.map(o => `<option value="${o}" ${r[k] === o ? 'selected' : ''}>${T`${o} minutes before`}</option>`).join('')}</select></label>`;
   const steps = l => `<ol class="how">${l.map(x => `<li>${x}</li>`).join('')}</ol>`;
-  const act = {
+  const act = Push.controls?.() ?? {
     preview: `<h3>${T('Turn on')}</h3><p>${T('Notifications start working when this app is on its own web address. This preview link cannot send them.')}</p>`,
     'install-ios': `<h3>${T('First, add the app to your Home Screen')}</h3>${steps([T('Tap the <b>Share</b> button in Safari.'), T('Choose <b>Add to Home Screen</b>, then <b>Add</b>.'), T('Open <b>Ramadan</b> from your Home Screen and come back here.')])}<p class="note">${T('iPhone allows notifications only from the Home Screen app.')}</p>`,
     none: `<h3>${T('Turn on')}</h3><p>${T('This browser cannot get notifications right now. Use the calendar alarms below, or open the app in Chrome or Safari.')}</p>`,
@@ -552,7 +552,7 @@ setInterval(() => {
 let tt; const toast = m => { const e = $('#toast'); if (e.matches(':popover-open')) e.hidePopover(); e.textContent = m; e.showPopover(); clearTimeout(tt); tt = setTimeout(() => e.hidePopover(), 3500); };
 // Not confirmed by the server yet? Remember that, say so, and try again when the internet is back.
 const pending = v => { try { if (v === undefined) return !!localStorage['ramadan.sync']; if (v) localStorage['ramadan.sync'] = 1; else delete localStorage['ramadan.sync']; } catch {} };
-let rs; const resync = quiet => { if (Push.sub) pending(true); return new Promise(ok => { clearTimeout(rs); rs = setTimeout(async () => {
+let rs; const resync = quiet => { if (Push.bindAndroid) return Push.sync(); if (Push.sub) pending(true); return new Promise(ok => { clearTimeout(rs); rs = setTimeout(async () => {
   if (Push.sub) try { await Push.sync(buildReminders(S, clock, Date.now() - 6e5)); pending(false); } catch { if (!quiet) toast(T('Your alarms are not updated yet. We will try again when you are online.')); }
   if (sheet.open && sheetDraw === remindSheet) drawSheet(); ok();
 }, 600); }); };
@@ -581,7 +581,7 @@ const ACT = {
   setlang: v => { S.lang = v; S.h24 = !!LANGUAGES[v].h24; save(); draw(); drawSheet(); },
   land: v => { V.cc = v || null; V.q = ''; $('#find').value = ''; fillPlaces(); $('#find').focus(); sheet.scrollTop = 0; },
   city: v => { const r = CITIES[v]; setPlace(toPlace(r, TZ[r[4]])); },
-  gps: (_, button) => { const current = () => sheet.open && button.isConnected; if (!navigator.geolocation) return toast(T('Location is not available. Search for your city instead.')); toast(T('Finding your city…')); navigator.geolocation.getCurrentPosition(async ({ coords: c }) => { await loadCities(); if (!current()) return; if (!CITIES.length) return toast(T('City list did not load. Try again.')); let b, bd = 1e9; const k = Math.cos(c.latitude * Math.PI / 180); for (const r of CITIES) { const x = r[2] - c.latitude, y = ((r[3] - c.longitude + 540) % 360 - 180) * k, q = x * x + y * y; if (q < bd) { bd = q; b = r; } } setPlace({ n: b[0], cc: b[1], la: +c.latitude.toFixed(2), lo: +c.longitude.toFixed(2), tz: TZ[b[4]], ...(b[6] && { d: b[6] }) }); }, () => current() && toast(T('Could not get your location. Search for your city instead.')), { timeout: 15000, maximumAge: 6e5 }); },
+  gps: (_, button) => { const current = () => sheet.open && button.isConnected; const geo = window.nativeLocation || navigator.geolocation; if (!geo) return toast(T('Location is not available. Search for your city instead.')); toast(T('Finding your city…')); geo.getCurrentPosition(async ({ coords: c }) => { await loadCities(); if (!current()) return; if (!CITIES.length) return toast(T('City list did not load. Try again.')); let b, bd = 1e9; const k = Math.cos(c.latitude * Math.PI / 180); for (const r of CITIES) { const x = r[2] - c.latitude, y = ((r[3] - c.longitude + 540) % 360 - 180) * k, q = x * x + y * y; if (q < bd) { bd = q; b = r; } } setPlace({ n: b[0], cc: b[1], la: +c.latitude.toFixed(2), lo: +c.longitude.toFixed(2), tz: TZ[b[4]], ...(b[6] && { d: b[6] }) }); }, () => current() && toast(T('Could not get your location. Search for your city instead.')), { timeout: 15000, maximumAge: 6e5 }); },
   remind: () => { V.setup = 0; openSheet(remindSheet); }, settings: () => { V.wipe = 0; openSheet(setSheet); }, dua: openDua,
   mode: v => { S.mode = v; V.day = V.open = null; save(); setClock(); draw(); scrollTo(0, 0); },
   seg: v => { V.seg = v; V.day = V.open = null; draw(); },
@@ -600,7 +600,7 @@ const ACT = {
   qibla: () => openSheet(qiblaSheet), compass: startCompass, beads: () => openSheet(beadsSheet), zakat: () => { V.z ??= { by: 'silver' }; openSheet(zakatSheet); },
   zikr: v => { S.beads = { k: +v, n: 0 }; save(); drawSheet(); },
   bead: () => { const b = S.beads, z = ZIKR[b.k]; if (b.n >= z.goal) return toast(b.k < 2 ? T('This one is done. Go to the next.') : T('All done. May Allah accept it.')); b.n++; save(); navigator.vibrate?.(b.n === z.goal ? [80, 60, 80] : 15); if (b.n === z.goal) return drawSheet(); const el = $('.bead'); $('b', el).textContent = digits(b.n); el.setAttribute('aria-label', T`Count. ${b.n} of ${z.goal}`); },
-  shareText: async () => { const d = ramDay(today(), S) ? today() : startDate(S), t = times(d, S), text = T`Ramadan times for ${currentCity()}, ${fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}\nSahari ends: ${clock(t.sahari)}\nIftar: ${clock(t.iftar)}`; try { if (navigator.share) await navigator.share({ text, ...(inFrame ? {} : { url: location.origin + location.pathname }) }); else { await navigator.clipboard.writeText(text); toast(T('Times copied. Paste them in a message.')); } } catch (e) { if (e.name !== 'AbortError') toast(T('Your phone did not allow sharing.')); } },
+  shareText: async () => { const d = ramDay(today(), S) ? today() : startDate(S), t = times(d, S), text = T`Ramadan times for ${currentCity()}, ${fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}\nSahari ends: ${clock(t.sahari)}\nIftar: ${clock(t.iftar)}`; try { if (window.nativeShare) await window.nativeShare({ text }); else if (navigator.share) await navigator.share({ text, ...(inFrame ? {} : { url: location.origin + location.pathname }) }); else { await navigator.clipboard.writeText(text); toast(T('Times copied. Paste them in a message.')); } } catch (e) { if (e.name !== 'AbortError') toast(T('Your phone did not allow sharing.')); } },
   adj: (v, b) => { const k = b.dataset.p, r = rules(S), lim = k === 'shift' ? 2 : 30; S[k] = Math.min(lim, Math.max(-lim, (k === 'shift' ? S.shift : r[k]) + +v)); save(); setClock(); draw(); drawSheet(); resync(); },
   install: async () => { const e = Push.installEvent; Push.installEvent = null; await e.prompt(); drawSheet(); },
   'push-on': async () => { if (!S.ok) { toast(T('First check that your city is right.')); return ACT.place(); } try { toast(await Push.on(buildReminders(S, clock)) ? T('Reminders are on') : T('Notifications were not allowed.')); } catch (e) { console.error(e); toast(T('Could not turn on notifications. Try again.')); } drawSheet(); draw(); },
@@ -660,14 +660,16 @@ addEventListener('hashchange', route);
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); Push.installEvent = e; if (sheet.open && sheetDraw === remindSheet) drawSheet(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (!sheet.open) { load(); S.place ??= guessPlace(); setClock(); draw(); } reconnect(); });
 
+Push.bindAndroid?.({ ACT, sheet, clock, toast, refresh() { draw(); if (sheet.open && sheetDraw === remindSheet) drawSheet(); } });
 setClock(); route();
 if (!S.ok && !S.seen && !inFrame && S.mode === 'real' && !sheet.open) { S.seen = true; save(); ACT.setup(0); }
 Push.init().then(() => {
-  if (!inFrame) navigator.serviceWorker?.ready.then(reg => reg.active?.postMessage({ lang: S.lang }));
-  if (Push.sub) resync();
+  if (!inFrame && !Push.bindAndroid) navigator.serviceWorker?.ready.then(reg => reg.active?.postMessage({ lang: S.lang }));
+  if (Push.sub && !Push.bindAndroid) resync();
   draw();
   if (sheet.open && sheetDraw === remindSheet) drawSheet();
 });
 if (inFrame) { if (window.claude?.use) window.claude.use('downloads').then(d => { if (d) dl.save = x => d.save(x); if (sheet.open && sheetDraw !== placeSheet) drawSheet(); }); }
+else if (window.nativeSave) dl.save = ({ filename, data }) => window.nativeSave(filename, data, filename.endsWith('.ics') ? 'text/calendar' : 'application/json');
 else dl.save = async ({ filename, data }) => { const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: filename.endsWith('.ics') ? 'text/calendar' : 'application/json' })); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 3e4); };
 }

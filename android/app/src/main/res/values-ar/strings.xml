@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">رمضان: السحور والإفطار والقرآن</string>
+    <string name="title_activity_main">رمضان</string>
+    <string name="open_app">افتح التطبيق</string>
+    <string name="preview_city">الرياض</string>
+    <string name="preview_morning">نهاية السحور ٥:١٠</string>
+    <string name="preview_evening">الإفطار ٥:٤٥</string>
+</resources>

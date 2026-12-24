@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Ramazan: Sahur, İftar ve Kur’an</string>
+    <string name="title_activity_main">Ramazan</string>
+    <string name="open_app">Uygulamayı aç</string>
+    <string name="preview_city">İstanbul</string>
+    <string name="preview_morning">İmsak 06:30</string>
+    <string name="preview_evening">İftar 18:41</string>
+</resources>

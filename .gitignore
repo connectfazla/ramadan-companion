@@ -2,3 +2,9 @@ node_modules/
 .data/
 .DS_Store
 .vercel/
+
+.gradle-android/
+.android-tmp/
+*.jks
+*.keystore
+*.p12

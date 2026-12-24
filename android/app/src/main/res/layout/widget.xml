@@ -1,0 +1,19 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget" android:orientation="vertical"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:padding="6dp" android:gravity="center"
+    android:background="@drawable/widget_background">
+    <TextView style="@style/WidgetLine" android:id="@+id/city"
+        android:text="@string/preview_city" android:textStyle="bold" />
+    <LinearLayout android:id="@+id/details" android:orientation="vertical"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="5">
+        <TextView style="@style/WidgetLine" android:id="@+id/before" android:visibility="gone" />
+        <TextView style="@style/WidgetLine" android:id="@+id/next"
+            android:text="@string/preview_evening" android:textColor="#b9e88f" />
+        <Chronometer style="@style/WidgetLine" android:id="@+id/countdown"
+            android:layout_weight="1.6" android:countDown="true"
+            android:textColor="#b9e88f" android:textStyle="bold" android:autoSizeMaxTextSize="24sp" android:textSize="21sp" />
+        <TextView style="@style/WidgetLine" android:id="@+id/morning" android:text="@string/preview_morning" />
+        <TextView style="@style/WidgetLine" android:id="@+id/evening" android:text="@string/preview_evening" />
+    </LinearLayout>
+</LinearLayout>

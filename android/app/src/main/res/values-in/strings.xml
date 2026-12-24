@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Ramadan: Sahur, Buka Puasa &amp; Al-Qur’an</string>
+    <string name="title_activity_main">Ramadan</string>
+    <string name="open_app">Buka aplikasi</string>
+    <string name="preview_city">Jakarta</string>
+    <string name="preview_morning">Batas sahur 04.40</string>
+    <string name="preview_evening">Buka puasa 18.20</string>
+</resources>

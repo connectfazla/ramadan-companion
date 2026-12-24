@@ -189,3 +189,5 @@ html:not(:lang(en),:lang(bn)) .hero h1 strong{font-size:clamp(2rem,10vw,3.5rem)}
 @container (width < 18em){
   .city,.tell div,.num-row>div{flex-wrap:wrap}.num-row>div{max-width:100%}.num-row output{width:auto;flex:1;padding-inline:5px}
 }
+
+.pick select[data-rem]{max-width:100%}

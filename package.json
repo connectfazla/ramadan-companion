@@ -1,11 +1,21 @@
 {
   "name": "ramadan-companion",
   "version": "0.1.0",
-  "description": "Sahari and iftar times, trackers, duas and gentle reminders",
+  "description": "Sehri and iftar times, trackers, duas and gentle reminders",
   "license": "MIT",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22.13" },
   "scripts": { "start": "node server/index.js", "test": "node --test test/*.test.js" },
-  "dependencies": { "web-push": "^3.6.7" }
+  "dependencies": { "web-push": "^3.6.7" },
+  "devDependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/app": "^9.0.3",
+    "@capacitor/cli": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/filesystem": "^9.0.0",
+    "@capacitor/geolocation": "8.2.7",
+    "@capacitor/local-notifications": "^9.0.1",
+    "@capacitor/share": "^9.0.3"
+  }
 }

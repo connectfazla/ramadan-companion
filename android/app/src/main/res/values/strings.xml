@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Ramadan: Sehri, Iftar &amp; Quran</string>
+    <string name="title_activity_main">Ramadan</string>
+    <string name="open_app">Open the app</string>
+    <string name="preview_city">Dhaka</string>
+    <string name="preview_morning">Sehri ends 5:18 am</string>
+    <string name="preview_evening">Iftar 5:52 pm</string>
+</resources>

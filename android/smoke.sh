@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Runs on an isolated GitHub Actions emulator with the APK from the build job.
+set -euo pipefail
+app=$(jq -er .appId capacitor.config.json)
+mkdir -p smoke
+capture() {
+  adb exec-out screencap -p > smoke/final.png || true
+  adb logcat -b all -d -v threadtime > smoke/logcat.txt || true
+}
+trap capture EXIT
+
+adb logcat -b main -b system -b events -b crash -c
+adb install -r apk/*.apk
+adb shell svc wifi disable
+adb shell svc data disable
+adb shell input keyevent KEYCODE_WAKEUP
+adb shell wm dismiss-keyguard
+adb shell am start -W -n "$app/.MainActivity" | tee smoke/start.txt
+grep -F 'Status: ok' smoke/start.txt
+adb exec-out screencap -p > smoke/launch.png
+
+# Give a cold WebView time to start. A healthy native process alone could
+# still be displaying a splash screen or an empty document.
+for attempt in {1..10}; do
+  adb shell pidof "$app" > /dev/null
+  if adb shell uiautomator dump /sdcard/screen.xml &&
+     adb exec-out cat /sdcard/screen.xml > smoke/screen.xml &&
+     grep -Fq 'android.webkit.WebView' smoke/screen.xml &&
+     grep -Fq "package=\"$app\"" smoke/screen.xml; then
+    break
+  fi
+  sleep 2
+done
+grep -Fq 'android.webkit.WebView' smoke/screen.xml
+grep -Fq "package=\"$app\"" smoke/screen.xml
+sleep 3
+adb shell pidof "$app"
+adb shell dumpsys activity activities > smoke/activities.txt
+grep -E 'mResumedActivity|topResumedActivity' smoke/activities.txt | grep -F "$app/"
+adb logcat -b crash -d > smoke/crashes.txt
+adb logcat -b events -d > smoke/events.txt
+if grep -F "$app" smoke/crashes.txt || grep -E 'am_crash|am_anr' smoke/events.txt | grep -F "$app"; then
+  echo "::error::The app crashed or stopped responding"
+  exit 1
+fi
+adb exec-out screencap -p > smoke/ready.png
+test -s smoke/ready.png

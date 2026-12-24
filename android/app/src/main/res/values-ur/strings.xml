@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">رمضان: سحری، افطار اور قرآن</string>
+    <string name="title_activity_main">رمضان</string>
+    <string name="open_app">ایپ کھولیں</string>
+    <string name="preview_city">کراچی</string>
+    <string name="preview_morning">سحری ختم ۵:۵۱</string>
+    <string name="preview_evening">افطار ۶:۲۵</string>
+</resources>
