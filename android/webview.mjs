@@ -1,4 +1,4 @@
-// Runs JavaScript in the installed debug app through adb. Release builds do not allow this.
+// Runs JavaScript in the installed app through adb. Release builds only allow this on test emulators, not on ordinary phones.
 import { execFileSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 export const wait = ms => new Promise(done => setTimeout(done, ms));

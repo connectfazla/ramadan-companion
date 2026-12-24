@@ -9,9 +9,15 @@ const view = await connect(app);
 if (!view || view.url.includes('update.html')) { console.log('Ad check skipped.'); process.exit(0); }
 const top = () => /AdActivity/.test(sh('dumpsys activity activities').split('\n').filter(l => /ResumedActivity/.test(l)).join());
 if (top()) throw Error('An ad opened by itself');
-console.log('Ad offer on:', await view.run('nativeAd.on'));
+const on = await view.run('nativeAd.on'), debug = /flags=\[[^\]]*\bDEBUGGABLE\b/.test(sh('dumpsys package ' + app));
+console.log('Ad offer on:', on, debug ? '(debug build)' : '(release build)');
+if (debug && !on) throw Error('The debug build should offer the test ad');
 await view.run(`document.querySelector('[data-act=settings]').click()`);
 await wait(1500);
+const button = await view.run(`!!document.querySelector('[data-act=watchAd]')`);
+if (button !== on) throw Error('The Watch ad button does not match the ad setting');
+// A release must not request real ads here: automated taps on live ads break Google's rules.
+if (!debug || !on) { shot('ad-offer'); console.log('Release build: no ad was requested.'); process.exit(0); }
 await view.run(`document.querySelector('[data-act=watchAd]').scrollIntoView({ block: 'center' })`);
 await wait(800); shot('ad-offer');
 await view.run(`document.querySelector('[data-act=watchAd]').click()`);
