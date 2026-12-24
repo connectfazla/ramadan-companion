@@ -57,6 +57,8 @@ function readBackup(text) {
   return fill({ ...blank(), ...b, lang: b.lang ?? S.lang, mode: S.mode });
 }
 const currentCity = () => cityName(S.place.n, S.place.cc);
+const commaDecimals = () => (1.5).toLocaleString(language().locale, { numberingSystem: 'latn' }).includes(',');
+const showAmount = x => { const places = String(x).split('.')[1]?.length || 0; return (+x).toLocaleString(language().locale, { minimumFractionDigits: places, maximumFractionDigits: Math.max(2, places) }); };
 const placeName = () => `${currentCity()}, ${countryName(S.place.cc)}`;
 const isBn = () => S.lang === 'bn';
 const surahInfo = s => !s.n ? { name: T(s.name), en: T(s.en) } : (isBn() ? bnSurah(s.n) : language().surahs?.[s.n - 1]) || s;
@@ -125,17 +127,17 @@ function heroText(p) {
 const skyNow = p => skyAt(now(), times(p.d, S), times(addDays(p.d, -1), S), times(addDays(p.d, 1), S));
 function hero(p) {
   const [a, b, c] = heroText(p), t = times(p.d, S), nx = p.k === 'night' ? times(addDays(p.d, 1), S) : t;
-  const ends = p.b ? `<dl class="ends"><div><dt>${p.k === 'night' ? T('Next sehri ends') : T('Sehri ends')}</dt><dd>${clock(nx.sahari)}</dd></div><div><dt>${p.k === 'night' ? T('Today’s iftar') : T('Iftar')}</dt><dd>${clock(t.iftar)}</dd></div></dl>` : '';
+  const ends = p.b || p.k === 'pre' ? `<dl class="ends"><div><dt>${p.k === 'night' ? T('Next sehri ends') : T('Sehri ends')}</dt><dd>${clock(nx.sahari)}</dd></div><div><dt>${p.k === 'night' ? T('Today’s iftar') : T('Iftar')}</dt><dd>${clock(t.iftar)}</dd></div></dl>` : '';
   const btn = p.k === 'iftar' ? `<button class="pill" data-act="dua" data-v="iftar">${T('Read the iftar dua')}</button>` : p.k === 'pre' ? `<button class="pill" data-act="mode" data-v="preview">${T('See what a Ramadan day looks like')}</button>` : '';
   return `<section class="hero" data-k="${p.k}"><p class="date">${p.r ? T`${p.r} Ramadan, ` : ''}${fmtDate(p.d, { weekday: 'long', day: 'numeric', month: 'long' })}</p>${skyArc(p.k === 'iftar' ? { day: true, f: 1 } : skyNow(p))}<h1><span id="h-a">${a}</span><strong id="h-b">${b}</strong></h1><p class="${p.b ? 'vh' : 'sub'}" id="h-c">${c}</p>${btn}${SKYLINE}${ends}</section>`;
 }
 function prayerList(d) {
   const t = times(d, S), n = now(), e = entry(d).p || {}, isToday = d === today(), at = k => t[k] || t.isha;
-  const next = isToday && PRAYERS.slice(0, 5).find(([k]) => at(k) > n);
+  const next = isToday && nextPrayerOf(d, n, S, PRAYERS);
   const tick = (k, name) => { const m = e[k], can = at(k) <= n; return `<button class="tick ${m || ''}" data-act="tick" data-d="${d}" data-v="${k}" data-key="t${d}${k}" ${can ? '' : 'aria-disabled="true"'} aria-label="${m ? T`${T(name)}: ${T(MARKS[m])}. Change` : can ? T`${T(name)}: mark as prayed` : T`${T(name)}: not started yet`}">${m ? ic(m === 'missed' ? 'cross' : 'check') : ''}</button>`; };
   const open = PRAYERS.find(([k]) => V.open === d + k), tar = PRAYERS[5];
   const question = open && T`How did you pray ${T(open[1])}?`;
-  return `${next ? `<p class="next-in">${T`${T(next[1])} in ${left(at(next[0]) - n)}`}</p>` : ''}<ul class="arches">${PRAYERS.slice(0, 5).map(([k, name]) => `<li class="${k === next?.[0] ? 'next' : ''}">${arch(k)}<b>${T(name)}</b><time>${clock(at(k))}</time>${tick(k, name)}</li>`).join('')}</ul>
+  return `${next ? `<p class="next-in">${T`${T(next[1])} in ${left(next[2] - n)}`}</p>` : ''}<ul class="arches">${PRAYERS.slice(0, 5).map(([k, name]) => `<li class="${k === next?.[0] ? 'next' : ''}">${arch(k)}<b>${T(name)}</b><time>${clock(at(k))}</time>${tick(k, name)}</li>`).join('')}</ul>
     ${ramDay(addDays(d, 1), S) ? `<div class="row">${tick('tar', tar[1])}<div class="what"><b>${T(tar[1])}</b><small>${T(e.tar ? MARKS[e.tar] : tar[2])}</small></div></div>` : ''}
     ${open ? `<div class="chips" role="group" aria-label="${question}"><b>${question}</b>${Object.entries(MARKS).map(([v, l]) => `<button data-act="mark" data-d="${d}" data-p="${open[0]}" data-v="${v}" data-key="m${open[0]}${v}" aria-pressed="${e[open[0]] === v}">${T(l)}</button>`).join('')}<button data-act="mark" data-d="${d}" data-p="${open[0]}" data-v="" data-key="m${open[0]}x">${T('Clear')}</button></div>` : ''}`;
 }
@@ -159,6 +161,8 @@ function quranBox(full) {
    ${full ? `<p class="big total">${T`${bold(digits(q.done))} of ${q.all} pages this Ramadan`}</p><div class="bar"><i style="width:${Math.min(100, q.done / q.all * 100)}%"></i></div><p>${T`That is about juz ${Math.min(30 * S.goal, Math.floor(q.done / (PAGES / 30)) + 1)}. If you miss a day, the daily number changes so you can still finish.`}</p><label for="goal">${T('I want to finish the Quran')}</label><select id="goal" data-set="goal">${[1, 2, 3].map(n => `<option value="${n}" ${S.goal === n ? 'selected' : ''}>${T(['once', 'twice', 'three times'][n - 1])}</option>`).join('')}</select>` : ''}</div>`;
 }
 
+const polarNote = () => isPolar(S) ? `<p class="polar"><b>${T('Your city is very far north or south.')}</b> ${T('Day and night are unusual there, so these times are estimates. Please follow your local mosque.')}</p>` : '';
+
 // ---------- Screens ----------
 const VIEWS = {
   today() {
@@ -166,16 +170,16 @@ const VIEWS = {
     const before = k => S.remind[k] ? T`${S.remind[k + 'Min']} min before` : T('off');
     const loc = !S.ok ? `<div class="tell"><p><b>${T`Is ${esc(placeName())} right?`}</b> ${T('All times and alarms depend on it.')}</p><div><button class="solid" data-act="okplace">${T('Yes')}</button><button data-act="place">${T('Change city')}</button></div></div>`
       : away ? `<div class="tell"><p><b>${T('Your phone is in another time zone.')}</b> ${T`These times are for ${esc(placeName())}.`}</p><div><button data-act="place">${T('Change city')}</button></div></div>` : '';
-    return hero(p) + `<div class="wrap">${loc}<div class="two"><section class="card"><h2>${T('Today’s prayers')}</h2>${prayerList(p.d)}${full(p) ? `<p class="good">${ic('check')}${T('Today is complete. May Allah accept it.')}</p>` : ''}<p class="note">${T('Tap the circle after you pray. Times are calculated, so please check them with your local mosque.')}</p></section>
+    return hero(p) + `<div class="wrap">${loc}<div class="two"><section class="card"><h2>${T('Today’s prayers')}</h2>${polarNote()}${prayerList(p.d)}${full(p) ? `<p class="good">${ic('check')}${T('Today is complete. May Allah accept it.')}</p>` : ''}<p class="note">${T('Tap the circle after you pray. Times are calculated, so please check them with your local mosque.')}</p></section>
       <div class="side"><div class="quick">${[['qibla', 'Qibla'], ['beads', 'Tasbih'], ['zakat', 'Zakat'], ['share', 'Share']].map(([k, l]) => `<button data-act="${k}" data-key="quick-${k}"><span>${ic(k)}</span>${T(l)}</button>`).join('')}</div>${guide.row(p)}${p.r ? fastAsk(p.d, T('Are you fasting today?')) : ''}${p.k === 'end' ? '' : `${quranBox()}<button class="link" data-act="remind">${ic('bell')}<span><b>${Push.state() === 'on' ? T('Reminders are on') : T('Set sehri and iftar alarms')}</b><small>${T`Sehri ${before('sahari')}, iftar ${before('iftar')}`}</small></span></button>`}</div></div></div>`;
   },
   times() {
     const s = startDate(S), td = today(), max = 16 * 36e5;
     return pageHead(T('Ramadan timetable'), T`For ${bold(placeName())}. Tap a day to see all prayer times.`) + `<div class="wrap"><div class="acts"><button class="solid" data-act="remind">${ic('bell')}${T('Set alarms')}</button><button data-act="place">${T('Change city')}</button></div>
      ${cardActions()}
-     ${isPolar(S) ? `<p class="polar"><b>${T('Your city is very far north or south.')}</b> ${T('Day and night are unusual there, so these times are estimates. Please follow your local mosque.')}</p>` : ''}<div class="month card"><div class="mh"><span>${T('Day')}</span><span>${T('Sehri ends')}</span><span></span><span>${T('Iftar')}</span></div>${Array.from({ length: daysOf(S) }, (_, i) => {
+     ${polarNote()}<div class="month card"><div class="mh"><span>${T('Day')}</span><span>${T('Sehri ends')}</span><span></span><span>${T('Iftar')}</span></div>${Array.from({ length: daysOf(S) }, (_, i) => {
       const d = addDays(s, i), t = times(d, S), len = t.iftar - t.sahari;
-      return `<details class="${d === td ? 'now' : ''}" ${d === td ? 'id="now"' : ''}><summary data-key="day${i}"><span class="dn"><b>${digits(i + 1)}</b><small>${fmtDate(d, { weekday: 'short' })}<br>${fmtDate(d, { day: 'numeric', month: 'short' })}</small></span><time>${clock(t.sahari)}</time><span class="len"><i style="width:${len / max * 100}%"></i><small>${left(len, true)}</small></span><time>${clock(t.iftar)}</time></summary><dl>${PRAYERS.slice(0, 5).map(([k, n]) => `<div><dt>${T(n)}</dt><dd>${clock(t[k])}</dd></div>`).join('')}</dl></details>`;
+      return `<details class="${d === td ? 'now' : ''}" ${d === td ? 'id="now"' : ''}><summary data-key="day${i}"><span class="dn"><b>${digits(i + 1)}</b><small>${fmtDate(d, { weekday: 'short' })}<br>${fmtDate(d, { day: 'numeric', month: 'short' })}</small></span><time><span class="vh">${T('Sehri ends')}</span> ${clock(t.sahari)}</time><span class="len"><i style="width:${len / max * 100}%"></i><small>${left(len, true)}</small></span><time><span class="vh">${T('Iftar')}</span> ${clock(t.iftar)}</time></summary><dl>${PRAYERS.slice(0, 5).map(([k, n]) => `<div><dt>${T(n)}</dt><dd>${clock(t[k])}</dd></div>`).join('')}</dl></details>`;
     }).join('')}</div><p class="note">${T`Day 30 happens only if the new moon is not seen the evening before.`} ${rules(S).official ? T`Sehri and iftar follow the Islamic Foundation Bangladesh timetable for ${esc(cityName(districtOf(S.place), 'BD'))} district.` : T`Times are calculated with the ${esc(methodName(rules(S).method))} method. Your mosque may differ by a few minutes.`}</p></div>`;
   },
   track() {
@@ -184,18 +188,18 @@ const VIEWS = {
     if (V.seg === 'fast') {
       const c = k => count(e => e.f === k), owe = Math.max(0, c('no') + c('ex') - S.made[S.mode]), sel = V.day && ramDay(V.day, S) ? V.day : ramDay(td, S) ? td : s;
       body = `<div class="two"><section class="card over"><p>${T('Days fasted')}</p><strong class="huge">${digits(c('yes'))}</strong><p class="note">${T`${c('ex')} excused, ${c('no')} missed`}</p>
-       <div class="moon">${Array.from({ length: daysOf(S) }, (_, i) => { const d = addDays(s, i), f = entry(d).f; return `<button class="dot ${f || ''} ${d === td ? 'today' : ''}" data-act="day" data-v="${d}" data-key="d${d}" aria-pressed="${d === sel}" ${d > td ? 'aria-disabled="true"' : ''} aria-label="${f ? T`Day ${i + 1}, ${T(FAST[f])}` : T`Day ${i + 1}`}"><small>${digits(i + 1)}</small>${f ? ic({ yes: 'check', no: 'cross', ex: 'dash' }[f]) : ''}</button>`; }).join('')}</div></section>
+       <div class="moon">${Array.from({ length: daysOf(S) }, (_, i) => { const d = addDays(s, i), f = entry(d).f; return `<button class="dot ${f || ''} ${d === td ? 'today' : ''}" data-act="day" data-v="${d}" data-key="d${d}" aria-pressed="${d === sel}" ${d > td ? 'aria-disabled="true" tabindex="-1"' : ''} aria-label="${f ? T`Day ${i + 1}, ${T(FAST[f])}` : T`Day ${i + 1}`}"><small>${digits(i + 1)}</small>${f ? ic({ yes: 'check', no: 'cross', ex: 'dash' }[f]) : ''}</button>`; }).join('')}</div></section>
        <div class="side">${sel <= td ? fastAsk(sel, T`Day ${ramDay(sel, S)}, ${fmtDate(sel, { weekday: 'long', day: 'numeric', month: 'long' })}`) : `<div class="ask"><h2>${T('Ramadan has not started')}</h2><p>${T('You can mark your fasts here from day 1.')}</p></div>`}
        <div class="ask"><h2>${T`Fasts to make up: ${owe}`}</h2><p>${T('Missed and excused days are added here.')}</p><div class="step"><button data-act="made" data-v="1" data-key="made1" ${owe ? '' : 'disabled'}>${T('I made one up')}</button>${S.made[S.mode] ? `<button data-act="made" data-v="-1" data-key="made-1">${T('Undo')}</button>` : ''}</div><p class="note">${T('Some people give fidya instead of making up a fast. Ask a scholar you trust.')}</p></div></div></div>`;
     } else if (V.seg === 'salat') {
       const first = n >= 1 ? s : addDays(td, -6), len = Math.max(1, dayDiff(first, td) + 1), sel = V.day && V.day <= td && V.day >= first ? V.day : td;
-      const c = (...k) => Object.entries(L()).reduce((a, [d, e]) => a + (ramDay(d, S) ? Object.values(e.p || {}).filter(v => k.includes(v)).length : 0), 0);
+      const c = (...k) => Object.entries(L()).reduce((a, [d, e]) => a + (d >= first && d <= td ? Object.values(e.p || {}).filter(v => k.includes(v)).length : 0), 0);
       const five = d => PRAYERS.slice(0, 5).filter(p => (entry(d).p || {})[p[0]] && entry(d).p[p[0]] !== 'missed').length;
       body = `<div class="strip" id="strip">${Array.from({ length: len }, (_, i) => { const d = addDays(first, i); return `<button data-act="day" data-v="${d}" data-key="s${d}" aria-pressed="${d === sel}"><small>${fmtDate(d, { weekday: 'short' })}</small><b>${digits(ramDay(d, S) || fmtDate(d, { day: 'numeric' }))}</b><small>${T`${five(d)} of 5`}</small></button>`; }).join('')}</div>
-       <div class="stats"><div><b>${digits(c('ontime', 'group'))}</b>${T('On time')}</div><div><b>${digits(c('late'))}</b>${T('Late')}</div><div><b>${digits(c('missed'))}</b>${T('Missed')}</div></div>
-       <section class="card narrow"><h2>${sel === td ? T('Today') : fmtDate(sel, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>${prayerList(sel)}<p class="note">${T('Tap a circle to mark a prayer. Tap it again to say how you prayed, or that you missed it.')}</p></section>`;
+       <div class="stats"><div><b>${digits(c('ontime', 'group'))}</b>${T('On time')}</div><div><b>${digits(c('late'))}</b>${T('Late')}</div><div><b>${digits(c('missed'))}</b>${T('Missed')}</div></div><p class="note since">${T`Counted from ${fmtDate(first, { day: 'numeric', month: 'long' })} until today.`}</p>
+       <section class="card narrow"><h2>${sel === td ? T('Today') : fmtDate(sel, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>${prayerList(sel)}<p class="note">${T('Tap a circle to mark a prayer. Then choose how you prayed, or that you missed it.')}</p></section>`;
     } else body = `<section class="narrow">${quranBox(true)}</section>`;
-    return pageHead(T('My Ramadan')) + `<div class="wrap"><div class="seg" role="group" aria-label="${T('Tracker')}">${seg.map(([k, l]) => `<button data-act="seg" data-v="${k}" data-key="g${k}" aria-pressed="${V.seg === k}">${T(l)}</button>`).join('')}</div>${body}<p class="note">${T('Everything you mark stays on this phone. Nobody else can see it.')}</p></div>`;
+    return pageHead(T('My Ramadan')) + `<div class="wrap"><div class="seg" role="group" aria-label="${T('Tracker')}">${seg.map(([k, l]) => `<button data-act="seg" data-v="${k}" data-key="g${k}" aria-pressed="${V.seg === k}">${T(l)}</button>`).join('')}</div>${body}<p class="note">${T('Everything you mark stays on this phone, unless you save or share a backup.')}</p></div>`;
   },
   quran() {
     return pageHead(T('Quran'), S.stop ? '' : T('All 114 surahs with their meanings.')) + `<div class="wrap">${S.stop ? `<button class="link go" data-act="resume" data-key="resume">${ic('mark')}<span><b>${T('Continue reading')}</b><small>${bookmark()}</small></span></button>` : ''}
@@ -205,7 +209,7 @@ const VIEWS = {
   duas() {
     return pageHead(T('Duas and surahs'), T('Large Arabic text with vowel marks and meanings.')) + `<div class="wrap">
       <label for="dfind">${T('Find a dua')}</label><input id="dfind" type="search" autocomplete="off" placeholder="${T('Search duas and short surahs')}" value="${esc(V.dq)}">
-      <div id="dlist">${duaList()}</div><p class="note">${T('Draft content. A scholar still needs to check the duas, sources and meanings before launch.')}</p></div>`;
+      <p class="note">${T('No scholar has checked these duas and meanings yet. Each one shows its source, so you can ask someone you trust.')}</p><div id="dlist">${duaList()}</div></div>`;
   }
 };
 function duaList() {
@@ -227,21 +231,35 @@ const recitation = createRecitation(sheet, { ic, ICON, esc, save });
 let sheetDraw = null, openerKey;
 sheet.addEventListener('close', () => {
   V.setup = 0;
+  if (!sheet.open && history.state?.sheet) history.back(); // closed with the button, so drop the step made for Back
   if (!sheet.open && openerKey && (document.activeElement === document.body || sheet.contains(document.activeElement))) $(openerKey)?.focus({ preventScroll: true });
 });
-const openSheet = (fn, reading) => { recitation.open(reading); sheetDraw = fn; drawSheet(); if (!sheet.open) sheet.showModal(); sheet.scrollTop = 0; };
+const openSheet = (fn, reading) => { recitation.open(reading); sheetDraw = fn; verseNow = null; drawSheet(); if (!sheet.open) { sheet.showModal(); if (!inFrame) history.pushState({ sheet: 1 }, ''); } sheet.scrollTop = 0; };
 const drawSheet = () => {
   const el = document.activeElement, key = el.dataset.key;
   const selector = key ? `[data-key="${CSS.escape(key)}"]` : el.id ? '#' + CSS.escape(el.id) : `[data-act="${el.dataset.act}"]`;
-  const y = sheet.scrollTop; sheet.innerHTML = sheetDraw();
+  const y = sheet.scrollTop, place = verseNow; sheet.innerHTML = sheetDraw();
   recitation.draw();
-  if (sheet.open) { ($(selector, sheet) || $('.sh button', sheet)).focus({ preventScroll: true }); sheet.scrollTop = y; }
+  if (sheet.open) { ($(selector, sheet) || $('.sh button', sheet)).focus({ preventScroll: true }); sheet.scrollTop = y; keepVerse(place); }
 };
+// Turning the phone or changing the text size moves every line. Remember the verse at the top and go back to it.
+let verseNow = null;
+const verseTop = () => sheet.getBoundingClientRect().top + ($('.sh', sheet)?.offsetHeight || 0);
+const keepVerse = p => {
+  const el = p && document.getElementById(p.id); if (!el || !sheet.contains(el)) return;
+  const r = el.getBoundingClientRect(); sheet.scrollTop += r.top + r.height * p.part - verseTop(); verseNow = p;
+};
+sheet.addEventListener('scroll', () => {
+  const top = verseTop(), el = document.elementFromPoint(innerWidth / 2, top + 12)?.closest('.verse[id]'), r = el?.getBoundingClientRect();
+  if (r || sheet.scrollTop < 40) verseNow = r ? { id: el.id, part: (top - r.top) / r.height } : null;
+}, { passive: true });
+addEventListener('resize', () => { const p = verseNow; if (sheet.open && p) requestAnimationFrame(() => keepVerse(p)); });
 const head = t => `<div class="sh"><h2 id="sheet-title">${t}</h2><button data-act="close" aria-label="${T('Close')}">${ic('cross')}</button></div>`;
+const readSize = () => `font-size:${(1.0625 * Math.max(1, S.size / 34)).toFixed(3)}rem`; // sound and meaning grow with the Arabic
 
 function duaSheet(id) {
   const q = SURAHS.find(x => x.id === id), original = DUAS.find(x => x.id === id), bis = q && madinahOpening(q);
-  const tools = `<div class="tools"><button data-act="size" data-v="-4" data-key="z-" aria-label="${T('Smaller Arabic')}">${T('A−')}</button><button data-act="size" data-v="4" data-key="z+" aria-label="${T('Larger Arabic')}">${T('A+')}</button><button data-act="fav" data-v="${id}" data-key="fav" aria-pressed="${S.fav.includes(id)}">${ic('star')}${S.fav.includes(id) ? T('Saved') : T('Save')}</button><button data-act="copy" data-v="${id}">${T('Copy')}</button></div>`;
+  const tools = `<div class="tools"><button data-act="size" data-v="-4" data-key="z-" aria-label="${T('Smaller text')}">${T('A−')}</button><button data-act="size" data-v="4" data-key="z+" aria-label="${T('Larger text')}">${T('A+')}</button><button data-act="fav" data-v="${id}" data-key="fav" aria-pressed="${S.fav.includes(id)}">${ic('star')}${S.fav.includes(id) ? T('Saved') : T('Save')}</button><button data-act="copy" data-v="${id}">${T('Copy')}</button></div>`;
   const ar = t => `<p class="ar" lang="ar" dir="rtl" style="font-size:${S.size / 16}rem">${t}</p>`;
   if (q) {
     const info = surahInfo(q);
@@ -252,7 +270,7 @@ function duaSheet(id) {
   const u = duaInfo(original), grade = localDua(id)?.g;
   const labels = { Sound: T('Graded sound.'), Weak: T('Graded weak.'), Quran: T('From the Quran.') };
   const status = grade && original.g !== 'Quran' ? grade + sentenceEnd() : labels[original.g] || T('Grade not checked yet.');
-  return head(esc(u.t)) + `<p>${esc(u.w)}</p>${tools}${ar(u.ar)}${u.tr ? `<h3>${T('How to say it')}</h3><p class="tr" dir="auto">${esc(u.tr)}</p>` : ''}${u.en ? `<h3>${T('What it means')}</h3><p>${esc(u.en)}</p>` : ''}<h3>${T('Where it comes from')}</h3><p>${esc(T(u.s))}${sentenceEnd()} ${status}</p>
+  return head(esc(u.t)) + `<p>${esc(u.w)}</p>${tools}${ar(u.ar)}${u.tr ? `<h3>${T('How to say it')}</h3><p class="tr" dir="auto" style="${readSize()}">${esc(u.tr)}</p>` : ''}${u.en ? `<h3>${T('What it means')}</h3><p style="${readSize()}">${esc(u.en)}</p>` : ''}<h3>${T('Where it comes from')}</h3><p>${esc(T(u.s))}${sentenceEnd()} ${status}</p>
     ${cardButton(id)}`;
 }
 async function openDua(id) {
@@ -293,9 +311,9 @@ function meaningNotice(n) {
 }
 function meaning(n, i, [, tr, en]) {
   if (S.lang === 'ar') return '';
-  if (S.lang === 'en') return `<p class="tr">${esc(tr)}</p><p>${esc(en)}</p>`;
+  if (S.lang === 'en') return `<p class="tr" style="${readSize()}">${esc(tr)}</p><p style="${readSize()}">${esc(en)}</p>`;
   const text = translatedVerses(n)?.[i];
-  return text ? `<p>${esc(text)}</p>` : `<p lang="en" dir="ltr">${esc(en)}</p>`;
+  return text ? `<p style="${readSize()}">${esc(text)}</p>` : `<p lang="en" dir="ltr" style="${readSize()}">${esc(en)}</p>`;
 }
 async function loadQuran() {
   if (!QURAN) QURAN = await loadJson('data/quran.json');
@@ -306,7 +324,7 @@ const noQuran = () => toast(T('The Quran did not load. Check your internet and t
 const plain = x => asciiDigits(norm(x)).replace(/ী/g, 'ি').replace(/ূ/g, 'ু').replace(/[\u064b-\u065f\u0670]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9\u0600-\u06ff\u0980-\u09ff]/g, '');
 function matchesSurah(s, q) {
   const bn = bnSurah(s.n), local = surahInfo(s);
-  return !q || String(s.n) === q || [s.name, s.en, local.name, local.en, bn?.name, bn?.en, ...(!s.n ? [BN[s.name], BN[s.en]] : [])].some(v => v && (plain(v).includes(q) || surahSpelling(plain(v)).includes(surahSpelling(q))));
+  return !q || String(s.n) === q || [s.name, s.en, local.name, local.en, bn?.name, bn?.en, ...(s.n === 36 ? ['یاسین', 'یٰسین', 'ياسين'] : []), ...(!s.n ? [BN[s.name], BN[s.en]] : [])].some(v => v && (plain(v).includes(q) || surahSpelling(plain(v)).includes(surahSpelling(q))));
 }
 function surahList() {
   if (!QURAN) return `<p>${T('Loading…')}</p>`;
@@ -320,8 +338,8 @@ function quranSheet(n) {
   const s = QURAN[n - 1], indo = S.script === 'indopak' && INDO, ar = (t, no) => `<p class="ar ${indo ? 'indo' : ''}" lang="ar" dir="rtl" style="font-size:${S.size / 16}rem">${t}${no && !indo ? ` <span class="num">${verseNumber(no)}</span>` : ''}</p>`;
   const info = surahInfo(s), bis = madinahOpening(s);
   return head(esc(info.name)) + `<p>${T`${esc(info.en)}. Surah ${n}, ${s.v.length} verses.`}</p>${S.mean ? meaningNotice(n) : ''}
-   <div class="tools"><button data-act="size" data-v="-4" data-key="z-" aria-label="${T('Smaller Arabic')}">${T('A−')}</button><button data-act="size" data-v="4" data-key="z+" aria-label="${T('Larger Arabic')}">${T('A+')}</button>${S.lang === 'ar' ? '' : `<button data-act="mean" data-key="mean" aria-pressed="${S.mean}">${T('Meaning')}</button>`}<label class="vh" for="script">${T('Arabic style')}</label><select id="script" data-key="script" data-set="script"><option value="madinah" ${indo ? '' : 'selected'}>${T('Madinah style')}</option><option value="indopak" ${indo ? 'selected' : ''}>${T('IndoPak style')}</option></select></div>
-   ${indo && n !== 1 && n !== 9 ? ar(BISMILLAH_INDO()) : bis ? ar(esc(bis)) : ''}
+   <div class="tools"><button data-act="size" data-v="-4" data-key="z-" aria-label="${T('Smaller text')}">${T('A−')}</button><button data-act="size" data-v="4" data-key="z+" aria-label="${T('Larger text')}">${T('A+')}</button>${S.lang === 'ar' ? '' : `<button data-act="mean" data-key="mean" aria-pressed="${S.mean}">${T('Meaning')}</button>`}<label class="vh" for="script">${T('Arabic style')}</label><select id="script" data-key="script" data-set="script"><option value="madinah" ${indo ? '' : 'selected'}>${T('Madinah style')}</option><option value="indopak" ${indo ? 'selected' : ''}>${T('IndoPak style')}</option></select></div>
+   ${indo && n === 1 ? `<p class="note">${T('IndoPak prints number this surah differently: Bismillah has no number, and the last verse is split in two. The buttons use the Madinah numbers.')}</p>` : ''}${indo && n !== 1 && n !== 9 ? ar(BISMILLAH_INDO()) : bis ? ar(esc(bis)) : ''}
    ${s.v.map((verse, i) => { const on = S.stop?.n === n && S.stop.v === i + 1; return `<div class="verse" id="v${i + 1}">${ar(indo ? keepEnd(INDO[n - 1][i]) : esc(i ? verse[0] : verse[0].slice(bis.length)), i + 1)}${S.mean ? meaning(n, i, verse) : ''}<button class="stop" data-act="stop" data-n="${n}" data-v="${i + 1}" data-key="stop${i + 1}" aria-pressed="${on}">${ic('mark')}${on ? T('I stopped here') : T`Stop at ${i + 1}`}</button></div>`; }).join('')}
    ${n < 114 ? `<button class="solid wide" data-act="surah" data-v="${n + 1}">${T`Next: ${esc(surahInfo(QURAN[n]).name)}`}</button>` : ''}`;
 }
@@ -373,20 +391,26 @@ const beadsSheet = () => {
    <p class="note">${T(ZIKR_NOTE)}</p>`;
 };
 const zakatSheet = () => {
-  const f = (k, l, h) => `<label for="z-${k}">${l}</label><input id="z-${k}" data-z="${k}" type="${language().numerals ? 'text' : 'number'}" inputmode="decimal" min="0" step="any" placeholder="${digits(0)}" value="${esc(digits(V.z[k] || ''))}">${h ? `<small>${h}</small>` : ''}`;
+  const f = (k, l, h) => `<label for="z-${k}">${l}</label><input id="z-${k}" data-z="${k}" type="text" inputmode="decimal" autocomplete="off" maxlength="24" placeholder="${digits(0)}" value="${esc(V.z[k] || '')}">${h ? `<small>${h}</small>` : ''}`;
   return head(T('Zakat')) + `<p>${T('Add what you have kept for one lunar year. Use the same currency everywhere.')}</p>
    ${f('cash', T('Cash and savings'))}${f('gold', T('Gold, in grams'))}${f('goldPrice', T('Price of 1 gram of gold today'))}${f('silver', T('Silver, in grams'))}${f('silverPrice', T('Price of 1 gram of silver today'))}${f('goods', T('Things you sell in a business'), T('What they are worth today'))}${f('owed', T('Money others will pay back to you'))}${f('debts', T('Debts you must pay now'), T('This is taken away from the total'))}
    <label for="z-by">${T('Compare with')}</label><select id="z-by" data-z="by"><option value="silver" ${V.z.by === 'silver' ? 'selected' : ''}>${T('Silver, 612.36 g')}</option><option value="gold" ${V.z.by === 'gold' ? 'selected' : ''}>${T('Gold, 87.48 g')}</option></select>
-   <div class="ask zout" id="zout" role="status">${zakatSay()}</div><p class="note">${T(ZAKAT_NOTE)} ${T('These numbers are not saved.')}</p>`;
+   <div class="ask zout" id="zout" role="status">${zakatSay()}</div><p class="note">${T(ZAKAT_NOTE)} ${T('These numbers are not saved.')}</p>
+   <button class="link" data-act="guide" data-v="fitra"><span><b>${T('Fitra')}</b><small>${T('Who gives fitra?')}</small></span>${ic('mark')}</button>`;
 };
 function zakatSay() {
-  const z = zakat(V.z), m = x => x.toLocaleString(language().locale, { maximumFractionDigits: 2 });
-  if (z.missing) return `<p>${T`Add the price of 1 gram of ${T(V.z.gold > 0 && !(V.z.goldPrice > 0) ? 'gold' : V.z.silver > 0 && !(V.z.silverPrice > 0) ? 'silver' : V.z.by)} to see your zakat.`}</p>`;
+  const m = x => x.toLocaleString(language().locale, { maximumFractionDigits: 2 }), v = {};
+  for (const k in V.z) {
+    v[k] = k === 'by' || !V.z[k] ? V.z[k] : plainAmount(V.z[k], commaDecimals());
+    if (v[k] === null) return `<p>${T`${bold(V.z[k])} is not an amount we can read. Write it like ${m(1234567.5)}.`}</p>`;
+  }
+  const z = zakat(v);
+  if (z.missing) return `<p>${T`Add the price of 1 gram of ${T(v.gold > 0 && !(v.goldPrice > 0) ? 'gold' : v.silver > 0 && !(v.silverPrice > 0) ? 'silver' : V.z.by)} to see your zakat.`}</p>`;
   return z.due ? `<p>${T('Your zakat is about')}</p><p class="big"><b>${m(z.due)}</b></p><p>${T`This is 2.5% of ${m(z.total)}.`}</p>` : `<p><b>${T('No zakat is due on this amount.')}</b></p><p>${T`You have ${m(z.total)}. Zakat starts at ${m(z.limit)}.`}</p>`;
 }
 
 let CITIES = null;
-const norm = x => x.normalize('NFD').replace(/[\u0300-\u036f‘’']/g, '').toLowerCase();
+const norm = x => x.normalize('NFD').replace(/[\u0300-\u036f‘’']/g, '').toLowerCase().replace(/ø/g, 'o').replace(/ł/g, 'l').replace(/đ/g, 'd').replace(/ß/g, 'ss').replace(/æ/g, 'ae').replace(/ı/g, 'i');
 async function loadCities() {
   if (CITIES) return;
   try {
@@ -448,12 +472,13 @@ const setupSheet = () => {
   const tog = (k, l, s) => `<label class="tog"><span><b>${l}</b><small>${s}</small></span><input type="checkbox" role="switch" data-key="r-${k}" data-rem="${k}" ${S.remind[k] ? 'checked' : ''}></label>`;
   const body = [
     () => `<p>${T('You can change this later in Settings.')}</p><div class="pickone">${Object.entries(LANGUAGES).map(([v, l]) => `<button data-act="setlang" data-v="${v}" data-key="sl-${v}" lang="${v}" dir="${l.rtl ? 'rtl' : 'ltr'}" aria-pressed="${S.lang === v}">${l.name}${S.lang === v ? ic('check') : ''}</button>`).join('')}</div><button class="solid wide" data-act="setup" data-v="1" data-key="next">${T('Continue')}</button>`,
-    () => `<p>${T('Sehri and iftar are different in every city, so pick the closest one.')}</p><div class="card found"><small>${T('Your city')}</small><b>${esc(placeName())}</b><dl><div><dt>${T('Sehri ends')}</dt><dd>${clock(t.sahari)}</dd></div><div><dt>${T('Iftar')}</dt><dd>${clock(t.iftar)}</dd></div></dl></div><button class="solid wide" data-act="okplace" data-key="next">${T('Yes, this is my city')}</button><button class="wide" data-act="place" data-key="other">${ic('pin')}${T('Choose another city')}</button>`,
-    () => `<p>${T('A sound and a message on this phone, at your city’s own time.')}</p>${tog('sahari', T('Sehri alarm'), T`${S.remind.sahariMin} minutes before`)}${tog('iftar', T('Iftar alarm'), T`${S.remind.iftarMin} minutes before`)}${on ? `<p class="good">${ic('check')}${T('Notifications are on for this phone.')}</p><button class="solid wide" data-act="close" data-key="next">${T('Start')}</button>` : `<button class="solid wide" data-act="${Push.state() === 'ready' ? 'push-on' : 'remind'}" data-key="next">${ic('bell')}${T('Turn on alarms')}</button><button class="wide" data-act="close" data-key="later">${T('Not now')}</button>`}`
+    () => `<p>${T('Sehri and iftar are different in every city, so pick the closest one.')}</p><div class="card found"><small>${T('Your city')}</small><b>${esc(placeName())}</b><small>${timesFor()}</small><dl><div><dt>${T('Sehri ends')}</dt><dd>${clock(t.sahari)}</dd></div><div><dt>${T('Iftar')}</dt><dd>${clock(t.iftar)}</dd></div></dl></div><button class="solid wide" data-act="okplace" data-key="next">${T('Yes, this is my city')}</button><button class="wide" data-act="place" data-key="other">${ic('pin')}${T('Choose another city')}</button>`,
+    () => `<p>${T('A sound and a message on this phone, at your city’s own time.')}</p>${tog('sahari', T('Sehri alarm'), T`${S.remind.sahariMin} minutes before`)}${tog('iftar', T('Iftar alarm'), T`${S.remind.iftarMin} minutes before`)}${on ? `<p class="good">${ic('check')}${T('Notifications are on for this phone.')}</p><button class="solid wide" data-act="close" data-key="next">${T('Start')}</button>` : `<button class="solid wide" data-act="${Push.state() === 'ready' ? 'push-on' : 'remind'}" data-key="next">${ic('bell')}${Push.state() === 'ready' ? T('Turn on alarms') : T('Set alarms')}</button><button class="wide" data-act="close" data-key="later">${T('Not now')}</button>`}`
   ][n]();
   return `<div class="setup"><div class="steps" role="img" aria-label="${T`Step ${n + 1} of 3`}">${[0, 1, 2].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>${head([T('Choose your language'), T('Is this your city?'), T('Never miss sehri or iftar')][n])}${body}</div>`;
 };
 
+const timesFor = () => { const d = ramDay(cityDate(Date.now(), S.place.tz), S) ? cityDate(Date.now(), S.place.tz) : startDate(S); return `${T`${ramDay(d, S)} Ramadan, `}${fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}`; };
 const dl = { save: null };
 function remindSheet() {
   const r = S.remind, t = times(ramDay(cityDate(Date.now(), S.place.tz), S) ? cityDate(Date.now(), S.place.tz) : startDate(S), S), st = Push.state();
@@ -469,23 +494,24 @@ function remindSheet() {
     ready: `${Push.installEvent ? `<button class="wide" data-act="install">${T('Add to Home Screen')}</button>` : ''}<button class="solid wide" data-act="push-on">${ic('bell')}${T('Turn on notifications')}</button><p class="note">${T('To send them, our server keeps your reminder times and your browser’s push address. It never gets your city or your trackers. You can turn this off at any time.')}</p>`,
     on: `${pending() ? `<p class="polar"><b>${T('Your alarms are not updated yet.')}</b> ${T('Open the app with internet to finish.')}</p>` : ''}<p class="good">${ic('check')}${T('Notifications are on for this phone.')}</p><div class="step"><button data-act="push-test">${T('Send a test now')}</button><button data-act="push-off">${T('Turn off')}</button></div>`
   }[st];
-  return head(T('Alarms and reminders')) + `<div class="city">${ic('pin')}<span><b>${esc(placeName())}</b><small>${T`Sehri ends ${clock(t.sahari)}, iftar ${clock(t.iftar)}`}</small></span><button data-act="place">${T('Change')}</button></div>
+  const early = !Push.controls && st !== 'on'; // on the website, say first what is still needed
+  return head(T('Alarms and reminders')) + `<div class="city">${ic('pin')}<span><b>${esc(placeName())}</b><small>${timesFor()}</small><small>${T`Sehri ends ${clock(t.sahari)}, iftar ${clock(t.iftar)}`}</small></span><button data-act="place">${T('Change')}</button></div>${early ? act : ''}
    ${tog('sahari', T('Sehri alarm'), T('Wakes you up to eat'))}${r.sahari ? pick('sahariMin', [90, 60, 45, 30, 15], T('Sehri alarm time')) : ''}${tog('iftar', T('Iftar alarm'), T('A warning before it is time'))}${r.iftar ? pick('iftarMin', [15, 10, 5], T('Iftar alarm time')) : ''}
    ${tog('iftarNow', T('At iftar time'), T('With the dua to read'))}${tog('dua', T('Gentle dua reminders'), T('One a day, plus the last ten nights'))}${tog('prayers', T('Prayer times'), T('When each of the five prayers starts'))}
-   ${act}${dl.save ? `<h3>${T('Alarms that work without internet')}</h3><p>${T('Save sehri and iftar times with your selected alarms to your phone’s calendar. If you change city, do this again.')}</p><button class="wide" data-act="ics">${T('Save calendar alarms')}</button>` : ''}<p class="note">${T('Alerts use your phone’s normal notification sound and stay quiet in silent mode. For sehri, also set your clock alarm until you trust these.')}</p>`;
+   ${early ? '' : act}${dl.save ? `<h3>${T('Alarms that work without internet')}</h3><p>${T('Save sehri and iftar times with your selected alarms to your phone’s calendar. If you change city, do this again.')}</p><button class="wide" data-act="ics">${T('Save calendar alarms')}</button>` : ''}<p class="note">${T('Alerts use your phone’s normal notification sound and stay quiet in silent mode. For sehri, also set your clock alarm until you trust these.')}</p>`;
 }
 
 function setSheet() {
-  const r = rules(S), step = (k, v, l, h) => `<div class="num-row"><span><b>${l}</b><small>${h}</small></span><div><button data-act="adj" data-p="${k}" data-v="-1" data-key="${k}-" aria-label="${T`${l}: less`}">−</button><output>${v}</output><button data-act="adj" data-p="${k}" data-v="1" data-key="${k}+" aria-label="${T`${l}: more`}">+</button></div></div>`, min = v => (v > 0 ? '+' : '') + T`${v} min`;
+  const usual = rules({ ...S, sAdj: null, iAdj: null }), r = rules(S), step = (k, v, l, h) => `<div class="num-row"><span><b>${l}</b><small>${h}</small></span><div><button data-act="adj" data-p="${k}" data-v="-1" data-key="${k}-" aria-label="${T`${l}: less`}">−</button><output>${v}</output><button data-act="adj" data-p="${k}" data-v="1" data-key="${k}+" aria-label="${T`${l}: more`}">+</button></div></div>`, min = v => (v > 0 ? '+' : '') + T`${v} min`;
   return head(T('Settings')) + `<div class="num-row"><b>${T('Language')}</b>${languageButton()}</div><div class="city">${ic('pin')}<span><b>${esc(placeName())}</b><small>${T('Your city')}</small></span><button data-act="place">${T('Change')}</button></div>
    ${step('shift', fmtDate(startDate(S), { day: 'numeric', month: 'short' }), T('First day of Ramadan'), T('Change this if your country announces another day'))}
    <label for="days">${T('Length of Ramadan')}</label><select id="days" data-set="days"><option value="30" ${S.days === 30 ? 'selected' : ''}>${T('30 days')}</option><option value="29" ${S.days === 29 ? 'selected' : ''}>${T('29 days')}</option></select><p class="note">${T('Choose 29 if the Eid moon is seen after day 29. Alarms for day 30 then stop.')}</p>
-   ${step('sAdj', min(r.sAdj), T('Sehri time'), T('Match your mosque if it is earlier or later'))}${step('iAdj', min(r.iAdj), T('Iftar time'), T('Match your mosque if it is earlier or later'))}
+   ${step('sAdj', min(r.sAdj), T('Sehri time'), T('Match your mosque if it is earlier or later'))}${step('iAdj', min(r.iAdj), T('Iftar time'), T('Match your mosque if it is earlier or later'))}${r.sAdj > usual.sAdj ? `<p class="polar">${T('Sehri now ends later than calculated. Keep this only if your mosque’s timetable shows it.')}</p>` : ''}${r.iAdj < usual.iAdj ? `<p class="polar">${T('Iftar now comes earlier than calculated. Keep this only if your mosque’s timetable shows it.')}</p>` : ''}
    <label for="asr">${T('Asr time')}</label><select id="asr" data-set="asr"><option value="std" ${r.asr === 'std' ? 'selected' : ''}>${T('Standard (Shafi, Maliki, Hanbali)')}</option><option value="late" ${r.asr === 'late' ? 'selected' : ''}>${T('Later (Hanafi)')}</option></select>
    <label for="method">${T('How times are calculated')}</label><select id="method" data-set="method">${Object.keys(METHODS).map(k => `<option value="${k}" ${r.method === k ? 'selected' : ''}>${esc(methodName(k))}</option>`).join('')}</select><p class="note">${T('We picked the usual one for your country. Change it only if your mosque uses another.')}</p>
    <div class="pick" role="group" aria-label="${T('Look')}"><b>${T('Look')}</b><div class="seg">${[['dark', 'Dark'], ['light', 'Light']].map(([v, l]) => `<button data-act="theme" data-v="${v}" data-key="look-${v}" aria-pressed="${S.theme === v}">${T(l)}</button>`).join('')}</div></div>
    <label class="tog"><span><b>${T('24-hour clock')}</b><small>${T('Show 17:50 instead of 5:50 pm')}</small></span><input type="checkbox" role="switch" id="h24" data-set="h24" ${S.h24 ? 'checked' : ''}></label>
-   <h3>${T('Your data')}</h3><p>${T('Your trackers are saved only on this device.')}</p><div class="step">${dl.save ? `<button data-act="backup">${T('Save a backup')}</button>` : ''}<button data-act="restore">${T('Open a backup')}</button><button data-act="wipe">${V.wipe ? T('Tap again to delete all') : T('Delete everything')}</button></div><input type="file" id="file" accept=".json" hidden>
+   <h3>${T('Your data')}</h3><p>${T('Your trackers are saved only on this device.')} ${T('A backup file holds your trackers and your city with its rough location. Keep it private.')}</p>${V.restored ? `<div class="polar"><p>${T('This backup replaces everything now in the app.')}</p><div class="step"><button class="solid" data-act="replace" data-key="replace">${T('Replace')}</button><button data-act="replace" data-v="no">${T('Not now')}</button></div></div>` : ''}<div class="step">${dl.save ? `<button data-act="backup">${T('Save a backup')}</button>` : ''}<button data-act="restore">${T('Open a backup')}</button><button data-act="wipe">${V.wipe ? T('Tap again to delete all') : T('Delete everything')}</button></div><input type="file" id="file" accept=".json" hidden>
    ${adSettings()}
    <h3>${T('About')}</h3><p>${T('Free and open source. No account.')} ${window.nativeAd?.on ? T('There are no ads unless you choose to watch one.') : T('No ads and no tracking.')} ${T('City data from GeoNames.')}</p><p class="about"><a href="privacy.html">${T('Privacy')}</a> <a href="terms.html">${T('Terms of use')}</a> <a href="notices.html">${T('Credits')}</a> <a href="https://github.com/connectfazla/ramadan-companion">${T('Source code')}</a></p>`;
 }
@@ -503,6 +529,7 @@ function draw() {
     document.title = T('Ramadan 2027: Sehri and Iftar Time, Quran, Duas');
     $('meta[name=apple-mobile-web-app-title]').content = T('Ramadan');
     $('#tabs').setAttribute('aria-label', T('Main'));
+    $('#skip').textContent = T('Go to the menu');
     if (!inFrame) navigator.serviceWorker?.controller?.postMessage({ lang: S.lang });
   }
   const root = document.documentElement, sky = tab() === 'today' && skyNow(phase()).color;
@@ -510,7 +537,7 @@ function draw() {
   const active = document.activeElement, k = active.dataset.key, href = active.getAttribute('href'), t = tab(), sx = $('#strip')?.scrollLeft, y = $('#main').dataset.v === t ? scrollY : null;
   const openDays = t === 'times' ? [...document.querySelectorAll('.month details')].map(el => el.open) : [];
   $('#top').innerHTML = `<div class="bar-top"><button class="where" data-act="place" data-key="place" aria-label="${T`City: ${esc(placeName())}. Change`}">${ic('pin')}<span>${esc(currentCity())}</span>${ic('down')}</button>${languageButton(T('Language'))}<button class="round" data-act="remind" data-key="bell" aria-label="${T('Alarms and reminders')}">${ic('bell')}</button><button class="round" data-act="settings" data-key="gear" aria-label="${T('Settings')}">${ic('gear')}</button></div>
-   ${S.mode === 'preview' ? `<div class="demo"><span>${T('Preview with sample entries')}</span><label class="vh" for="slot">${T('Time of day')}</label><select id="slot" data-set="slot">${[['sahari', 'Before sehri'], ['day', 'While fasting'], ['iftar', 'At iftar'], ['night', 'At night'], ['now', 'My time now']].map(([v, l]) => `<option value="${v}" ${S.slot === v ? 'selected' : ''}>${T(l)}</option>`).join('')}</select><button data-act="mode" data-v="real">${T('Exit')}</button></div>` : ''}`;
+   ${S.mode === 'preview' ? `<div class="demo"><span tabindex="-1">${T('Preview with sample entries')}</span><label class="vh" for="slot">${T('Time of day')}</label><select id="slot" data-set="slot">${[['sahari', 'Before sehri'], ['day', 'While fasting'], ['iftar', 'At iftar'], ['night', 'At night'], ['now', 'My time now']].map(([v, l]) => `<option value="${v}" ${S.slot === v ? 'selected' : ''}>${T(l)}</option>`).join('')}</select><button data-act="mode" data-v="real">${T('Exit')}</button></div>` : ''}`;
   $('#main').innerHTML = VIEWS[t]();
   $('#main').dataset.v = t;
   if (t === 'quran' && !QURAN) loadQuran().then(() => { if ($('#qlist')) $('#qlist').innerHTML = surahList(); }, () => { if ($('#qlist')) $('#qlist').innerHTML = `<p>${T('The Quran did not load. Check your internet, then open this tab again.')}</p>`; });
@@ -527,7 +554,7 @@ function draw() {
 }
 let lastKey = '';
 // Bring On time, In jamaat, Late and Missed into view, clear of the bottom bar
-const showMarks = () => $('#main .chips')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+const showMarks = (box = '#main .chips') => $(box)?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 const tickKey = () => {
   if (tab() === 'today') { const p = phase(); return p.k + p.d + Math.floor(now() / 6e4); }
   return tab() === 'track' && V.seg === 'salat' ? Math.floor(now() / 6e4) : today();
@@ -577,14 +604,15 @@ const ACT = {
   land: v => { V.cc = v || null; V.q = ''; $('#find').value = ''; fillPlaces(); $('#find').focus(); sheet.scrollTop = 0; },
   city: v => { const r = CITIES[v]; setPlace(toPlace(r, TZ[r[4]])); },
   gps: (_, button) => { const current = () => sheet.open && button.isConnected; const geo = window.nativeLocation || navigator.geolocation; if (!geo) return toast(T('Location is not available. Search for your city instead.')); toast(T('Finding your city…')); geo.getCurrentPosition(async ({ coords: c }) => { await loadCities(); if (!current()) return; if (!CITIES.length) return toast(T('City list did not load. Try again.')); let b, bd = 1e9; const k = Math.cos(c.latitude * Math.PI / 180); for (const r of CITIES) { const x = r[2] - c.latitude, y = ((r[3] - c.longitude + 540) % 360 - 180) * k, q = x * x + y * y; if (q < bd) { bd = q; b = r; } } setPlace({ n: b[0], cc: b[1], la: +c.latitude.toFixed(2), lo: +c.longitude.toFixed(2), tz: TZ[b[4]], ...(b[6] && { d: b[6] }) }); }, () => current() && toast(T('Could not get your location. Search for your city instead.')), { timeout: 15000, maximumAge: 6e5 }); },
-  remind: () => { V.setup = 0; openSheet(remindSheet); }, settings: () => { V.wipe = 0; openSheet(setSheet); }, dua: openDua,
-  mode: v => { S.mode = v; V.day = V.open = null; save(); setClock(); draw(); scrollTo(0, 0); },
+  remind: () => { V.setup = 0; openSheet(remindSheet); }, settings: () => { V.wipe = 0; V.restored = null; openSheet(setSheet); }, dua: openDua,
+  mode: v => { S.mode = v; V.day = V.open = null; save(); setClock(); draw(); scrollTo(0, 0); (v === 'preview' ? $('.demo span') : $('#main')).focus({ preventScroll: true }); },
+  tabs: () => $('#tabs a').focus(),
   seg: v => { V.seg = v; V.day = V.open = null; draw(); },
-  day: v => { if (v > today()) return toast(T('That day has not come yet.')); V.day = v; V.open = null; draw(); },
+  day: v => { if (v > today()) return toast(T('That day has not come yet.')); V.day = v; V.open = null; draw(); if (V.seg === 'fast') showMarks('#main .side .ask'); },
   tick: (v, b) => { ACT.tickOne(v, b); showMarks(); },
   tickOne: (v, b) => { const d = b.dataset.d, m = entry(d).p?.[v]; if (b.getAttribute('aria-disabled')) return toast(T`This prayer starts at ${clock(times(d, S)[v] || times(d, S).isha)}.`); if (m) { V.open = V.open === d + v ? null : d + v; draw(); } else { V.open = d + v; navigator.vibrate?.(12); edit(d, e => e.p[v] = 'ontime'); } },
   mark: (v, b) => { V.open = null; edit(b.dataset.d, e => { if (v) e.p[b.dataset.p] = v; else delete e.p[b.dataset.p]; }); $(`[data-key="t${b.dataset.d}${b.dataset.p}"]`)?.focus(); },
-  fast: (v, b) => edit(b.dataset.d, e => { if (e.f === v) delete e.f; else e.f = v; }),
+  fast: (v, b) => { const again = V.tapped?.k === b.dataset.key && Date.now() - V.tapped.at < 700; V.tapped = { k: b.dataset.key, at: Date.now() }; if (!again) edit(b.dataset.d, e => { if (e.f === v) delete e.f; else e.f = v; }); }, // a quick double tap counts once
   q: v => edit(today(), e => e.q = Math.max(0, (e.q || 0) + +v)),
   made: v => { S.made[S.mode] = Math.max(0, S.made[S.mode] + +v); save(); draw(); },
   size: v => { S.size = Math.min(58, Math.max(26, S.size + +v)); save(); drawSheet(); },
@@ -605,9 +633,15 @@ const ACT = {
   ics: () => saveFile('ramadan-alarms.ics', buildCalendar(S, clock), T('Open the file to add the alarms to your calendar.')),
   backup: () => saveFile('ramadan-backup.json', JSON.stringify(S, null, 1), T('Backup saved')),
   restore: () => $('#file').click(),
+  replace: v => {
+    const previous = S, restored = V.restored; V.restored = null;
+    if (v) return drawSheet();
+    S = restored; setClock(); draw(); if (!save()) { S = previous; setClock(); draw(); return; }
+    sheet.close(); toast(T('Backup opened')); resync();
+  },
   wipe: () => { if (!V.wipe) { V.wipe = 1; return drawSheet(); } V.wipe = 0; V.z = undefined; V.q = V.qq = V.dq = ''; Push.off(); pending(false); S = { ...blank(), lang: S.lang, place: guessPlace(), mode: S.mode, log: { preview: {}, real: {} } }; save(); setClock(); sheet.close(); draw(); toast(T('Everything was deleted, and reminders are off')); }
 };
-const guide = makeGuide({ $, esc, ic, head, openSheet, drawSheet, sheet, ACT, save, draw, now, today, clock, count, plain, duaInfo, PRAYERS });
+const guide = makeGuide({ $, esc, ic, head, openSheet, drawSheet, sheet, ACT, save, draw, now, today, clock, count, plain, duaInfo, PRAYERS, commaDecimals, showAmount });
 Object.assign(ACT, guide.actions);
 const { cardActions, cardButton, adSettings } = installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile, save, today, clock, currentCity, duaInfo, SKYLINE, ARCH, SKY });
 document.addEventListener('click', e => {
@@ -628,10 +662,10 @@ document.addEventListener('input', e => {
   else if (el.dataset.z) {
     if (language().numerals && el.tagName === 'INPUT') {
       const pos = el.selectionStart;
-      el.value = digits(asciiDigits(el.value).replace(/٫/g, '.').replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1'));
+      el.value = digits(asciiDigits(el.value));
       el.setSelectionRange(pos, pos);
     }
-    V.z[el.dataset.z] = asciiDigits(el.value);
+    V.z[el.dataset.z] = el.value.trim();
     $('#zout').innerHTML = zakatSay();
   }
 });
@@ -641,17 +675,18 @@ document.addEventListener('change', async e => {
   else if (k === 'script') { S.script = el.value; save(); await loadQuran().catch(noQuran); if (S.script === 'indopak' && !INDO) { S.script = 'madinah'; save(); } if (sheet.open) drawSheet(); }
   else if (k) { S[k] = k === 'h24' ? el.checked : k === 'goal' || k === 'days' ? +el.value : el.value; save(); setClock(); draw(); if (sheet.open) drawSheet(); if (k !== 'goal' && k !== 'slot') resync(); }
   else if (el.id === 'file' && el.files[0]) {
-    const previous = S;
     try {
       const restored = readBackup(await el.files[0].text());
       if (!sheet.open || !el.isConnected) return;
-      S = restored; setClock(); draw(); if (!save()) { S = previous; setClock(); draw(); return; } sheet.close(); toast(T('Backup opened')); resync();
-    } catch { if (S !== previous) { S = previous; setClock(); draw(); } el.value = ''; toast(T('That file is not a Ramadan companion backup.')); }
+      V.restored = restored; drawSheet(); $('[data-key=replace]', sheet).focus();
+    } catch { el.value = ''; toast(T('That file is not a Ramadan companion backup.')); }
   }
 });
 function go(event) { const h = location.hash.slice(1); if (h.startsWith('dua-') && [...DUAS, ...SURAHS].some(x => x.id === h.slice(4))) { history.replaceState(null, '', '#duas'); V.open = null; draw(); ACT.dua(h.slice(4)); } else { if (sheet.open) sheet.close(); V.open = null; draw(); if (event) $('#main').focus({ preventScroll: true }); scrollTo(0, 0); } }
 // Pages fade into each other where the browser can do it
 const route = event => { if (event && document.startViewTransition && !document.hidden && !matchMedia('(prefers-reduced-motion:reduce)').matches) document.startViewTransition(() => go(event)).ready.catch(() => {}); else go(event); };
+if (history.state?.sheet) history.replaceState(null, '');
+addEventListener('popstate', () => { if (sheet.open && !history.state?.sheet) sheet.close(); }); // Back closes the panel first
 addEventListener('hashchange', route);
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); Push.installEvent = e; if (sheet.open && sheetDraw === remindSheet) drawSheet(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (!sheet.open) { load(); S.place ??= guessPlace(); setClock(); draw(); } reconnect(); });
@@ -662,6 +697,8 @@ if (!S.ok && !S.seen && !inFrame && S.mode === 'real' && !sheet.open) { S.seen =
 Push.init().then(() => {
   if (!inFrame && !Push.bindAndroid) navigator.serviceWorker?.ready.then(reg => reg.active?.postMessage({ lang: S.lang }));
   if (Push.sub && !Push.bindAndroid) resync();
+  // Fetch the chosen script and translation now, so the Quran opens offline later
+  if (!inFrame && !navigator.connection?.saveData) setTimeout(() => loadQuran().then(loadMeanings).catch(() => {}), 4000);
   draw();
   if (sheet.open && sheetDraw === remindSheet) drawSheet();
 });

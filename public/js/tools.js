@@ -1,4 +1,4 @@
-// Sums behind the Qibla, zakat and Play Store ad spot. No page code here.
+// Sums behind the Qibla and zakat. No page code here.
 const KAABA = [21.4225, 39.8262];
 // Direction to the Kaaba along the shortest path, in degrees from true north
 function qibla(la, lo) {
@@ -10,6 +10,27 @@ function qiblaKm(la, lo) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 const compassWord = (b, T = x => x) => T(['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(b / 45) % 8]);
+
+// Reads an amount the way people write it: 20.000.000 and 50,50 in Indonesia or Turkey, 1,00,000.50 elsewhere.
+// Returns a plain number string like '50.50', or null when it is not an amount.
+function plainAmount(text, comma) { // comma: this language writes decimals with a comma
+  let s = asciiDigits(String(text)).trim().replace(/٫/g, '.').replace(/٬/g, ',').replace(/[\s\u00a0\u202f'’]/g, '');
+  if (/[٫٬]/.test(text)) comma = false;
+  if (!/^[\d.,]*\d[.,]?$/.test(s)) return null;
+  s = s.replace(/[.,]$/, '');
+  const dots = s.split('.').length - 1, commas = s.split(',').length - 1;
+  let decimal = '';
+  if (dots && commas) decimal = s.lastIndexOf('.') > s.lastIndexOf(',') ? '.' : ',';
+  else if (dots + commas === 1) {
+    const sep = dots ? '.' : ',', [whole, part] = s.split(sep), local = comma ? ',' : '.';
+    if (sep === local || part.length !== 3 || !+whole) decimal = sep;
+  }
+  if (decimal && s.split(decimal).length > 2) return null;
+  const [whole, part] = decimal ? s.split(decimal) : [s];
+  const groups = whole.split(/[.,]/);
+  if (groups.length > 1 && (!groups[0] || groups[0].length > 3 || groups.at(-1).length !== 3 || groups.slice(1, -1).some(g => g.length < 2 || g.length > 3))) return null;
+  return (groups.join('') || '0') + (part ? '.' + part : '');
+}
 
 const NISAB = { silver: 612.36, gold: 87.48 }; // grams
 // z: cash, goods, owed, debts in money; gold and silver in grams; goldPrice and silverPrice per gram; by: 'silver' or 'gold'

@@ -11,17 +11,17 @@ The Android app uses Capacitor 9 and bundles the entire site. It opens offline o
 
 ## App content and Data safety
 
-Complete the [App content declarations](https://support.google.com/googleplay/android-developer/answer/9859455?hl=en), content rating and audience selection. All features are accessible without login. Select **No** for ads. The ad identifiers remain empty. Do not enable ads without a new privacy, consent and policy review.
+Complete the [App content declarations](https://support.google.com/googleplay/android-developer/answer/9859455?hl=en), content rating and audience selection. All features are accessible without login. For ads, answer to match the build you upload. A build made without the two AdMob variables shows no ads, so select **No**. A build made with them offers one ad that people choose to watch, so select **Yes**. The app removes the advertising ID permission, so answer **No** to the advertising ID question. See [the optional ad](android.md#the-optional-ad).
 
 Publish the privacy policy at a public HTTPS address accessible worldwide. Check that it distinguishes local Android alerts from the website’s optional push service. Confirm it describes approximate location, local records, widget visibility, file exports and how to erase data. Use this address in Play Console and check the bundled privacy page.
 
-Review the [Data safety form](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en) against the actual signed build, SDK declarations and observed network traffic. The app has no accounts, analytics or advertising. The local schedule, city and tracker entries stay on the device. Optional approximate location is used to find a nearby city. The app does not request background location. Users choose where to save or share exports. Check the location provider and any other SDKs before confirming that no data is collected or shared. The browser reminder API is outside the Android notification path.
+Review the [Data safety form](https://support.google.com/googleplay/android-developer/answer/10787469?hl=en) against the actual signed build, SDK declarations and observed network traffic. The app has no accounts and no analytics. The optional ad is the only part that can share data, so follow [Google’s list for the ads library](https://developers.google.com/admob/android/next-gen/privacy/play-data-disclosure) when it is on. Quran audio is streamed from Quran Foundation, which sees the internet address and the recording requested. The local schedule, city and tracker entries stay on the device. Optional approximate location is used to find a nearby city. The app does not request background location. Users choose where to save or share exports. Check the location provider and any other SDKs before confirming that no data is collected or shared. The browser reminder API is outside the Android notification path.
 
 ## Verify the release
 
 * Test first launch without connectivity. Check bundled Quran data, both languages, permission refusals, the compass, Back, file import and export and external links.
 * Confirm Android 13 or newer asks for notifications only on request. Android 12 or newer may need special alarm access. The app uses [SCHEDULE_EXACT_ALARM](https://developer.android.com/develop/background-work/services/alarms/schedule) and handles refusal. Check the reminder sheet’s explanation, the inexact fallback and a return from settings. Check notification taps with the app closed.
-* Test a scheduled alarm in airplane mode, after reboot and during idle. Confirm switching off cancels it. Resize the widget, change city, adjust times and check both channels. Verify the app contains no ad requests. Keep a record of device versions and results.
+* Test a scheduled alarm in airplane mode, after reboot and during idle. Confirm switching off cancels it. Resize the widget, change city, adjust times and check both channels. Verify that no ad request is made before Watch ad is tapped. Keep a record of device versions and results.
 
 ## Main store listing
 

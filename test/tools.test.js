@@ -2,7 +2,17 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
-const X = vm.runInNewContext(readFileSync(new URL('../public/js/tools.js', import.meta.url), 'utf8') + ';({ qibla, qiblaKm, compassWord, zakat })');
+const X = vm.runInNewContext('const asciiDigits = v => v.replace(/[০-৯]/g, c => c.codePointAt(0) - 0x9e6);' + readFileSync(new URL('../public/js/tools.js', import.meta.url), 'utf8') + ';({ qibla, qiblaKm, compassWord, zakat, plainAmount })');
+
+test('amounts are read the way each language writes them', () => {
+  const cases = [
+    ['20.000.000', true, '20000000'], ['100.000', true, '100000'], ['50,50', true, '50.50'], ['45.000,00', true, '45000.00'], ['612.36', true, '612.36'], ['0.500', true, '0.500'],
+    ['1,00,000', false, '100000'], ['1,234', false, '1234'], ['1,234.5', false, '1234.5'], ['50,50', false, '50.50'], ['50.500', false, '50.500'], ['১,২৫,০০০', false, '125000'], ['٫5', true, '0.5'],
+    ['1 000 000', true, '1000000'], ['100', false, '100'], ['5.', false, '5'],
+    ['', false, null], ['12a', false, null], ['-5', false, null], ['1.2.3', false, null], ['1,2,3.4.5', false, null], ['1e2', false, null], ['.', false, null]
+  ];
+  for (const [text, comma, want] of cases) assert.equal(X.plainAmount(text, comma), want, `${text} (${comma})`);
+});
 
 test('qibla points the right way', () => {
   for (const [la, lo, want] of [[23.8103, 90.4125, 278], [51.5074, -0.1278, 119], [40.7128, -74.006, 58], [-6.2088, 106.8456, 295], [-33.8688, 151.2093, 277]]) assert.ok(Math.abs(X.qibla(la, lo) - want) < 1, `${la},${lo}: ${X.qibla(la, lo)}`);

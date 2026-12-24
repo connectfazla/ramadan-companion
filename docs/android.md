@@ -65,3 +65,14 @@ Check the downloaded file with `sha256sum --check ramadan-companion-v1.2.3.apk.s
 The launcher, monochrome, splash and notification graphics derive from the project’s existing icons. There is no new religious text, dataset, font, music or sound file.
 
 [Capacitor](https://github.com/ionic-team/capacitor/blob/main/LICENSE), [Local Notifications](https://unpkg.com/@capacitor/local-notifications@9.0.1/LICENSE), [App](https://unpkg.com/@capacitor/app@9.0.3/LICENSE), [Share](https://unpkg.com/@capacitor/share@9.0.3/LICENSE), [Filesystem](https://unpkg.com/@capacitor/filesystem@9.0.0/LICENSE) and [Geolocation](https://unpkg.com/@capacitor/geolocation@8.2.7/LICENSE) use the MIT licence. It grants permission “to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software”. “The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.” See the bundled Credits page. The Gradle wrapper uses [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+
+## The optional ad
+
+The app never shows an ad by itself. Settings and the Sunset sky card can offer one short ad. Watching it opens that card design for 30 days. If Google has no ad to show, the design opens anyway. The website always has it.
+
+The offer stays hidden until you add two repository variables under **Settings → Secrets and variables → Actions → Variables**, then make a new release:
+
+* `ADMOB_APP_ID`, such as `ca-app-pub-0000000000000000~0000000000`
+* `ADMOB_REWARDED_ID`, such as `ca-app-pub-0000000000000000/0000000000`
+
+Debug builds always use Google’s public test ad. Never tap your own live ads. The wording must describe only the reward. AdMob does not allow asking people to watch ads to support you.

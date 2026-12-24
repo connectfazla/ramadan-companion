@@ -33,7 +33,7 @@ Object.assign(BN, {
 
 function cardMonth(city) {
   const start = startDate(S), state = { ...S, h24: true };
-  const columns = [T('Day'), T('Weekday'), T('Date'), T('Sehri ends'), T('Fajr'), T('Dhuhr'), T('Asr'), T('Iftar'), T('Isha')];
+  const columns = [T('Ramadan day'), T('Weekday'), T('Date'), T('Sehri ends'), T('Fajr'), T('Dhuhr'), T('Asr'), T('Iftar'), T('Isha')];
   const rows = Array.from({ length: daysOf(S) }, (_, i) => {
     const d = addDays(start, i), t = times(d, S);
     return [digits(i + 1), fmtDate(d, { weekday: 'short' }), fmtDate(d, { day: 'numeric', month: 'short' }),

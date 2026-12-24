@@ -44,9 +44,9 @@ function guidePlan(s, today, owe) {
   return plan;
 }
 
-function fitraTotal(people, rate) {
-  const n = asciiDigits(people.trim()), amount = asciiDigits(rate.trim());
-  if (!/^\d+$/.test(n) || !/^\d+(\.\d+)?$/.test(amount) || !+n || !+amount) return null;
+function fitraTotal(people, rate, comma) {
+  const n = asciiDigits(people.trim()), amount = plainAmount(rate, comma);
+  if (!/^\d+$/.test(n) || !amount || !+n || !+amount) return null;
   // Multiply as whole units of the smallest fraction entered, even for three decimal currencies.
   const places = amount.split('.')[1]?.length || 0;
   const product = String(BigInt(n) * BigInt(amount.replace('.', ''))).padStart(places + 1, '0');
@@ -54,7 +54,7 @@ function fitraTotal(people, rate) {
 }
 
 // app.js keeps its UI helpers in a block. Pass them once, after ACT is ready.
-function makeGuide({ $, esc, ic, head, openSheet, drawSheet, sheet, ACT, save, draw, now, today, clock, count, plain, duaInfo, PRAYERS }) {
+function makeGuide({ $, esc, ic, head, openSheet, drawSheet, sheet, ACT, save, draw, now, today, clock, count, plain, duaInfo, PRAYERS, commaDecimals, showAmount }) {
   const log = () => S.guide[S.mode];
   const owe = () => Math.max(0, count(e => e.f === 'no' || e.f === 'ex') - S.made[S.mode]);
   const dateText = d => fmtDate(d, { weekday: 'short', day: 'numeric', month: 'short' });
@@ -78,8 +78,8 @@ function makeGuide({ $, esc, ic, head, openSheet, drawSheet, sheet, ACT, save, d
     return `<button class="link" data-act="guide" data-key="guide">${ic('mark')}<span><b>${guideTitle()}</b>${greeting}<small>${hint}</small></span></button>`;
   }
   function nextPrayer(d) {
-    const t = times(d, S), next = PRAYERS.slice(0, 5).find(([key]) => t[key] > now());
-    const time = next ? clock(t[next[0]]) : T`Tomorrow at ${clock(times(addDays(d, 1), S).fajr)}`;
+    const next = nextPrayerOf(d, now(), S, PRAYERS);
+    const time = next ? clock(next[2]) : T`Tomorrow at ${clock(times(addDays(d, 1), S).fajr)}`;
     return [T('Next prayer'), T(next ? next[1] : 'Fajr'), time];
   }
   function menu() {
@@ -91,7 +91,7 @@ function makeGuide({ $, esc, ic, head, openSheet, drawSheet, sheet, ACT, save, d
       `<button class="link" data-act="guide" data-v="${k}" data-key="guide-${k}"><span><b>${pages[k]}</b>${k === 'after' ? `<small>${progress()}<br>${T`Fasts to make up: ${owe()}`}</small>` : ''}</span>${ic('down')}</button>`).join('')}</div>`;
   }
   const arabic = (ar, tr, meaning) => `<p class="ar" lang="ar" dir="rtl" style="font-size:${S.size / 16}rem">${esc(ar)}</p>
-    <h3>${T('How to say it')}</h3><p class="tr">${esc(tr)}</p><h3>${T('What it means')}</h3><p>${esc(meaning)}</p>`;
+    ${tr ? `<h3>${T('How to say it')}</h3><p class="tr">${esc(tr)}</p>` : ''}${meaning ? `<h3>${T('What it means')}</h3><p>${esc(meaning)}</p>` : ''}`;
   function nights() {
     const u = duaInfo(DUAS.find(x => x.id === 'qadr'));
     const tasks = [T('Night prayer'), T('Quran'), T('Dua'), T('Charity')];
@@ -203,9 +203,9 @@ function makeGuide({ $, esc, ic, head, openSheet, drawSheet, sheet, ACT, save, d
     if (target.id === 'guide-find') $('#guide-results').innerHTML = results(target.value);
     if (target.closest('#fitra-inputs')) {
       const value = id => $('#fitra-' + id).value.trim();
-      const total = fitraTotal(value('people'), value('rate'));
+      const total = fitraTotal(value('people'), value('rate'), commaDecimals());
       $('#fitra-total').textContent = total === null ? T('Use a whole number of people and a positive amount.') :
-        T`Total for your family: ${digits(total)} ${value('unit')}`;
+        T`Total for your family: ${showAmount(total)} ${value('unit')}`;
     }
   });
   function updateTonight() {

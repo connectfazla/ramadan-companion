@@ -196,7 +196,7 @@ test('only the selected Quran edition loads and a late response cannot replace i
   });
   const invoke = code => vm.runInContext(code, reader);
   invoke(['i18n', ...dictionaries].map(name => read('js/' + name + '.js')).join('\n'));
-  invoke(`let S = { lang: 'ar' }; const esc = String;
+  invoke(`let S = { lang: 'ar' }; const esc = String, readSize = () => '';
     ${app.slice(app.indexOf('let QURAN ='), app.indexOf('async function loadQuran()'))}`);
   const select = lang => invoke(`S.lang = '${lang}'; loadMeanings()`);
   await select('ar');

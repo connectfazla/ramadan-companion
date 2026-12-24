@@ -9,14 +9,14 @@ capture() {
 }
 trap capture EXIT
 
-adb logcat -b main -b system -b events -b crash -c
+adb logcat -b main -b system -b events -b crash -c || true # Android 8 can refuse this
 adb install -r apk/*.apk
 adb shell pm grant "$app" android.permission.POST_NOTIFICATIONS || true # Android 13 and newer
 adb shell appops set "$app" SCHEDULE_EXACT_ALARM allow || true # Android 12 and newer
 adb shell svc wifi disable
 adb shell svc data disable
 adb shell input keyevent KEYCODE_WAKEUP
-adb shell wm dismiss-keyguard
+adb shell wm dismiss-keyguard || true
 adb shell am start -W -n "$app/.MainActivity" | tee smoke/start.txt
 grep -F 'Status: ok' smoke/start.txt
 adb exec-out screencap -p > smoke/launch.png

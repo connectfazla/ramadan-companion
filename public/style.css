@@ -46,7 +46,7 @@ summary{cursor:pointer;list-style:none;min-height:54px}summary::-webkit-details-
 .moon .dot[aria-pressed=true]{background:var(--tint)!important;color:var(--ink)!important;box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--g)}.moon .dot.yes[aria-pressed=true]{background:var(--g)!important;color:var(--on)!important}.dot.today small{font-weight:800}.moon [aria-disabled]{color:var(--soft)}
 .strip{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}.strip button{flex:none;width:70px;padding:8px 4px;display:grid;justify-items:center;line-height:1.25}.strip b{font-size:1.375rem}.strip small{font-size:0.8125rem}.narrow{max-width:640px}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
-#tabs{position:fixed;inset:auto 0 calc(12px + env(safe-area-inset-bottom,0px));margin:auto;width:min(520px,100% - 24px);display:flex;background:light-dark(#fff,#1a4634);border-radius:32px;padding:6px;box-shadow:0 8px 28px #02150e4d;z-index:2}#tabs a{flex:1;min-height:56px;display:grid;justify-items:center;align-content:center;gap:2px;color:var(--soft);text-decoration:none;font-size:min(.8125rem,4.1vw);font-weight:600;border-radius:26px}#tabs a[aria-current]{color:var(--g);background:light-dark(#e4f0e9,#ffffff1a)}
+#tabs{position:fixed;inset:auto 0 calc(12px + env(safe-area-inset-bottom,0px));margin:auto;width:min(520px,100% - 24px);display:flex;background:light-dark(#fff,#1a4634);border-radius:32px;padding:6px;box-shadow:0 8px 28px #02150e4d;z-index:2}#tabs a{flex:1;min-height:56px;display:grid;justify-items:center;align-content:center;gap:2px;color:var(--soft);text-decoration:none;font-size:min(.8125rem,4.6vw);font-weight:600;border-radius:26px}#tabs a[aria-current]{color:var(--g);background:light-dark(#e4f0e9,#ffffff1a)}
 dialog{scroll-padding-top:72px;border:0;padding:0 18px 28px;background:var(--bg);color:var(--ink);width:min(600px,100%);max-width:none;max-height:92%;border-radius:28px 28px 0 0;margin:auto auto 0;overflow-y:auto;overscroll-behavior:contain}dialog::backdrop{background:#02150ecc}
 .sh{position:sticky;top:0;background:var(--bg);display:flex;gap:12px;align-items:center;justify-content:space-between;padding:14px 0 10px;z-index:1}.sh h2{margin:0;font-size:1.5rem}.sh button{width:46px;padding:0;border-radius:50%;flex:none}
 .tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.tools button{padding:6px 14px}.ar{font-family:Scheherazade,"Scheherazade New","Noto Naskh Arabic","Geeza Pro",serif;line-height:2.150;text-align:right;padding:4px 0;overflow-wrap:break-word}.num{display:inline-grid;place-items:center;width:1.500em;height:1.500em;border:1.500px solid var(--g);border-radius:50%;font-size:.55em;line-height:1;color:var(--g);vertical-align:middle}.verse{border-top:1px solid var(--line);padding:6px 0 14px}.tr{font-weight:600;color:var(--g)}
@@ -64,7 +64,7 @@ dialog{scroll-padding-top:72px;border:0;padding:0 18px 28px;background:var(--bg)
 @container (width < 16em){
   .arches{grid-template-columns:1fr}.arches li{grid-template:auto auto/44px 1fr auto;gap:0 12px;align-items:center;justify-items:start;text-align:start}.arch{width:44px;grid-row:1/3}.arches b{margin:0;align-self:end}.arches time{grid-area:2/2;align-self:start}.arches .tick{margin:0;grid-area:1/3/3}.moon{grid-template-columns:repeat(5,minmax(0,1fr))}.stats{grid-template-columns:1fr}.ends{flex-direction:column}.ends div+div{border-inline-start:0;border-top:1px solid var(--line)}
   .row,.seg,.demo{flex-wrap:wrap}.row .what{flex-basis:4em}.row time{margin-inline-start:auto}.seg button{flex-basis:4.5em}
-  .sh{position:static}.city,.num-row,.pick,.crumb{flex-wrap:wrap}.city span{flex-basis:6em}
+  .sh h2{font-size:1.125rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.city,.num-row,.pick,.crumb{flex-wrap:wrap}.city span{flex-basis:6em}
   #tabs span{text-align:center;padding-inline:3px}
   .three,.month dl{grid-template-columns:repeat(auto-fit,minmax(min(100%,5em),1fr))}
   .mh,summary{grid-template-columns:repeat(3,1fr);gap:6px}.mh span:empty{display:none}
@@ -194,3 +194,15 @@ html:not(:lang(en),:lang(bn)) .hero h1 strong{font-size:clamp(2rem,10vw,3.5rem)}
 }
 
 .pick select[data-rem]{max-width:100%}
+
+/* Readable hints and clear edges on every field */
+::placeholder{color:var(--soft);opacity:1}
+select,input:not([type=checkbox]){border-color:color-mix(in srgb,var(--soft) 65%,transparent)!important}
+/* Short labels stay in one piece */
+.pick .seg button{flex:1 1 auto;overflow-wrap:normal}.player [data-v=toggle]{flex:1 0 auto;max-width:100%;overflow-wrap:normal}
+#top .where{min-width:min-content}#top .where span{overflow-wrap:break-word}
+.boot{padding:35vh 16px 0;text-align:center;color:#d7ebe0}[data-theme=light] .boot{color:var(--ink)}.boot b{font-size:1.5rem}
+#skip:focus-visible{position:fixed;top:8px;inset-inline-start:8px;width:auto;height:auto;clip-path:none;z-index:3}
+.stats:has(+.since){margin-bottom:8px}.since{margin:0 0 16px}
+main.narrow>p.note a{display:inline-block;padding:11px 0}
+.zout~.link{margin-top:14px}

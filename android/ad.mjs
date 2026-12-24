@@ -2,6 +2,7 @@
 import { connect, sh, shot, wait } from './webview.mjs';
 const app = process.argv[2];
 sh('svc wifi enable'); sh('svc data enable');
+sh('cmd statusbar collapse');
 sh(`am start -W -n ${app}/.MainActivity`);
 await wait(12000);
 const view = await connect(app);

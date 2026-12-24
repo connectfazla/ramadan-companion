@@ -16,7 +16,7 @@ function setup(lang = 'en') {
 test('print and card share all columns and the local dates and times shown on Times', () => {
   const ctx = setup(), month = ctx.cardMonth('Dhaka');
   assert.equal(month.year, '2027');
-  assert.deepEqual([...month.columns], ['Day', 'Weekday', 'Date', 'Sehri ends', 'Fajr', 'Dhuhr', 'Asr', 'Iftar', 'Isha']);
+  assert.deepEqual([...month.columns], ['Ramadan day', 'Weekday', 'Date', 'Sehri ends', 'Fajr', 'Dhuhr', 'Asr', 'Iftar', 'Isha']);
   assert.equal(month.rows.length, 30);
   assert.deepEqual([...month.rows[0]], ['1', 'Tue', '9 Feb', '5:18', '5:19', '12:14', '16:14', '17:52', '19:07']);
   assert.equal(month.rows[29][2], '10 Mar');

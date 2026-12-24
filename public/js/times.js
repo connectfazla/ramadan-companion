@@ -60,9 +60,15 @@ function times(d, s) {
     sunset = Math.ceil(new adhan.PrayerTimes(new adhan.Coordinates(e, f), day, q).maghrib / 6e4) * 6e4;
   }
   const iftar = sunset + r.iAdj * 6e4;
-  // A later sehri means the mosque's Fajr is later too, so sehri can never run past Fajr
+  // A later sehri means the mosque's Fajr is later too, so sehri can never run past Fajr.
+  // Maghrib follows a later iftar, but an earlier iftar never moves it before sunset.
   const fajr = Math.max(+t.fajr, dawn) + Math.max(0, r.sAdj) * 6e4;
-  return _t[d] = { fajr, sunrise: +t.sunrise, dhuhr: +t.dhuhr, asr: +t.asr, maghrib: iftar, isha: +t.isha, sahari: dawn + r.sAdj * 6e4, iftar };
+  return _t[d] = { fajr, sunrise: +t.sunrise, dhuhr: +t.dhuhr, asr: +t.asr, maghrib: Math.max(sunset, iftar), isha: +t.isha, sahari: dawn + r.sAdj * 6e4, iftar };
+}
+// The next of the five prayers as [key, name, time]. In the far north last night's Maghrib and Isha can come after midnight.
+function nextPrayerOf(d, n, s, prayers) {
+  const five = prayers.slice(0, 5), on = (day, list) => { const t = times(day, s); return list.map(([k, name]) => [k, name, t[k]]).find(p => p[2] > n); };
+  return on(addDays(d, -1), five.slice(3)) || on(d, five);
 }
 // Near the poles the sums can put prayers in an impossible order. No alarm is made from such a day.
 const sane = t => t.sahari <= t.fajr && t.fajr < t.dhuhr && t.dhuhr < t.asr && t.asr < t.iftar && t.iftar < t.isha;
