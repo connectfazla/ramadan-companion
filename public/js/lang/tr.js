@@ -327,6 +327,11 @@ Object.assign(TR, {
   "Notifications are blocked": "Bildirimler engellendi",
   "Open your phone settings, find this app or your browser, and allow notifications. Then come back here.": "Telefon ayarlarında bu uygulamayı veya tarayıcınızı bulup bildirimlere izin verin. Sonra buraya dönün.",
   "Add to Home Screen": "Ana Ekrana Ekle",
+  "Tafsir": "Tefsir",
+  "Tafsir of verse {0}": "{0}. ayetin tefsiri",
+  "Tap a verse to read its tafsir.": "Tefsirini okumak için bir ayete dokunun.",
+  "The tafsir did not load. Check your internet and try again.": "Tefsir yüklenemedi. İnternetinizi kontrol edip yeniden deneyin.",
+  "{0} · Published by Encyclopedia of the Noble Quran ({1}) · Version {2}": "{0} · Yayımlayan: Kur'an-ı Kerim Ansiklopedisi ({1}) · Sürüm {2}",
   "Tap <b>•••</b> or <b>⋮</b> at the top and choose to open this page in your browser.": "Üstteki <b>•••</b> veya <b>⋮</b> simgesine dokunup bu sayfayı tarayıcınızda açın.",
   "There, tap <b>Add to Home Screen</b> again.": "Orada yeniden <b>Ana Ekrana Ekle</b> düğmesine dokunun.",
   "Tap <b>Share</b>. If you do not see it, tap <b>•••</b> first.": "<b>Paylaş</b> düğmesine dokunun. Göremiyorsanız önce <b>•••</b> simgesine dokunun.",
@@ -650,6 +655,7 @@ Object.assign(TR, {
 
 Object.assign(LANGUAGES.tr, {
   edition: ["turkish_rwwad", "Rowad Tercüme Merkezi", "1.0.4"],
+  tafsir: ["turkish_mokhtasar", "Kısaltılmış Kur'an-ı Kerim Tefsiri", "1.1.0"],
   clock: (h, time) => (h < 12 ? 'ÖÖ ' : 'ÖS ') + time,
   cities: {
     "Makkah (Mecca)|SA": "Mekke",

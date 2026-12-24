@@ -327,6 +327,11 @@ Object.assign(ID, {
   "Notifications are blocked": "Notifikasi diblokir",
   "Open your phone settings, find this app or your browser, and allow notifications. Then come back here.": "Buka pengaturan ponsel, cari aplikasi ini atau browser Anda, lalu izinkan notifikasi. Setelah itu kembali ke sini.",
   "Add to Home Screen": "Tambah ke Layar Utama",
+  "Tafsir": "Tafsir",
+  "Tafsir of verse {0}": "Tafsir ayat {0}",
+  "Tap a verse to read its tafsir.": "Ketuk ayat mana pun untuk membaca tafsirnya.",
+  "The tafsir did not load. Check your internet and try again.": "Tafsir tidak dapat dimuat. Periksa internet Anda dan coba lagi.",
+  "{0} · Published by Encyclopedia of the Noble Quran ({1}) · Version {2}": "{0} · Diterbitkan oleh Ensiklopedia Al-Qur'an Al-Karim ({1}) · Versi {2}",
   "Tap <b>•••</b> or <b>⋮</b> at the top and choose to open this page in your browser.": "Ketuk <b>•••</b> atau <b>⋮</b> di atas, lalu pilih buka halaman ini di browser.",
   "There, tap <b>Add to Home Screen</b> again.": "Di sana, ketuk <b>Tambah ke Layar Utama</b> lagi.",
   "Tap <b>Share</b>. If you do not see it, tap <b>•••</b> first.": "Ketuk <b>Bagikan</b>. Jika tidak terlihat, ketuk <b>•••</b> dulu.",
@@ -650,6 +655,7 @@ Object.assign(ID, {
 
 Object.assign(LANGUAGES.id, {
   edition: ["indonesian_affairs", "Kementerian Agama RI", "1.0.1"],
+  tafsir: ["indonesian_mokhtasar", "Al-Mukhtaṣar fī Tafsīr Al-Qur`ān Al-Karīm", "1.0.0"],
   separator: '.',
   clock: (h, time) => time.replace(':', '.') + ' ' + (h < 4 ? 'dini hari' : h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'sore' : 'malam'),
   cities: {

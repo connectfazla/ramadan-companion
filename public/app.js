@@ -339,17 +339,44 @@ function quranSheet(n) {
   const s = QURAN[n - 1], indo = S.script === 'indopak' && INDO, ar = (t, no) => `<p class="ar ${indo ? 'indo' : ''}" lang="ar" dir="rtl" style="font-size:${S.size / 16}rem">${t}${no && !indo ? ` <span class="num">${verseNumber(no)}</span>` : ''}</p>`;
   const info = surahInfo(s), bis = madinahOpening(s);
   return head(esc(info.name)) + `<p>${T`${esc(info.en)}. Surah ${n}, ${s.v.length} verses.`}</p>${S.mean ? meaningNotice(n) : ''}
-   <div class="tools"><button data-act="size" data-v="-4" data-key="z-" aria-label="${T('Smaller text')}">${T('A−')}</button><button data-act="size" data-v="4" data-key="z+" aria-label="${T('Larger text')}">${T('A+')}</button>${S.lang === 'ar' ? '' : `<button data-act="mean" data-key="mean" aria-pressed="${S.mean}">${T('Meaning')}</button>`}<label class="vh" for="script">${T('Arabic style')}</label><select id="script" data-key="script" data-set="script"><option value="madinah" ${indo ? '' : 'selected'}>${T('Madinah style')}</option><option value="indopak" ${indo ? 'selected' : ''}>${T('IndoPak style')}</option></select></div>
+   <div class="tools"><button data-act="size" data-v="-4" data-key="z-" aria-label="${T('Smaller text')}">${T('A−')}</button><button data-act="size" data-v="4" data-key="z+" aria-label="${T('Larger text')}">${T('A+')}</button>${S.lang === 'ar' ? '' : `<button data-act="mean" data-key="mean" aria-pressed="${S.mean}">${T('Meaning')}</button>`}<label class="vh" for="script">${T('Arabic style')}</label><select id="script" data-key="script" data-set="script"><option value="madinah" ${indo ? '' : 'selected'}>${T('Madinah style')}</option><option value="indopak" ${indo ? 'selected' : ''}>${T('IndoPak style')}</option></select></div>${language().tafsir ? `<p class="note">${T('Tap a verse to read its tafsir.')}</p>` : ''}
    ${indo && n === 1 ? `<p class="note">${T('IndoPak prints number this surah differently: Bismillah has no number, and the last verse is split in two. The buttons use the Madinah numbers.')}</p>` : ''}${indo && n !== 1 && n !== 9 ? ar(BISMILLAH_INDO()) : bis ? ar(esc(bis)) : ''}
-   ${s.v.map((verse, i) => { const on = S.stop?.n === n && S.stop.v === i + 1; return `<div class="verse" id="v${i + 1}">${ar(indo ? keepEnd(INDO[n - 1][i]) : esc(i ? verse[0] : verse[0].slice(bis.length)), i + 1)}${S.mean ? meaning(n, i, verse) : ''}<button class="stop" data-act="stop" data-n="${n}" data-v="${i + 1}" data-key="stop${i + 1}" aria-pressed="${on}">${ic('mark')}${on ? T('I stopped here') : T`Stop at ${i + 1}`}</button></div>`; }).join('')}
+   ${s.v.map((verse, i) => { const on = S.stop?.n === n && S.stop.v === i + 1; return `<div class="verse" id="v${i + 1}" ${language().tafsir ? `data-act="tafsir" data-v="${n}:${i + 1}"` : ''}>${ar(indo ? keepEnd(INDO[n - 1][i]) : esc(i ? verse[0] : verse[0].slice(bis.length)), i + 1)}${S.mean ? meaning(n, i, verse) : ''}<button class="stop" data-act="stop" data-n="${n}" data-v="${i + 1}" data-key="stop${i + 1}" aria-pressed="${on}">${ic('mark')}${on ? T('I stopped here') : T`Stop at ${i + 1}`}</button>${language().tafsir ? `<button class="stop" data-act="tafsir" data-v="${n}:${i + 1}" data-key="taf${i + 1}" aria-expanded="${V.taf?.key === `${n}:${i + 1}`}">${ic('quran')}${T('Tafsir')}</button>` : ''}</div>${tafsirBox(n, i + 1)}`; }).join('')}
    ${n < 114 ? `<button class="solid wide" data-act="surah" data-v="${n + 1}">${T`Next: ${esc(surahInfo(QURAN[n]).name)}`}</button>` : ''}`;
 }
 const keepEnd = t => esc(t).replace(/(\S+ \u06dd\S*)$/, '<span class="nw">$1</span>'); // the verse mark stays beside the last word
 const BISMILLAH_INDO = () => esc(INDO[0][0]).replace(/[\s\u00a0]*[\u06dd\u0660-\u0669\u06f0-\u06f9]+[^]*$/, '');
 async function openSurah(n, v) {
   try { await Promise.all([loadQuran(), loadMeanings()]); } catch { return noQuran(); }
+  V.taf = null;
   openSheet(() => quranSheet(n), { n, start: v });
   if (v > 1) requestAnimationFrame(() => requestAnimationFrame(() => { const el = $('#v' + v, sheet); $('.stop', el)?.focus({ preventScroll: true }); el?.scrollIntoView({ block: 'start' }); }));
+}
+
+// ---------- Tafsir ----------
+// Al-Mukhtasar is a file in the app, so it works offline. Ahsanul Bayan (Bangla) is only shown live:
+// Quran Foundation's terms do not allow a copy in this repository or in the app. See docs/tafsir-source.md.
+let TAFSIR = null;
+async function loadTafsir() {
+  const lang = S.lang;
+  if (TAFSIR?.lang !== lang) { const data = await loadJson(`data/tafsir-${lang}.json`); TAFSIR = { lang, data }; }
+}
+async function loadAhsan(key) {
+  const r = await fetch('https://api.quran.com/api/v4/tafsirs/165/by_ayah/' + key, { signal: AbortSignal.timeout(15000), cache: 'no-store' });
+  if (!r.ok) throw Error('Ahsanul Bayan ' + r.status);
+  const { body } = new DOMParser().parseFromString((await r.json()).tafsir.text, 'text/html'); // read as plain text, never as page code
+  const parts = [...body.childNodes].map(x => x.textContent.trim()).filter(Boolean);
+  if (!parts.length) throw Error('Ahsanul Bayan is empty');
+  return parts;
+}
+function tafsirBox(n, i) {
+  const open = V.taf; if (open?.key !== `${n}:${i}` || !language().tafsir) return '';
+  const [id, title, version] = language().tafsir, text = TAFSIR?.lang === S.lang && TAFSIR.data[n - 1]?.[i - 1], size = `style="${readSize()}"`;
+  const publisher = `<a href="https://quranenc.com/${S.lang}/browse/${id}/${n}#${i}">${T('QuranEnc.com')}</a>`;
+  const more = S.lang !== 'bn' ? '' : Array.isArray(open.more) ? `<h3>${AHSAN.title}</h3>${open.more.map(p => `<p ${size}>${esc(p)}</p>`).join('')}${open.more.length < 2 ? `<p class="note">${AHSAN.none}</p>` : ''}<p class="note">${AHSAN.credit} <a href="https://quran.com/bn/${n}:${i}/tafsirs/bn-tafsir-ahsanul-bayaan">Quran.com</a></p>`
+    : `${open.more === 'fail' ? `<p class="polar" role="status">${AHSAN.fail}</p>` : ''}<button data-act="ahsan" data-key="ahsan" ${open.more === 'wait' ? 'aria-disabled="true"' : ''}>${open.more === 'wait' ? T('Loading…') : AHSAN.open}</button>`;
+  return `<div class="taf" id="taf" role="region" aria-label="${T`Tafsir of verse ${i}`}">${text ? `<p ${size}>${esc(text)}</p><p class="note">${T`${title} · Published by Encyclopedia of the Noble Quran (${publisher}) · Version ${version}`}</p>${more}`
+    : `<p role="status">${open.fail ? T('The tafsir did not load. Check your internet and try again.') : T('Loading…')}</p>`}</div>`;
 }
 
 // ---------- Qibla, tasbih, zakat ----------
@@ -636,6 +663,21 @@ const ACT = {
   fav: v => { S.fav = S.fav.includes(v) ? S.fav.filter(x => x !== v) : [...S.fav, v]; save(); drawSheet(); draw(); },
   copy: v => { const u = duaInfo(DUAS.find(x => x.id === v)), q = SURAHS.find(x => x.id === v); navigator.clipboard.writeText(u ? [u.ar, u.tr, u.en, T(u.s)].filter(Boolean).join('\n\n') : [...q.v.map(x => x[0]), '', T('Tanzil Project') + ' https://tanzil.net/'].join('\n')).then(() => toast(T('Copied')), () => toast(T('Your phone did not allow copying.'))); },
   surah: v => openSurah(+v), resume: () => openSurah(S.stop.n, S.stop.v),
+  tafsir: async (key, b) => {
+    if (b.matches('.verse')) { if (String(getSelection())) return; b = $('button[data-act=tafsir]', b); b.focus({ preventScroll: true }); } // selecting text is not a tap
+    if (V.taf?.key === key) { V.taf = null; return drawSheet(); }
+    const open = V.taf = { key }, show = () => { if (sheet.open && V.taf === open) drawSheet(); }; show();
+    try { await loadTafsir(); } catch { open.fail = true; }
+    show();
+    const box = V.taf === open && $('#taf', sheet); if (box && box.getBoundingClientRect().top > innerHeight * .6) box.previousElementSibling.scrollIntoView({ block: 'start' });
+  },
+  ahsan: async () => {
+    const open = V.taf; if (!open || open.more === 'wait') return;
+    const show = () => { if (sheet.open && V.taf === open) drawSheet(); };
+    open.more = 'wait'; show();
+    try { open.more = await loadAhsan(open.key); } catch { open.more = 'fail'; }
+    show();
+  },
   mean: () => { S.mean = !S.mean; save(); drawSheet(); },
   stop: (v, b) => { const n = +b.dataset.n; S.stop = S.stop?.n === n && S.stop.v === +v ? null : { n, v: +v, name: QURAN[n - 1].name }; save(); drawSheet(); draw(); toast(S.stop ? T('Saved. You can continue from here.') : T('Bookmark removed')); },
   qibla: () => openSheet(qiblaSheet), compass: startCompass, beads: () => openSheet(beadsSheet), zakat: () => { V.z ??= { by: 'silver' }; openSheet(zakatSheet); },

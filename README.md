@@ -16,7 +16,7 @@
 |---|---|
 | **Sehri and iftar** | Countdown for your city, all five prayers, and a timetable for the whole month that you can print or share |
 | **Alarms** | A warning before sehri ends and before iftar, plus gentle dua and prayer reminders |
-| **Quran** | All 114 surahs with meanings, two Arabic styles, bookmarks and verse by verse recitation |
+| **Quran** | All 114 surahs with meanings, two Arabic styles, bookmarks, a short tafsir under each verse (Bangla, Arabic, Indonesian, Turkish) and verse by verse recitation |
 | **Duas** | Large Arabic with vowel marks, the meaning and the source of each dua |
 | **Trackers** | Fasts, prayers, Quran reading, make-up fasts and the six fasts of Shawwal |
 | **Ramadan guide** | Last ten nights, Eid prayer, a fitra calculator and 21 questions about what breaks a fast |
@@ -83,7 +83,7 @@ Every push builds a test APK in the cloud and opens it on an Android emulator. P
 
 ## Privacy
 
-Your city and trackers stay on your phone. The app has no analytics. If you turn on notifications on the website, the server keeps your browser's push address and a list of times with short messages, and those times can hint at your region. The Android app sends nothing to that server. When you listen to the Quran, the audio host sees your internet address. Full text: [privacy policy](public/privacy.html) and [terms of use](public/terms.html).
+Your city and trackers stay on your phone. The app has no analytics. If you turn on notifications on the website, the server keeps your browser's push address and a list of times with short messages, and those times can hint at your region. The Android app sends nothing to that server. When you listen to the Quran, the audio host sees your internet address. The same is true when you open Tafsir Ahsanul Bayan. Full text: [privacy policy](public/privacy.html) and [terms of use](public/terms.html).
 
 There is one small ad spot, meant only for a Google Play version. It is off, and it never appears near the Quran, duas or trackers.
 
@@ -102,6 +102,7 @@ Ideas, corrections and translations are welcome. [Open an issue](https://github.
 - **Arabic Quran text:** Tanzil Project, Uthmani 1.1, unchanged. IndoPak text by DigitalKhatt (CC BY 4.0). See [sources](docs/quran-text-source.md).
 - **Pronunciation guide:** quran-json (CC BY-SA 4.0). It is made by computer and still needs review.
 - **Quran meanings:** M. Pickthall (1930) in English. Bangla, Urdu, Indonesian and Turkish from QuranEnc.com, unchanged.
+- **Tafsir:** Al-Mukhtasar from QuranEnc.com, unchanged, in Bangla, Arabic, Indonesian and Turkish. Ahsanul Bayan in Bangla is shown live from Quran Foundation. See [sources](docs/tafsir-source.md).
 - **Recitations:** Mohamed Siddiq al-Minshawi and Mishary Rashid Alafasy, streamed from Quran Foundation.
 - **Fonts:** Atkinson Hyperlegible Next, Noto Sans Bengali, Scheherazade New and DigitalKhatt IndoPak (SIL Open Font License).
 - **Android:** Capacitor (MIT).

@@ -209,3 +209,4 @@ main.narrow>p.note a{display:inline-block;padding:11px 0}
 
 .ad-offer+button{margin-top:10px}
 .keep .how{margin:18px 0 0;gap:12px;font-size:1.125rem}.keep .how .ic{vertical-align:-4px;margin-inline-end:6px;color:var(--g)}.keep .city img{border-radius:13px}#sheet-title:focus{outline:0}.keep a.btn:not(.solid){display:grid;place-items:center;min-height:48px;margin-top:12px;border:1.500px solid var(--line);border-radius:24px;color:inherit;font-weight:600;text-decoration:none}
+.verse[data-act]{cursor:pointer}.verse .stop+.stop{margin-inline-start:8px}.taf{margin:10px 0 20px;padding:16px;background:var(--card);border-radius:14px}.taf p{margin:0 0 12px;white-space:pre-wrap}.taf h3{margin:20px 0 8px}.taf>:last-child{margin-bottom:0}

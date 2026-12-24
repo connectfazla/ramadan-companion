@@ -326,6 +326,11 @@ const BN = {
   "Notifications are blocked": "নোটিফিকেশন বন্ধ আছে",
   "Open your phone settings, find this app or your browser, and allow notifications. Then come back here.": "ফোনের সেটিংসে এই অ্যাপ বা ব্রাউজার খুঁজে নোটিফিকেশনের অনুমতি দিন। তারপর এখানে ফিরে আসুন।",
   "Add to Home Screen": "হোম স্ক্রিনে যোগ করুন",
+  "Tafsir": "তাফসির",
+  "Tafsir of verse {0}": "{0} নম্বর আয়াতের তাফসির",
+  "Tap a verse to read its tafsir.": "তাফসির পড়তে যেকোনো আয়াতে চাপুন।",
+  "The tafsir did not load. Check your internet and try again.": "তাফসির আসেনি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
+  "{0} · Published by Encyclopedia of the Noble Quran ({1}) · Version {2}": "{0} · প্রকাশনায় কুরআন কারীম বিশ্বকোষ ({1}) · সংস্করণ {2}",
   "Tap <b>•••</b> or <b>⋮</b> at the top and choose to open this page in your browser.": "উপরের <b>•••</b> বা <b>⋮</b> চেপে এই পাতাটি ব্রাউজারে খুলুন।",
   "There, tap <b>Add to Home Screen</b> again.": "সেখানে আবার <b>হোম স্ক্রিনে যোগ করুন</b> চাপুন।",
   "Tap <b>Share</b>. If you do not see it, tap <b>•••</b> first.": "<b>শেয়ার</b> চাপুন। দেখা না গেলে আগে <b>•••</b> চাপুন।",
@@ -445,9 +450,11 @@ const UR = {}, AR = {}, ID = {}, TR = {};
 const LANGUAGES = {
   en: { name: 'English', locale: 'en-GB', strings: {} },
   bn: { name: 'বাংলা', locale: 'bn-BD', strings: BN, numerals: '০১২৩৪৫৬৭৮৯',
-    edition: ['bengali_rwwad', 'রুওয়াদ অনুবাদ সেন্টার', '১.১.৪'] },
+    edition: ['bengali_rwwad', 'রুওয়াদ অনুবাদ সেন্টার', '১.১.৪'],
+    tafsir: ['bengali_mokhtasar', 'সংক্ষিপ্ত তাফসির (আল-মুখতাসার)', '১.০.০'] },
   ur: { name: 'اردو', locale: 'ur-PK-u-nu-arabext', strings: UR, rtl: true, numerals: '۰۱۲۳۴۵۶۷۸۹' },
-  ar: { name: 'العربية', locale: 'ar-EG-u-nu-arab', strings: AR, rtl: true, numerals: '٠١٢٣٤٥٦٧٨٩' },
+  ar: { name: 'العربية', locale: 'ar-EG-u-nu-arab', strings: AR, rtl: true, numerals: '٠١٢٣٤٥٦٧٨٩',
+    tafsir: ['arabic_mokhtasar', 'المختصر في تفسير القرآن الكريم', '١.٠.٠'] },
   id: { name: 'Bahasa Indonesia', locale: 'id-ID', strings: ID, h24: true },
   tr: { name: 'Türkçe', locale: 'tr-TR', strings: TR, h24: true }
 };

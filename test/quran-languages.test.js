@@ -32,3 +32,10 @@ for (const [lang, version, count, digest] of [
     assert.equal(createHash('sha256').update(bytes).digest('hex'), digest);
   });
 }
+
+// Al-Mukhtasar, the short tafsir under each verse. See docs/tafsir-source.md.
+for (const lang of ['bn', 'ar', 'id', 'tr']) test(`Tafsir ${lang} has text for every one of the 6236 verses`, () => {
+  const book = JSON.parse(data('tafsir-' + lang));
+  assert.deepEqual(book.map(s => s.length), lengths);
+  for (const [s, surah] of book.entries()) for (const [i, text] of surah.entries()) assert.ok(typeof text === 'string' && text.trim(), `${s + 1}:${i + 1}`);
+});
