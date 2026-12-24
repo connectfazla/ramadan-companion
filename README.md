@@ -1,6 +1,12 @@
 # Ramadan companion
 
-Sahari and iftar times for any city, with trackers, duas, surahs and gentle reminders. Free, open source, no account.
+Everything for Ramadan in one place, for any city. Free, open source, no account.
+
+- Sahari and iftar countdown, prayer times and a 30-day timetable
+- Alarms and gentle dua reminders, plus calendar alarms that work without internet
+- Fasting, salat and Quran trackers that stay on the phone
+- The full Quran with meaning, in Madinah or IndoPak style
+- Duas with sources, Qibla, tasbih and a zakat calculator
 
 ## Run it
 Needs Node 22.13 or newer.
@@ -25,12 +31,18 @@ Keep the data folder between restarts. If the keys in it are lost, everyone has 
 ## Privacy
 Trackers and the chosen city stay on the phone. If someone turns on notifications, the server stores their browser's push address and a list of times with short messages. Those times could hint at a region.
 
+## Google Play and ads
+See `docs/play-store.md`. One small ad spot exists for the Play Store version only. It is off until both ids in `public/js/tools.js` are filled in. It sits at the bottom of Today and Timetable, and never on the Quran, Duas or Tracker tabs or in a pop-up.
+
+## Hosting
+See `docs/hosting.md`.
+
 ## Before launch
-- A scholar must review every dua, source, grade and meaning in `public/js/duas.js`.
+- A scholar must review `docs/dua-review.md`, `docs/tools-review.md` and the content they describe.
 - Check times against official timetables. Country defaults are in `public/js/times.js`.
 - Update the first day of Ramadan there once it is announced.
 - When files change, raise `CACHE` in `public/sw.js`.
 
 ## Credits
-Prayer times: adhan-js (MIT). Cities: GeoNames (CC BY 4.0). Arabic Quran text: Quran.com. Meanings of surahs: M. Pickthall (1930).
-Fonts: Atkinson Hyperlegible Next and Scheherazade New (SIL Open Font License).
+Prayer times: adhan-js (MIT). Cities: GeoNames (CC BY 4.0). Arabic Quran text: Quran.com. Meanings of surahs: M. Pickthall (1930). IndoPak Quran text: DigitalKhatt via QUL (CC BY 4.0).
+Fonts: Atkinson Hyperlegible Next, Scheherazade New and DigitalKhatt IndoPak (SIL Open Font License).

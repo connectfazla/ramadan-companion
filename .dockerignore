@@ -1,0 +1,11 @@
+*
+!package.json
+!package-lock.json
+!public/
+!server/
+**/node_modules
+**/.data
+**/.env*
+**/vapid.json
+**/reminders.db*
+.vercel

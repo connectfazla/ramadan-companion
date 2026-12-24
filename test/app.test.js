@@ -33,6 +33,11 @@ test('iftar alarm is exactly 5 minutes before iftar, in every city', () => {
   }
   const all = X.buildReminders({ ...dhaka, remind: { prayers: true } }, String, 0); assert.ok(all.length <= 600);
 });
+test('sahari never runs past Fajr, 29 days stops day 30, and impossible polar days make no alarms', () => {
+  const t = X.times('2027-02-09', { ...dhaka, sAdj: 5 }); assert.equal(t.sahari, t.fajr); assert.equal(hm(t.sahari, 'Asia/Dhaka'), '05:24');
+  const short = { ...dhaka, days: 29 }; assert.equal(X.buildCalendar(short, String).match(/BEGIN:VEVENT/g).length, 58); assert.equal(X.ramDay('2027-03-10', short), null);
+  const far = state('Longyearbyen', 'SJ', 78.22, 15.64, 'Arctic/Longyearbyen'), first = X.times(X.startDate(far), far); if (first.asr >= first.iftar) assert.ok(X.buildReminders(far, String, 0).every(r => r.at > first.iftar + 36e5));
+});
 test('calendar file has 60 events with alarms', () => { const c = X.buildCalendar(dhaka, t => hm(t, 'Asia/Dhaka')); assert.equal(c.match(/BEGIN:VEVENT/g).length, 60); assert.equal(c.match(/TRIGGER:-PT5M/g).length, 30); assert.ok(c.includes('DTSTART:20270209T1152')); });
 test('all Arabic has vowel marks, and daily duas exist', () => {
   const marks = s => (s.match(/[\u064B-\u0652\u0670]/g) || []).length, letters = s => (s.match(/[\u0621-\u064A\u0671]/g) || []).length;
@@ -43,11 +48,11 @@ test('server: stores, sends once, drops late ones, refuses bad addresses', async
   const sent = [], app = createApp({ dir: mkdtempSync(join(tmpdir(), 'ram-')), send: async (s, m) => { if (s.endpoint.endsWith('gone')) throw Object.assign(new Error(), { statusCode: 410 }); sent.push(JSON.parse(m)); } });
   await new Promise(r => app.server.listen(0, r)); t.after(() => app.server.close());
   const u = `http://localhost:${app.server.address().port}/`, post = (p, b) => fetch(u + 'api/' + p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b) }).then(r => r.status);
-  const sub = e => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/' + e, keys: { p256dh: 'x', auth: 'y' } }), n = Date.now(), item = (at, title) => ({ at, title, body: 'b', hash: 'today', tag: 'iftar' });
+  const sub = e => ({ endpoint: 'https://fcm.googleapis.com/fcm/send/' + e, keys: { p256dh: Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 1)]).toString('base64url'), auth: Buffer.alloc(16, 1).toString('base64url') } }), n = Date.now(), item = (at, title) => ({ at, title, body: 'b', hash: 'today', tag: 'iftar' });
   assert.equal(await post('subscribe', { subscription: sub('a'), items: [item(n + 1e5, 'one'), item(n + 9e6, 'later')] }), 204); assert.equal(await post('subscribe', { subscription: sub('gone'), items: [item(n + 1e5, 'x')] }), 204);
   assert.equal(await app.tick(n + 1e5), 2); assert.deepEqual(sent.map(x => x.title), ['one']); assert.equal(await app.tick(n + 1e5), 0); assert.equal(app.db.prepare('SELECT count(*) c FROM subs').get().c, 1);
   assert.equal(await app.tick(n + 9e6 + 11 * 6e4), 0);
   assert.equal(await post('test', { endpoint: sub('a').endpoint }), 204); assert.equal(await post('test', { endpoint: sub('a').endpoint }), 429);
-  for (const e of ['http://fcm.googleapis.com/x', 'https://localhost/x', 'https://evil.com/fcm.googleapis.com', 'https://fcm.googleapis.com.evil.com/x', 'https://fcm.googleapis.com:8443/x']) assert.equal(checkSubscription({ endpoint: e, keys: { p256dh: 'x', auth: 'y' } }), false, e);
+  for (const e of ['http://fcm.googleapis.com/x', 'https://localhost/x', 'https://evil.com/fcm.googleapis.com', 'https://fcm.googleapis.com.evil.com/x', 'https://fcm.googleapis.com:8443/x']) assert.equal(checkSubscription({ endpoint: e, keys: { p256dh: Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 1)]).toString('base64url'), auth: Buffer.alloc(16, 1).toString('base64url') } }), false, e);
   assert.equal(await post('subscribe', { subscription: sub('a'), items: 'no' }), 400); assert.notEqual((await fetch(u + '..%2fpackage.json')).status, 200); assert.notEqual((await fetch(u + '..%2f..%2f..%2f..%2fetc%2fpasswd')).status, 200); assert.equal((await fetch(u + 'index.html')).status, 200); assert.equal(await post('constructor', {}), 404);
 });
