@@ -50,16 +50,16 @@ const Push = {
     if (inFrame || !('serviceWorker' in navigator)) return;
     try {
       await navigator.serviceWorker.register('sw.js');
-      if (!('PushManager' in self)) return;
+      if (!('PushManager' in self)) return await this.connect();
       this.sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); // first, so it is right offline too
       await this.connect();
     } catch (e) { console.warn('Push is not available', e); }
   },
-  async connect() { if (this.key || !('PushManager' in self)) return; const c = await fetch('api/config'); if (c.ok) this.key = (await c.json()).key; },
+  async connect() { if (this.key || !('PushManager' in self || isIOS)) return; const c = await fetch('api/config'); if (c.ok) this.key = (await c.json()).key; },
   // What the person can do right now
   state() {
     if (inFrame) return 'preview';
-    if (isIOS && !isInstalled()) return 'install-ios';
+    if (isIOS && !isInstalled()) return this.key ? 'install-ios' : 'none'; // no server, no notifications: do not promise them
     if (this.sub && 'Notification' in self && Notification.permission === 'granted') return 'on';
     if (!this.key || !('Notification' in self)) return 'none';
     if (Notification.permission === 'denied') return 'blocked';
