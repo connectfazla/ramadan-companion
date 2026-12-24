@@ -188,7 +188,7 @@ test('bundled Android project and release workflow keep debug and release signin
   const config = JSON.parse(read('capacitor.config.json'));
   assert.equal(config.appId, 'io.github.connectfazla.ramadancompanion');
   assert.equal(config.webDir, 'public');
-  assert.equal(config.server, undefined);
+  assert.deepEqual(config.server, { errorPath: 'update.html' }); // never a remote address
   const versions = read('android/variables.gradle');
   for (const sdk of ['compile', 'target']) assert.ok(versions.includes(sdk + 'SdkVersion = 36'));
   const gradle = read('android/app/build.gradle');

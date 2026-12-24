@@ -507,7 +507,7 @@ function draw() {
   }
   const root = document.documentElement, sky = tab() === 'today' && skyNow(phase()).color;
   if (sky) root.style.setProperty('--sky', sky); else root.style.removeProperty('--sky');
-  const active = document.activeElement, k = active.dataset.key, href = active.getAttribute('href'), t = tab(), sx = $('#strip')?.scrollLeft;
+  const active = document.activeElement, k = active.dataset.key, href = active.getAttribute('href'), t = tab(), sx = $('#strip')?.scrollLeft, y = $('#main').dataset.v === t ? scrollY : null;
   const openDays = t === 'times' ? [...document.querySelectorAll('.month details')].map(el => el.open) : [];
   $('#top').innerHTML = `<div class="bar-top"><button class="where" data-act="place" data-key="place" aria-label="${T`City: ${esc(placeName())}. Change`}">${ic('pin')}<span>${esc(currentCity())}</span>${ic('down')}</button>${languageButton(T('Language'))}<button class="round" data-act="remind" data-key="bell" aria-label="${T('Alarms and reminders')}">${ic('bell')}</button><button class="round" data-act="settings" data-key="gear" aria-label="${T('Settings')}">${ic('gear')}</button></div>
    ${S.mode === 'preview' ? `<div class="demo"><span>${T('Preview with sample entries')}</span><label class="vh" for="slot">${T('Time of day')}</label><select id="slot" data-set="slot">${[['sahari', 'Before sehri'], ['day', 'While fasting'], ['iftar', 'At iftar'], ['night', 'At night'], ['now', 'My time now']].map(([v, l]) => `<option value="${v}" ${S.slot === v ? 'selected' : ''}>${T(l)}</option>`).join('')}</select><button data-act="mode" data-v="real">${T('Exit')}</button></div>` : ''}`;
@@ -520,11 +520,14 @@ function draw() {
     const target = k ? $(`[data-key="${CSS.escape(k)}"]`) : active.id ? document.getElementById(active.id) : href ? $(`#tabs a[href="${CSS.escape(href)}"]`) : null;
     target?.focus({ preventScroll: true });
   }
+  if (y !== null && scrollY !== y) scrollTo(0, y); // Safari goes to the top when the page is redrawn
   const st = $('#strip'); if (st) st.scrollLeft = sx ?? (language().rtl ? -1e5 : 1e5);
   if (isBn() && S.place.cc === 'BD' && !bnCity(S.place.n, 'BD') && !CITIES) loadCities().then(draw);
   lastKey = tickKey();
 }
 let lastKey = '';
+// Bring On time, In jamaat, Late and Missed into view, clear of the bottom bar
+const showMarks = () => $('#main .chips')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 const tickKey = () => {
   if (tab() === 'today') { const p = phase(); return p.k + p.d + Math.floor(now() / 6e4); }
   return tab() === 'track' && V.seg === 'salat' ? Math.floor(now() / 6e4) : today();
@@ -578,7 +581,8 @@ const ACT = {
   mode: v => { S.mode = v; V.day = V.open = null; save(); setClock(); draw(); scrollTo(0, 0); },
   seg: v => { V.seg = v; V.day = V.open = null; draw(); },
   day: v => { if (v > today()) return toast(T('That day has not come yet.')); V.day = v; V.open = null; draw(); },
-  tick: (v, b) => { const d = b.dataset.d, m = entry(d).p?.[v]; if (b.getAttribute('aria-disabled')) return toast(T`This prayer starts at ${clock(times(d, S)[v] || times(d, S).isha)}.`); if (m) { V.open = V.open === d + v ? null : d + v; draw(); } else { V.open = d + v; navigator.vibrate?.(12); edit(d, e => e.p[v] = 'ontime'); } },
+  tick: (v, b) => { ACT.tickOne(v, b); showMarks(); },
+  tickOne: (v, b) => { const d = b.dataset.d, m = entry(d).p?.[v]; if (b.getAttribute('aria-disabled')) return toast(T`This prayer starts at ${clock(times(d, S)[v] || times(d, S).isha)}.`); if (m) { V.open = V.open === d + v ? null : d + v; draw(); } else { V.open = d + v; navigator.vibrate?.(12); edit(d, e => e.p[v] = 'ontime'); } },
   mark: (v, b) => { V.open = null; edit(b.dataset.d, e => { if (v) e.p[b.dataset.p] = v; else delete e.p[b.dataset.p]; }); $(`[data-key="t${b.dataset.d}${b.dataset.p}"]`)?.focus(); },
   fast: (v, b) => edit(b.dataset.d, e => { if (e.f === v) delete e.f; else e.f = v; }),
   q: v => edit(today(), e => e.q = Math.max(0, (e.q || 0) + +v)),
