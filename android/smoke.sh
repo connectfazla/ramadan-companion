@@ -15,7 +15,13 @@ adb shell pm grant "$app" android.permission.POST_NOTIFICATIONS || true # Androi
 adb shell appops set "$app" SCHEDULE_EXACT_ALARM allow || true # Android 12 and newer
 adb shell svc wifi disable || true # Android 8 reports an error even when this works
 adb shell svc data disable || true
-sleep 3
+# Mobile data can come back by itself, so use airplane mode too. Android 10 and older need root for it.
+if ! adb shell cmd connectivity airplane-mode enable | tee /dev/stderr | grep -qi 'unknown\|error\|exception\|no shell'; then :; else
+  adb root || true; adb wait-for-device
+  adb shell "settings put global airplane_mode_on 1; am broadcast -a android.intent.action.AIRPLANE_MODE --ez state true" || true
+fi
+sleep 5
+echo "Airplane mode: $(adb shell settings get global airplane_mode_on)"
 if adb shell ping -c 1 -W 2 8.8.8.8; then echo "::error::The emulator is still online"; exit 1; fi
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard || true

@@ -1,6 +1,7 @@
 // Cloud check on a debug APK with Google's public test ad: no ad appears until Watch ad is tapped.
 import { connect, sh, shot, wait } from './webview.mjs';
 const app = process.argv[2];
+sh('cmd connectivity airplane-mode disable; true'); sh('settings put global airplane_mode_on 0; am broadcast -a android.intent.action.AIRPLANE_MODE --ez state false; true');
 sh('svc wifi enable; true'); sh('svc data enable; true');
 sh('cmd statusbar collapse');
 sh(`am start -W -n ${app}/.MainActivity`);

@@ -4,6 +4,9 @@ const app = process.argv[2], view = await connect(app);
 if (!view) { console.log('Not a debug build. Alarm check skipped.'); process.exit(0); }
 if (view.url.includes('update.html')) { shot('update'); console.log('Old WebView. The app asks for the update.'); process.exit(0); }
 const { run } = view;
+// Emulators can drop pings while the web still works, so ask for a real page.
+const online = () => run(`fetch('https://api.quran.com/api/v4/chapters/1?' + Date.now(), { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(8000) }).then(() => true, () => false)`);
+if (await online()) throw Error('The test phone is still online');
 
 await run(`localStorage['ramadan.v1'] = JSON.stringify({ ...JSON.parse(localStorage['ramadan.v1'] || '{}'), lang: 'bn', ok: true, seen: true,
   place: { n: 'Dhaka', cc: 'BD', la: 23.81, lo: 90.41, tz: 'Asia/Dhaka' } }); location.reload()`);
@@ -23,6 +26,7 @@ while (!await refused() && Date.now() - asked < 20000) await wait(500);
 if (!await refused()) throw Error('Ahsanul Bayan should say it needs internet. Text now: ' + await run(`document.querySelector('#taf')?.innerText`));
 console.log(`Ahsanul Bayan said it needs internet after ${((Date.now() - asked) / 1000).toFixed(1)} seconds.`);
 await run(`document.querySelector('#sheet [data-act=close]').click()`);
+if (await online()) throw Error('The test phone came back online');
 
 const title = 'Alarm check ' + Date.now(), at = Date.now() + 45000;
 await run(`(async () => {
