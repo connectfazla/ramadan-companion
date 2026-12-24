@@ -158,3 +158,7 @@ dialog:has(.player){scroll-padding-bottom:160px}.tools+.player{position:static}
 dialog:has(>.player:last-child){padding-bottom:0}.player:last-child{margin-inline:-18px;border-radius:0;border-width:1px 0 0;padding:10px 16px max(10px,env(safe-area-inset-bottom,0px))}
 @container (width < 25em){.player [data-v=toggle]{padding-inline:2px}.player [data-v=toggle] .ic{display:none}}
 .audio-skip{min-width:44px}.audio-skip:focus-visible{position:static;width:auto;height:auto;clip-path:none}
+
+.guide :is(p,.step,.how,.cards){margin-top:12px}.guide details{border-bottom:1px solid var(--line);padding-block:6px}.guide summary{display:flex;justify-content:space-between;font-weight:600;padding-inline:2px}.guide :is(small,strong):not([hidden]){display:block}.guide strong,.guide a{color:var(--g)}.guide details[open]>summary .ic{transform:rotate(180deg)}
+.guide a{display:flex;align-items:center;min-height:44px}.guide input[type=text]{width:100%;min-height:48px;padding:8px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card)}.guide .how{padding-inline-start:1.5em}
+.tag{font-style:normal;font-size:.8125rem;font-weight:700;color:var(--g);background:var(--tint);border-radius:10px;padding:2px 9px;margin-inline-start:4px}h2[tabindex]:focus{outline:none}

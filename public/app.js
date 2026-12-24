@@ -15,7 +15,7 @@ const ICON = {
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 
 // ---------- Saved data (stays on this device) ----------
-const blank = () => ({ lang: firstLanguage(), place: null, ok: false, method: null, asr: null, shift: 0, sAdj: null, iAdj: null, h24: false, theme: 'dark', mode: inFrame ? 'preview' : 'real', slot: 'day', goal: 1, fav: [], size: 34, script: 'madinah', reciter: 'minshawi', mean: true, stop: null, days: 30, beads: { k: 0, n: 0 }, remind: { ...REMIND_DEFAULT }, log: { preview: null, real: {} }, made: { preview: 0, real: 0 }, seen: false });
+const blank = () => ({ lang: firstLanguage(), place: null, ok: false, method: null, asr: null, shift: 0, sAdj: null, iAdj: null, h24: false, theme: 'dark', mode: inFrame ? 'preview' : 'real', slot: 'day', goal: 1, guide: blankGuide(), fav: [], size: 34, script: 'madinah', reciter: 'minshawi', mean: true, stop: null, days: 30, beads: { k: 0, n: 0 }, remind: { ...REMIND_DEFAULT }, log: { preview: null, real: {} }, made: { preview: 0, real: 0 }, seen: false });
 S = blank();
 const fill = o => { const b = blank(); for (const k in b) if (o[k] == null) o[k] = b[k]; return o; };
 const load = () => { try { S = fill({ ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }); } catch {} if (!['en', 'bn'].includes(S.lang)) S.lang = firstLanguage(); S.size = +S.size || 34; };
@@ -37,6 +37,7 @@ function readBackup(text) {
     (e.p == null || record(e.p) && Object.values(e.p).every(v => Object.hasOwn(MARKS, v))));
   if ((Object.hasOwn(b, 'lang') && !['en', 'bn'].includes(b.lang)) || !p || typeof p.n !== 'string' || typeof p.cc !== 'string' || !Object.hasOwn(COUNTRIES, p.cc) || typeof p.tz !== 'string' ||
       !Number.isFinite(p.la) || Math.abs(p.la) > 90 || !Number.isFinite(p.lo) || Math.abs(p.lo) > 180 ||
+      Object.hasOwn(b, 'guide') && !validGuide(b.guide) ||
       !validLog(b.log?.real) || b.log.preview != null && !validLog(b.log.preview) ||
       !Array.isArray(b.fav) || !b.fav.every(id => typeof id === 'string') || !integer(b.shift, 2) || ![1, 2, 3].includes(b.goal) ||
       typeof b.h24 !== 'boolean' || typeof b.ok !== 'boolean' || ![null, 'std', 'late'].includes(b.asr) ||
@@ -113,7 +114,7 @@ const pageHead = (t, sub = '') => `<div class="phead"><h1 class="page">${t}</h1>
 function heroText(p) {
   const s = startDate(S), long = d => fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' });
   if (p.k === 'pre') { const n = dayDiff(p.d, s); return [T('Ramadan starts in'), n === 1 ? T`${n} day` : T`${n} days`, T`Expected on ${long(s)}. The moon sighting decides the final date.`]; }
-  if (p.k === 'end') return [T('Ramadan has ended'), T('Eid Mubarak'), T('May Allah accept your fasts and prayers.')];
+  if (p.k === 'end') return guide.nextPrayer(p.d);
   if (p.k === 'iftar') return [T('It is iftar time'), T('Break your fast'), T`Iftar began at ${clock(p.b)}`];
   if (p.k === 'fast') return [T('Time left until iftar'), left(p.b - now()), T`Break your fast at ${clock(p.b)}`];
   return [T('Time left to eat and drink'), left(p.b - now()), T`Sahari ends at ${clock(p.b)}`];
@@ -163,7 +164,7 @@ const VIEWS = {
     const loc = !S.ok ? `<div class="tell"><p><b>${T`Is ${esc(placeName())} right?`}</b> ${T('All times and alarms depend on it.')}</p><div><button class="solid" data-act="okplace">${T('Yes')}</button><button data-act="place">${T('Change city')}</button></div></div>`
       : away ? `<div class="tell"><p><b>${T('Your phone is in another time zone.')}</b> ${T`These times are for ${esc(placeName())}.`}</p><div><button data-act="place">${T('Change city')}</button></div></div>` : '';
     return hero(p) + `<div class="wrap">${loc}<div class="two"><section class="card"><h2>${T('Today’s prayers')}</h2>${prayerList(p.d)}${full(p) ? `<p class="good">${ic('check')}${T('Today is complete. May Allah accept it.')}</p>` : ''}<p class="note">${T('Tap the circle after you pray. Times are calculated, so please check them with your local mosque.')}</p></section>
-      <div class="side"><div class="quick">${[['qibla', 'Qibla'], ['beads', 'Tasbih'], ['zakat', 'Zakat'], ['share', 'Share']].map(([k, l]) => `<button data-act="${k}" data-key="quick-${k}"><span>${ic(k)}</span>${T(l)}</button>`).join('')}</div>${p.r ? fastAsk(p.d, T('Are you fasting today?')) : ''}${quranBox()}<button class="link" data-act="remind">${ic('bell')}<span><b>${Push.state() === 'on' ? T('Reminders are on') : T('Set sahari and iftar alarms')}</b><small>${T`Sahari ${before('sahari')}, iftar ${before('iftar')}`}</small></span></button></div></div></div>`;
+      <div class="side"><div class="quick">${[['qibla', 'Qibla'], ['beads', 'Tasbih'], ['zakat', 'Zakat'], ['share', 'Share']].map(([k, l]) => `<button data-act="${k}" data-key="quick-${k}"><span>${ic(k)}</span>${T(l)}</button>`).join('')}</div>${guide.row(p)}${p.r ? fastAsk(p.d, T('Are you fasting today?')) : ''}${p.k === 'end' ? '' : `${quranBox()}<button class="link" data-act="remind">${ic('bell')}<span><b>${Push.state() === 'on' ? T('Reminders are on') : T('Set sahari and iftar alarms')}</b><small>${T`Sahari ${before('sahari')}, iftar ${before('iftar')}`}</small></span></button>`}</div></div></div>`;
   },
   times() {
     const s = startDate(S), td = today(), max = 16 * 36e5;
@@ -526,7 +527,8 @@ const tickKey = () => {
   return tab() === 'track' && V.seg === 'salat' ? Math.floor(now() / 6e4) : today();
 };
 setInterval(() => {
-  if (sheet.open || tab() === 'duas' || tab() === 'quran') return;
+  if (sheet.open) return guide.updateTonight();
+  if (tab() === 'duas' || tab() === 'quran') return;
   if (tickKey() !== lastKey) {
     const fasting = $('.hero')?.dataset.k === 'fast'; draw();
     if (fasting && $('.hero')?.dataset.k === 'iftar') { navigator.vibrate?.([120, 80, 120]); openDua('iftar'); }
@@ -594,6 +596,8 @@ const ACT = {
   restore: () => $('#file').click(),
   wipe: () => { if (!V.wipe) { V.wipe = 1; return drawSheet(); } V.wipe = 0; V.z = undefined; V.q = V.qq = V.dq = ''; Push.off(); pending(false); S = { ...blank(), lang: S.lang, place: guessPlace(), mode: S.mode, log: { preview: {}, real: {} } }; save(); setClock(); sheet.close(); draw(); toast(T('Everything was deleted, and reminders are off')); }
 };
+const guide = makeGuide({ $, esc, ic, head, openSheet, drawSheet, sheet, ACT, save, draw, now, today, clock, count, plain, duaInfo, PRAYERS });
+Object.assign(ACT, guide.actions);
 document.addEventListener('click', e => {
   if (e.target === sheet) {
     const r = sheet.getBoundingClientRect();
@@ -601,7 +605,7 @@ document.addEventListener('click', e => {
     return;
   }
   const b = e.target.closest('[data-act]'); if (!b) return;
-  if (!sheet.open && ['place', 'remind', 'settings', 'dua', 'surah', 'resume', 'qibla', 'beads', 'zakat'].includes(b.dataset.act)) openerKey = b.dataset.key ? `[data-key="${CSS.escape(b.dataset.key)}"]` : `[data-act="${b.dataset.act}"]`;
+  if (!sheet.open && ['place', 'remind', 'settings', 'dua', 'surah', 'resume', 'qibla', 'beads', 'zakat', 'guide'].includes(b.dataset.act)) openerKey = b.dataset.key ? `[data-key="${CSS.escape(b.dataset.key)}"]` : `[data-act="${b.dataset.act}"]`;
   ACT[b.dataset.act](b.dataset.v, b);
 });
 document.addEventListener('input', e => {
