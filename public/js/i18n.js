@@ -12,7 +12,7 @@ const BN = {
   "Step {0} of 3": "৩ ধাপের {0} নম্বর ধাপ",
   "Choose your language": "ভাষা বেছে নিন",
   "Is this your city?": "এটা কি আপনার শহর?",
-  "Never miss sahari or iftar": "সাহরি ও ইফতারের সময় মনে করিয়ে দেব",
+  "Never miss sehri or iftar": "সাহরি ও ইফতারের সময় মনে করিয়ে দেব",
   "Today is complete. May Allah accept it.": "আজকের সব আমল হয়েছে। আল্লাহ কবুল করুন।",
   // App and clock
   "Ramadan companion": "রমজান সঙ্গী",
@@ -20,7 +20,6 @@ const BN = {
   "Main": "মূল মেনু",
   "Advertisement": "বিজ্ঞাপন",
   "Language": "ভাষা",
-  "বাংলা": "English",
   "Today": "আজ",
   "Times": "সময়সূচি",
   "Tracker": "হিসাব",
@@ -33,7 +32,7 @@ const BN = {
   "City: {0}. Change": "শহর বদলান। এখন {0}",
   "Preview with sample entries": "নমুনা হিসাব",
   "Time of day": "দিনের কোন সময়",
-  "Before sahari": "সাহরির আগে",
+  "Before sehri": "সাহরির আগে",
   "While fasting": "রোজা রেখে",
   "At iftar": "ইফতারের সময়",
   "At night": "রাতে",
@@ -59,9 +58,9 @@ const BN = {
   "Time left until iftar": "ইফতার হতে বাকি",
   "Break your fast at {0}": "ইফতারের সময় {0}",
   "Time left to eat and drink": "সাহরির সময় বাকি",
-  "Sahari ends at {0}": "সাহরির শেষ সময় {0}",
-  "Next sahari ends": "পরের সাহরির শেষ সময়",
-  "Sahari ends": "সাহরির শেষ সময়",
+  "Sehri ends at {0}": "সাহরির শেষ সময় {0}",
+  "Next sehri ends": "পরের সাহরির শেষ সময়",
+  "Sehri ends": "সাহরির শেষ সময়",
   "Today’s iftar": "আজকের ইফতার",
   "Iftar": "ইফতার",
   "Read the iftar dua": "ইফতারের দোয়া পড়ুন",
@@ -80,8 +79,8 @@ const BN = {
   "Tap the circle after you pray. Times are calculated, so please check them with your local mosque.": "নামাজ পড়ে পাশের গোল ঘরে চাপুন। সময়গুলো হিসাব করে বের করা হয়েছে। আপনার এলাকার মসজিদের সঙ্গে মিলিয়ে নিন।",
   "Are you fasting today?": "আজ কি রোজা রেখেছেন?",
   "Reminders are on": "নোটিফিকেশন চালু আছে",
-  "Set sahari and iftar alarms": "সাহরি ও ইফতারের অ্যালার্ম দিন",
-  "Sahari {0}, iftar {1}": "সাহরি {0}, ইফতার {1}",
+  "Set sehri and iftar alarms": "সাহরি ও ইফতারের অ্যালার্ম দিন",
+  "Sehri {0}, iftar {1}": "সাহরি {0}, ইফতার {1}",
   "{0} min before": "{0} মিনিট আগে",
   "off": "বন্ধ",
   "Continue {0}, verse {1}": "{0}, আয়াত {1} থেকে পড়ুন",
@@ -126,7 +125,7 @@ const BN = {
   "Day": "দিন",
   "Day 30 happens only if the new moon is not seen the evening before.": "২৯ রমজান সন্ধ্যায় চাঁদ দেখা না গেলেই ৩০ রমজান হবে।",
   "Times are calculated with the {0} method. Your mosque may differ by a few minutes.": "সময় হিসাবের পদ্ধতি {0}। আপনার মসজিদের সময় কয়েক মিনিট এদিক-ওদিক হতে পারে।",
-  "Sahari and iftar follow the Islamic Foundation Bangladesh timetable for {0} district.": "সাহরি ও ইফতারের সময় ইসলামিক ফাউন্ডেশনের {0} জেলার সময়সূচি অনুযায়ী।",
+  "Sehri and iftar follow the Islamic Foundation Bangladesh timetable for {0} district.": "সাহরি ও ইফতারের সময় ইসলামিক ফাউন্ডেশনের {0} জেলার সময়সূচি অনুযায়ী।",
   "Muslim World League": "মুসলিম ওয়ার্ল্ড লিগ",
   "Karachi (South Asia)": "করাচি (দক্ষিণ এশিয়া)",
   "Umm al-Qura (Saudi Arabia)": "উম্মুল কুরা (সৌদি আরব)",
@@ -175,7 +174,7 @@ const BN = {
   "Tap a circle to mark a prayer. Tap it again to say how you prayed, or that you missed it.": "নামাজ পড়ে গোল ঘরে চাপুন। কীভাবে পড়েছেন বা বাদ গেছে কি না জানাতে আবার চাপুন।",
   "Everything you mark stays on this phone. Nobody else can see it.": "আপনার সব হিসাব এই ফোনেই থাকে। আর কেউ দেখতে পায় না।",
   // Quran and duas
-  "Bengali translation by Rowwad Translation Center · Published by Encyclopedia of the Noble Quran ({0}) · Version 1.1.4": "বাংলা অনুবাদে রুওয়াদ অনুবাদ সেন্টার · প্রকাশনায় কুরআন কারীম বিশ্বকোষ ({0}) · সংস্করণ ১.১.৪",
+  "Translation by {0} · Published by Encyclopedia of the Noble Quran ({1}) · Version {2}": "বাংলা অনুবাদে {0} · প্রকাশনায় কুরআন কারীম বিশ্বকোষ ({1}) · সংস্করণ {2}",
   "Continue reading": "আবার পড়া শুরু করুন",
   "All 114 surahs with how to say them and what they mean.": "অর্থসহ কুরআনের ১১৪টি সূরা।",
   "Find a surah": "সূরা খুঁজুন",
@@ -230,7 +229,7 @@ const BN = {
   "IndoPak style needs internet the first time. Showing Madinah style.": "প্রথমবার ইন্দোপাক হরফ দেখতে ইন্টারনেট লাগবে। এখন মদিনা হরফ দেখাচ্ছে।",
   "The Quran did not load. Check your internet and try again.": "কুরআন খোলা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
   "The Quran did not load. Check your internet, then open this tab again.": "কুরআন খোলা যায়নি। ইন্টারনেট সংযোগ দেখে এই ট্যাব আবার খুলুন।",
-  "Bangla meaning is unavailable. Showing English instead.": "বাংলা অর্থ পাওয়া যায়নি। এখন ইংরেজি অর্থ দেখাচ্ছে।",
+  "Translation unavailable. Showing English instead.": "বাংলা অর্থ পাওয়া যায়নি। এখন ইংরেজি অর্থ দেখাচ্ছে।",
   "Loading…": "আসছে…",
   "No surah found. Try its number, from 1 to 114.": "সূরা পাওয়া যায়নি। ১ থেকে ১১৪ এর মধ্যে সূরার নম্বর লিখে দেখুন।",
   "{0}. Surah {1}, {2} verses.": "{0}। সূরা নম্বর {1}, আয়াত {2}টি।",
@@ -296,7 +295,7 @@ const BN = {
   "You have {0}. Zakat starts at {1}.": "আপনার আছে {0}। নিসাব {1}।",
   // Places and alarms
   "Where are you?": "আপনি কোথায় আছেন?",
-  "Sahari and iftar are different in every city, so pick the closest one.": "শহরভেদে সাহরি আর ইফতারের সময় আলাদা। সবচেয়ে কাছের শহরটি বেছে নিন।",
+  "Sehri and iftar are different in every city, so pick the closest one.": "শহরভেদে সাহরি আর ইফতারের সময় আলাদা। সবচেয়ে কাছের শহরটি বেছে নিন।",
   "Use my location": "আমার অবস্থান থেকে খুঁজুন",
   "Search for a city or country": "শহর বা দেশ খুঁজুন",
   "For example Dhaka, London, Turkey": "যেমন ঢাকা, লন্ডন, তুরস্ক",
@@ -330,10 +329,10 @@ const BN = {
   "Send a test now": "পাঠিয়ে দেখুন",
   "Turn off": "বন্ধ করুন",
   "Alarms and reminders": "অ্যালার্ম ও নোটিফিকেশন",
-  "Sahari ends {0}, iftar {1}": "সাহরির শেষ সময় {0}, ইফতার {1}",
-  "Sahari alarm": "সাহরির অ্যালার্ম",
+  "Sehri ends {0}, iftar {1}": "সাহরির শেষ সময় {0}, ইফতার {1}",
+  "Sehri alarm": "সাহরির অ্যালার্ম",
   "Wakes you up to eat": "সাহরি খেতে ঘুম থেকে ডাকবে",
-  "Sahari alarm time": "সাহরির অ্যালার্ম কখন বাজবে",
+  "Sehri alarm time": "সাহরির অ্যালার্ম কখন বাজবে",
   "Iftar alarm": "ইফতারের অ্যালার্ম",
   "A warning before it is time": "ইফতারের আগে মনে করিয়ে দেবে",
   "Iftar alarm time": "ইফতারের অ্যালার্ম কখন বাজবে",
@@ -344,10 +343,10 @@ const BN = {
   "Prayer times": "নামাজের সময়",
   "When each of the five prayers starts": "পাঁচ ওয়াক্ত নামাজের সময় হলে",
   "Alarms that work without internet": "ইন্টারনেট ছাড়াও যে অ্যালার্ম বাজবে",
-  "Save sahari and iftar times with your selected alarms to your phone’s calendar. If you change city, do this again.": "সাহরি ও ইফতারের সময় আর আপনার বেছে নেওয়া অ্যালার্ম ফোনের ক্যালেন্ডারে রাখুন। শহর বদলালে আবার করে নিন।",
+  "Save sehri and iftar times with your selected alarms to your phone’s calendar. If you change city, do this again.": "সাহরি ও ইফতারের সময় আর আপনার বেছে নেওয়া অ্যালার্ম ফোনের ক্যালেন্ডারে রাখুন। শহর বদলালে আবার করে নিন।",
   "Save calendar alarms": "ক্যালেন্ডারে অ্যালার্ম রাখুন",
-  "Alerts use your phone’s normal notification sound and stay quiet in silent mode. For sahari, also set your clock alarm until you trust these.": "ফোনের সাধারণ নোটিফিকেশনের শব্দ বাজবে। ফোন সাইলেন্ট থাকলে শুনতে পাবেন না। ঠিকমতো বাজছে কি না নিশ্চিত হওয়া পর্যন্ত সাহরির জন্য ঘড়িতেও অ্যালার্ম দিন।",
-  "Time for sahari": "সাহরির সময় হয়েছে",
+  "Alerts use your phone’s normal notification sound and stay quiet in silent mode. For sehri, also set your clock alarm until you trust these.": "ফোনের সাধারণ নোটিফিকেশনের শব্দ বাজবে। ফোন সাইলেন্ট থাকলে শুনতে পাবেন না। ঠিকমতো বাজছে কি না নিশ্চিত হওয়া পর্যন্ত সাহরির জন্য ঘড়িতেও অ্যালার্ম দিন।",
+  "Time for sehri": "সাহরির সময় হয়েছে",
   "Eat and drink until {0}. That is {1} minutes from now.": "সাহরির শেষ সময় {0}। আর {1} মিনিট বাকি।",
   "Iftar in {0} minutes": "ইফতার হতে আর {0} মিনিট",
   "Iftar is at {0}. A good time to make dua.": "ইফতারের সময় {0}। এখন দোয়া করতে পারেন।",
@@ -359,10 +358,10 @@ const BN = {
   "Tap to read the dua for Laylat al-Qadr.": "লাইলাতুল কদরের দোয়া পড়তে চাপুন।",
   "Time for {0}": "এখন {0} নামাজের সময়",
   "{0} started at {1}.": "{0} শুরু হয়েছে {1} থেকে।",
-  "Sahari ends {0}": "সাহরির শেষ সময় {0}",
+  "Sehri ends {0}": "সাহরির শেষ সময় {0}",
   "Iftar {0}": "ইফতার {0}",
   "Reminders are working": "নোটিফিকেশন ঠিকমতো আসছে",
-  "You will hear from us before sahari and iftar.": "সাহরি আর ইফতারের আগে মনে করিয়ে দেব।",
+  "You will hear from us before sehri and iftar.": "সাহরি আর ইফতারের আগে মনে করিয়ে দেব।",
   // Settings
   "{0}: less": "{0} কমান",
   "{0}: more": "{0} বাড়ান",
@@ -373,7 +372,7 @@ const BN = {
   "30 days": "৩০ দিন",
   "29 days": "২৯ দিন",
   "Choose 29 if the Eid moon is seen after day 29. Alarms for day 30 then stop.": "২৯ রমজান সন্ধ্যায় ঈদের চাঁদ দেখা গেলে ২৯ বেছে নিন। ৩০ রমজানের অ্যালার্ম তখন বন্ধ হয়ে যাবে।",
-  "Sahari time": "সাহরির সময়",
+  "Sehri time": "সাহরির সময়",
   "Iftar time": "ইফতারের সময়",
   "Match your mosque if it is earlier or later": "সময় আলাদা হলে মসজিদের সঙ্গে মিলিয়ে নিন",
   "Asr time": "আসরের সময়",
@@ -429,9 +428,30 @@ const BN = {
   "That file is not a Ramadan companion backup.": "এটি রমজান সঙ্গী অ্যাপের ব্যাকআপ ফাইল নয়।",
 };
 
-const firstLanguage = () => navigator.languages?.some(l => /^bn(?:-|$)/i.test(l)) ||
-  Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Dhaka' ? 'bn' : 'en';
-const digits = (value, lang = S.lang) => lang === 'bn' ? String(value).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]) : String(value);
+// The small dictionaries also run in the service worker. Feature scripts can extend them.
+const UR = {}, AR = {}, ID = {}, TR = {};
+const LANGUAGES = {
+  en: { name: 'English', locale: 'en-GB', strings: {} },
+  bn: { name: 'বাংলা', locale: 'bn-BD', strings: BN, numerals: '০১২৩৪৫৬৭৮৯',
+    edition: ['bengali_rwwad', 'রুওয়াদ অনুবাদ সেন্টার', '১.১.৪'] },
+  ur: { name: 'اردو', locale: 'ur-PK-u-nu-arabext', strings: UR, rtl: true, numerals: '۰۱۲۳۴۵۶۷۸۹' },
+  ar: { name: 'العربية', locale: 'ar-EG-u-nu-arab', strings: AR, rtl: true, numerals: '٠١٢٣٤٥٦٧٨٩' },
+  id: { name: 'Bahasa Indonesia', locale: 'id-ID', strings: ID },
+  tr: { name: 'Türkçe', locale: 'tr-TR', strings: TR }
+};
+const validLanguage = lang => typeof lang === 'string' && Object.hasOwn(LANGUAGES, lang);
+const language = (lang = S.lang) => validLanguage(lang) ? LANGUAGES[lang] : LANGUAGES.en;
+const firstLanguage = () => {
+  const prefs = (navigator.languages?.length ? navigator.languages : [navigator.language || '']).map(l => l.split('-')[0].toLowerCase());
+  // Preserve the Bangla default for English phones in Bangladesh or with Bangla enabled.
+  const first = prefs.find(validLanguage);
+  if (first && first !== 'en') return first;
+  return prefs.includes('bn') || Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Dhaka' ? 'bn' : 'en';
+};
+const digits = (value, lang = S.lang) => {
+  const nums = language(lang).numerals;
+  return nums ? String(value).replace(/\d/g, d => nums[d]) : String(value);
+};
 const asciiDigits = value => value.replace(/[٠-٩۰-۹০-৯]/g, c => {
   const p = c.codePointAt(0);
   return p - (p < 0x6f0 ? 0x660 : p < 0x9e6 ? 0x6f0 : 0x9e6);
@@ -440,21 +460,24 @@ const asciiDigits = value => value.replace(/[٠-٩۰-۹০-৯]/g, c => {
 function translate(lang, parts, ...values) {
   const tagged = Array.isArray(parts);
   const key = tagged ? parts.reduce((s, part, i) => s + '{' + (i - 1) + '}' + part) : parts;
-  if (lang !== 'bn' || !Object.hasOwn(BN, key)) return tagged ? parts.reduce((s, part, i) => s + values[i - 1] + part) : key;
-  return BN[key].replace(/\{(\d+)\}/g, (_, i) => typeof values[i] === 'number' ? digits(values[i], lang) : values[i]);
+  const strings = LANGUAGES[lang]?.strings;
+  if (!strings || !Object.hasOwn(strings, key)) return tagged ? parts.reduce((s, part, i) => s + values[i - 1] + part) : key;
+  return strings[key].replace(/\{(\d+)\}/g, (_, i) => typeof values[i] === 'number' ? digits(values[i], lang) : values[i]);
 }
 const T = (...args) => translate(S.lang, ...args);
 
 const clockFmt = {};
 function formatClock(ts, s) {
   if (!Number.isFinite(ts)) return translate(s.lang, 'n/a');
-  const h12 = s.lang !== 'bn' && !s.h24, k = s.place.tz + h12;
+  const local = LANGUAGES[s.lang] || LANGUAGES.en, english = !local.clock && s.lang !== 'bn';
+  const h12 = !s.h24 && english, k = s.place.tz + h12;
   const time = (clockFmt[k] ??= new Intl.DateTimeFormat('en-GB', {
     hour: 'numeric', minute: '2-digit', hour12: h12, timeZone: s.place.tz
   })).format(ts);
-  if (s.lang !== 'bn') return time.replace(/^0:/, '12:');
-  if (s.h24) return digits(time, s.lang);
+  if (english) return time.replace(/^0:/, '12:');
+  if (s.h24) return digits(time.replace(':', local.separator || ':'), s.lang);
   const [h, m] = time.split(':').map(Number);
+  if (local.clock) return local.clock(h, digits((h % 12 || 12) + time.slice(-3), s.lang));
   const period = h < 4 ? 'রাত' : h < 6 ? 'ভোর' : h < 12 ? 'সকাল' : h < 15 ? 'দুপুর' :
     h * 60 + m < 1050 ? 'বিকেল' : h < 19 ? 'সন্ধ্যা' : 'রাত';
   return period + ' ' + digits((h % 12 || 12) + time.slice(-3), s.lang);
@@ -476,7 +499,16 @@ const cityLabels = typeof BN_CITIES === 'undefined' ? {} : BN_CITIES;
 // Both cities match the English search for Dhaka.
 const cityAliases = { 'Dhaka|BD': 'ঢাকা', 'Dhāka|IN': 'ঢাকা' };
 const bnCity = (name, cc) => cityLabels[name + '|' + cc] || cityAliases[name + '|' + cc];
-const cityName = (name, cc) => S.lang === 'bn' && bnCity(name, cc) || name;
-const countryName = cc => S.lang === 'bn' && bnCountries[cc] || COUNTRIES[cc] || cc;
+const cityName = (name, cc) => (S.lang === 'bn' ? bnCity(name, cc) : language().cities?.[name + '|' + cc]) || name;
+const regionNames = {};
+function countryName(cc) {
+  if (S.lang === 'bn') return bnCountries[cc] || COUNTRIES[cc] || cc;
+  if (S.lang !== 'en' && Intl.DisplayNames && /^[A-Z]{2}$/.test(cc)) {
+    const names = regionNames[S.lang] ??= new Intl.DisplayNames(S.lang, { type: 'region', fallback: 'none' });
+    return names.of(cc) || COUNTRIES[cc] || cc;
+  }
+  return COUNTRIES[cc] || cc;
+}
 const bnSurah = n => typeof BN_SURAHS !== 'undefined' && BN_SURAHS[n - 1];
 const bnDua = id => typeof BN_DUAS !== 'undefined' && BN_DUAS[id];
+const localDua = (id, lang = S.lang) => lang === 'bn' ? bnDua(id) : language(lang).duas?.[id];

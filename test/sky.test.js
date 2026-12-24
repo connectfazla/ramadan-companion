@@ -8,7 +8,7 @@ const h = x => x * 36e5, day = o => ({ sahari: h(o + 5), sunrise: h(o + 6.5), dh
 const at = x => skyAt(h(x), day(0), day(-24), day(24));
 const light = hex => [1, 3, 5].map(k => parseInt(hex.slice(k, k + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
 
-test('the sun runs from sahari to iftar and the moon from iftar to the next sahari', () => {
+test('the sun runs from sehri to iftar and the moon from iftar to the next sahari', () => {
   assert.deepEqual([at(5).day, at(5).f, at(11.5).f, at(17.999).f > .99], [true, 0, .5, true]);
   assert.deepEqual([at(18).day, at(18).f, at(23.5).f, at(-.5).f], [false, 0, .5, .5]);
   assert.equal(at(2).color, SKY_COLORS.night); assert.equal(at(18).color, SKY_COLORS.sunset);

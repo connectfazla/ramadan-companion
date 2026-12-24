@@ -19,7 +19,7 @@ const { blank, readBackup, guideEid, guideNights, guidePlan, shawwalDates, fitra
 `);
 const state = () => ({ ...blank(), place: { n: 'Dhaka', cc: 'BD', la: 23.81, lo: 90.41, tz: 'Asia/Dhaka' } });
 
-test('night 21 runs from Maghrib on day 20 through midnight until Fajr, independent of the sahari cutoff', () => {
+test('night 21 runs from Maghrib on day 20 through midnight until Fajr, independent of the sehri cutoff', () => {
   const s = { ...state(), sAdj: -10 };
   const evening = '2027-02-28', morning = '2027-03-01';
   const sunset = times(evening, s).maghrib, dawn = times(morning, s).fajr;

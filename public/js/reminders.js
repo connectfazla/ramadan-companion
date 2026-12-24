@@ -16,12 +16,12 @@ function buildReminders(s, clock, from = Date.now()) {
   for (let n = 1; n <= daysOf(s); n++) {
     const d = addDays(startDate(s), n - 1), t = times(d, s);
     if (!sane(t)) continue;
-    if (r.sahari) add(t.sahari - r.sahariMin * 6e4, T('Time for sahari'), T`Eat and drink until ${clock(t.sahari)}. That is ${r.sahariMin} minutes from now.`, 'today', 'sahari', t.sahari);
+    if (r.sahari) add(t.sahari - r.sahariMin * 6e4, T('Time for sehri'), T`Eat and drink until ${clock(t.sahari)}. That is ${r.sahariMin} minutes from now.`, 'today', 'sahari', t.sahari);
     if (r.iftar) add(t.iftar - r.iftarMin * 6e4, T`Iftar in ${r.iftarMin} minutes`, T`Iftar is at ${clock(t.iftar)}. A good time to make dua.`, 'dua-iftar', 'iftar', t.iftar);
     if (r.iftarNow) add(t.iftar, T('It is iftar time'), T('You can break your fast now. Tap to read the iftar dua.'), 'dua-iftar', 'iftar');
     if (r.dua) {
       const q = dua(DAILY_DUAS[(n - 1) % DAILY_DUAS.length]);
-      const title = s.lang === 'bn' ? bnDua(q.id)?.t : q.t;
+      const title = typeof localDua === 'function' ? localDua(q.id, s.lang)?.t || q.t : q.t;
       add(t.asr + 20 * 6e4, T('A dua for today'), title ? T`${title}. Tap to read it.` : T('Tap to read today’s dua.'), 'dua-' + q.id, 'dua');
       if (n >= 20 && n < daysOf(s)) add(t.isha + 45 * 6e4, T('One of the last ten nights'), T('Tap to read the dua for Laylat al-Qadr.'), 'dua-qadr', 'night');
     }
@@ -39,7 +39,7 @@ function buildCalendar(s, clock) {
   for (let n = 1; n <= daysOf(s); n++) {
     const d = addDays(startDate(s), n - 1), t = times(d, s);
     if (!sane(t)) continue;
-    l.push(...ev('sahari-' + d, t.sahari, T`Sahari ends ${clock(t.sahari)}`, r.sahari && r.sahariMin), ...ev('iftar-' + d, t.iftar, T`Iftar ${clock(t.iftar)}`, r.iftar && r.iftarMin, r.iftarNow ? 0 : false));
+    l.push(...ev('sahari-' + d, t.sahari, T`Sehri ends ${clock(t.sahari)}`, r.sahari && r.sahariMin), ...ev('iftar-' + d, t.iftar, T`Iftar ${clock(t.iftar)}`, r.iftar && r.iftarMin, r.iftarNow ? 0 : false));
   }
   return [...l, 'END:VCALENDAR', ''].join('\r\n');
 }

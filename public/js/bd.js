@@ -1,4 +1,4 @@
-// Bangladesh: the Islamic Foundation gives one timetable for each district. Sahari ends when dawn reaches the
+// Bangladesh: the Islamic Foundation gives one timetable for each district. Sehri ends when dawn reaches the
 // district's eastern edge, and iftar is when the sun has set at its western edge, so it is safe for the whole district.
 // [sahari lat, lon, iftar lat, lon], fitted to the official Ramadan 1448 (2027) tables. test/bd.test.js checks all of them.
 const BD_DISTRICTS = {

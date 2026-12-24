@@ -1,7 +1,9 @@
 // Works offline, and shows reminders when the push server sends them.
-importScripts('js/i18n.js');
+const LANGUAGE_FILES = ['js/lang/ur.js', 'js/lang/ar.js', 'js/lang/id.js', 'js/lang/tr.js'];
+importScripts('js/i18n.js', ...LANGUAGE_FILES);
 const CACHE = 'ramadan-v12';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'js/adhan.umd.min.js', 'js/geo.js', 'js/i18n.js', 'js/audio.js', 'js/bn-content.js', 'js/bn-places.js', 'fonts/noto-sans-bengali.woff2', 'js/quran.js', 'js/duas.js', 'js/bd.js', 'js/times.js', 'js/reminders.js', 'js/sky.js', 'js/tools.js', 'js/look.js', 'js/guide-content.js', 'js/guide.js', 'privacy.html', 'notices.html', 'data/quran.json', 'data/cities.json', 'icons/icon-192.png', 'icons/icon-180.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/badge.png', 'fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2', 'fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2', 'fonts/scheherazade-new-arabic-400-normal.woff2'];
+FILES.push(...LANGUAGE_FILES);
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('ramadan-v') && x !== CACHE).map(x => caches.delete(x)))).then(() => clients.claim())));
 self.addEventListener('fetch', e => {
@@ -13,7 +15,7 @@ self.addEventListener('fetch', e => {
 // Scheduled alerts already contain the chosen language. The server's test alert is fixed.
 self.addEventListener('message', e => {
   const lang = e.data?.lang;
-  if (lang === 'bn' || lang === 'en') e.waitUntil(caches.open(CACHE).then(c => c.put('notification-language', new Response(lang))));
+  if (validLanguage(lang)) e.waitUntil(caches.open(CACHE).then(c => c.put('notification-language', new Response(lang))));
 });
 self.addEventListener('push', e => e.waitUntil((async () => {
   let m = {}; try { m = e.data.json(); } catch {}
@@ -24,7 +26,7 @@ self.addEventListener('push', e => e.waitUntil((async () => {
   const T = (...args) => translate(lang, ...args);
   if (m.tag === 'test') {
     m.title = T('Reminders are working');
-    m.body = T('You will hear from us before sahari and iftar.');
+    m.body = T('You will hear from us before sehri and iftar.');
   }
   await self.registration.showNotification(m.title || T('Ramadan companion'), { body: m.body || '', tag: m.tag, renotify: !!m.tag, icon: 'icons/icon-192.png', badge: 'icons/badge.png', vibrate: [300, 150, 300, 150, 300], requireInteraction: m.tag === 'sahari' || m.tag === 'iftar', data: { hash: m.hash || 'today' } });
 })()));

@@ -2,7 +2,7 @@
 
 Everything for Ramadan in one place, for any city. Free, open source, no account.
 
-- Sahari and iftar countdown, prayer times and a 30-day timetable
+- Sehri and iftar countdown, prayer times and a 30-day timetable
 - Alarms and gentle dua reminders, plus calendar alarms that work without internet
 - Fasting, salat and Quran trackers that stay on the phone
 - The full Quran with meaning, in Madinah or IndoPak style
@@ -44,5 +44,5 @@ See `docs/hosting.md`.
 - When files change, raise `CACHE` in `public/sw.js`.
 
 ## Credits
-Prayer times: adhan-js (MIT). Cities: GeoNames (CC BY 4.0). Bangladesh sahari and iftar: fitted to the Islamic Foundation Bangladesh district tables for Ramadan 1448. Arabic Quran text: Quran.com. Meanings of surahs: M. Pickthall (1930). Bangla meanings: Rowwad Translation Center, QuranEnc.com, version 1.1.4. IndoPak Quran text: DigitalKhatt via QUL (CC BY 4.0).
+Prayer times: adhan-js (MIT). Cities: GeoNames (CC BY 4.0). Bangladesh sehri and iftar: fitted to the Islamic Foundation Bangladesh district tables for Ramadan 1448. Arabic Quran text: Quran.com. Meanings of surahs: M. Pickthall (1930). Bangla meanings: Rowwad Translation Center, QuranEnc.com, version 1.1.4. IndoPak Quran text: DigitalKhatt via QUL (CC BY 4.0).
 Fonts: Atkinson Hyperlegible Next, Scheherazade New and DigitalKhatt IndoPak (SIL Open Font License).

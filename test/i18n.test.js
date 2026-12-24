@@ -6,7 +6,9 @@ import { existsSync, readFileSync } from 'node:fs';
 const file = path => new URL('../public/' + path, import.meta.url);
 const read = path => readFileSync(file(path), 'utf8');
 const hasContent = existsSync(file('js/bn-content.js'));
-const scripts = ['adhan.umd.min', 'geo', 'quran', 'duas', ...(hasContent ? ['bn-content'] : []), 'i18n', 'audio', 'guide-content', 'guide', 'bd', 'times', 'tools', 'reminders'];
+const languages = ['ur', 'ar', 'id', 'tr'];
+const dictionaries = languages.map(lang => 'lang/' + lang);
+const scripts = ['adhan.umd.min', 'geo', 'quran', 'duas', ...(hasContent ? ['bn-content'] : []), 'i18n', ...dictionaries, 'audio', 'guide-content', 'guide', 'bd', 'times', 'tools', 'reminders'];
 const app = read('app.js');
 const context = vm.createContext({ navigator: { userAgent: '', languages: ['en', 'bn-BD'] } });
 const run = code => vm.runInContext(code, context);
@@ -18,7 +20,7 @@ const BN = run('BN');
 
 test('every UI and reminder key is translated and placeholders are preserved', () => {
   const keys = new Set();
-  for (const path of ['app.js', 'sw.js', 'js/i18n.js', 'js/audio.js', 'js/times.js', 'js/tools.js', 'js/reminders.js', 'js/guide.js', 'js/guide-content.js']) {
+  for (const path of ['app.js', 'sw.js', 'js/i18n.js', 'js/audio.js', 'js/times.js', 'js/tools.js', 'js/reminders.js', 'js/guide.js', 'js/guide-content.js', ...dictionaries.map(name => 'js/' + name + '.js')]) {
     const source = read(path);
     for (const [, , key] of source.matchAll(/\bT\(\s*(['"])(.*?)\1\s*\)/g)) keys.add(key);
     for (const [, template] of source.matchAll(/\bT`([^`]*)`/g)) {
@@ -39,18 +41,23 @@ test('every UI and reminder key is translated and placeholders are preserved', (
   for (const [, label] of app.matchAll(/\['\w+', '([A-Z][^']*)'\]/g)) keys.add(label);
   for (const label of ['n/a', 'Saved', 'Short surahs', 'gold', 'silver', 'once', 'twice', 'three times', 'N', 'S', 'E', 'W']) keys.add(label);
 
-  for (const key of keys) assert.ok(Object.hasOwn(BN, key) && BN[key].trim(), 'Missing translation for ' + key);
   const placeholders = s => (s.match(/\{\d+\}/g) || []).sort();
-  for (const [key, value] of Object.entries(BN)) {
-    assert.deepEqual(placeholders(value), placeholders(key), key);
-    assert.ok(keys.has(key), 'Uncovered dictionary entry ' + key);
+  const missing = {};
+  for (const lang of ['bn', ...languages]) {
+    const strings = run(`language('${lang}').strings`);
+    const absent = [...keys].filter(key => !Object.hasOwn(strings, key) || !strings[key].trim());
+    if (absent.length) missing[lang] = absent;
+    for (const [key, value] of Object.entries(strings)) {
+      assert.deepEqual(placeholders(value), placeholders(key), lang + ': ' + key);
+      assert.ok(keys.has(key), lang + ' uncovered dictionary entry ' + key);
+    }
   }
+  assert.deepEqual(missing, {}, 'Missing keys per language: ' + JSON.stringify(missing));
 });
 
-test('Bangla copy has Bengali digits and only the switch to English uses Latin letters', () => {
+test('Bangla copy uses Bengali digits and letters', () => {
   for (const [key, value] of Object.entries(BN)) {
-    if (key === 'বাংলা') assert.equal(value, 'English');
-    else assert.doesNotMatch(value.replace(/<\/?b>|\{\d+\}/g, ''), /[\p{Script=Latin}0-9]/u, key);
+    assert.doesNotMatch(value.replace(/<\/?b>|\{\d+\}/g, ''), /[\p{Script=Latin}0-9]/u, key);
   }
 });
 
@@ -66,11 +73,11 @@ test('dates, 12/24-hour clocks, numbers, durations and reordered templates', () 
   assert.equal(run("formatClock(Date.parse('2027-02-09T11:52Z'), S)"), 'সন্ধ্যা ৫:৫২');
   assert.equal(run("formatClock(Date.parse('2027-02-09T11:52Z'), {...S, h24: true})"), '১৭:৫২');
   assert.equal(run("formatClock(Date.parse('2027-02-09T11:52Z'), {...S, lang: 'en'})"), '5:52 pm');
-  assert.equal(run("translate('en', ['Sahari ends at ', ''], '5:18 am')"), 'Sahari ends at 5:18 am');
+  assert.equal(run("translate('en', ['Sehri ends at ', ''], '5:18 am')"), 'Sehri ends at 5:18 am');
 });
 
-test('both schedules fit push limits and calendar titles use the selected language', () => {
-  for (const lang of ['en', 'bn']) {
+test('all schedules fit push limits and calendar titles use the selected language', () => {
+  for (const lang of ['en', 'bn', ...languages]) {
     const [items, calendar] = run(`(() => {
       const s = { ...S, lang: '${lang}' }, clock = ts => formatClock(ts, s);
       return [buildReminders(s, clock, 0), buildCalendar(s, clock)];
@@ -81,7 +88,9 @@ test('both schedules fit push limits and calendar titles use the selected langua
       assert.ok(body.length > 0 && body.length <= 200, body);
       if (lang === 'bn') assert.doesNotMatch(title + body, /[a-z0-9]/i);
     }
-    assert.ok(calendar.includes(lang === 'bn' ? 'SUMMARY:ইফতার সন্ধ্যা ৫:৫২' : 'SUMMARY:Iftar 5:52 pm'));
+    assert.ok(calendar.includes('SUMMARY:' + run(`translate('${lang}', ['Iftar ', ''], formatClock(Date.parse('2027-02-09T11:52Z'), {...S, lang: '${lang}'}))`)));
+    if (['ar', 'ur'].includes(lang)) for (const item of items) assert.doesNotMatch(item.title + item.body, /[a-z0-9]/i);
+    if (['bn', 'en'].includes(lang)) assert.ok(calendar.includes(lang === 'bn' ? 'SUMMARY:ইফতার সন্ধ্যা ৫:৫২' : 'SUMMARY:Iftar 5:52 pm'));
     assert.ok(calendar.includes('DTSTART:20270209T115200Z'));
   }
 });
@@ -106,7 +115,7 @@ test('legacy backups keep the chosen language and newer backups validate it', ()
   delete data.lang;
   const restore = lang => readBackup(JSON.stringify({ ...data, lang }));
   assert.equal(restore().lang, 'bn');
-  for (const lang of ['en', 'bn']) {
+  for (const lang of ['en', 'bn', ...languages]) {
     const result = restore(lang);
     assert.equal(result.lang, lang);
     assert.equal(result.place.n, 'Dhaka');
@@ -117,18 +126,90 @@ test('legacy backups keep the chosen language and newer backups validate it', ()
 
 test('the worker translates the fixed server test alert and preserves scheduled messages', async () => {
   const listeners = {};
-  let shown;
-  vm.runInNewContext(read('js/i18n.js') + '\n' + read('sw.js'), {
+  let shown, lang;
+  vm.runInNewContext(['i18n', ...dictionaries].map(name => read('js/' + name + '.js')).join('\n') + '\n' + read('sw.js'), {
     importScripts() {},
-    caches: { match: async () => ({ text: async () => 'bn' }) },
+    caches: { match: async () => ({ text: async () => lang }) },
     self: { addEventListener: (type, cb) => listeners[type] = cb, registration: {
       showNotification: (title, { body }) => { shown = { title, body }; }
     } }
   });
   const push = message => listeners.push({ data: { json: () => message }, waitUntil: promise => promise });
-  await push({ tag: 'test', title: 'Reminders are working' });
-  assert.equal(shown.title, BN['Reminders are working']);
-  assert.equal(shown.body, BN['You will hear from us before sahari and iftar.']);
+  for (lang of ['bn', ...languages]) {
+    await push({ tag: 'test', title: 'Reminders are working' });
+    assert.equal(shown.title, run(`translate('${lang}', 'Reminders are working')`));
+    assert.equal(shown.body, run(`translate('${lang}', 'You will hear from us before sehri and iftar.')`));
+  }
   await push({ tag: 'iftar', title: 'It is iftar time', body: 'Test body' });
   assert.deepEqual(shown, { title: 'It is iftar time', body: 'Test body' });
+});
+
+test('phone preferences, English fallback, local dates and digit input', () => {
+  const original = context.navigator.languages;
+  try {
+    for (const lang of languages) {
+      context.navigator.languages = ['fr-FR', lang.toUpperCase() + '-XX', 'en'];
+      assert.equal(run('firstLanguage()'), lang);
+      assert.equal(run(`translate('${lang}', ['Unknown ', ' key'], 17)`), 'Unknown 17 key');
+      const localized = run(`digits(123, '${lang}')`);
+      assert.equal(run(`asciiDigits('${localized}')`), '123');
+      const use = code => run(`(() => { const prev = S; S = {...S, lang: '${lang}'}; try { return ${code}; } finally { S = prev; } })()`);
+      assert.equal(use("fmtDate('2027-02-09', {year:'numeric'})"), use('digits(2027)'));
+      assert.equal(use("countryName('TR')"), new Intl.DisplayNames(lang, { type: 'region' }).of('TR'));
+      assert.notEqual(use("cityName('Makkah (Mecca)', 'SA')"), 'Makkah (Mecca)');
+      assert.equal(use('!!language().rtl'), ['ur', 'ar'].includes(lang));
+      assert.match(use("formatClock(Date.parse('2027-02-09T11:52Z'), {...S,h24:true})"), new RegExp(use("digits('17')") + '[:.]' + use("digits('52')")));
+    }
+  } finally { context.navigator.languages = original; }
+});
+
+test('each new language has 114 surahs, 14 duas, 3 tasbih phrases and valid source numbers', () => {
+  for (const lang of languages) {
+    const { surahs, duas, zikr } = run(`language('${lang}')`);
+    assert.equal(surahs.length, 114);
+    assert.equal(new Set(surahs.map(s => s.name)).size, 114);
+    assert.equal(Object.keys(duas).length, 14);
+    for (const u of run('DUAS')) {
+      const d = duas[u.id];
+      assert.ok(d?.t && d.w && (lang === 'ar' ? !d.en : d.en), lang + ' ' + u.id);
+      const ref = run(`asciiDigits(translate('${lang}', ${JSON.stringify(u.s)}))`);
+      assert.deepEqual(ref.match(/\d+/g), u.s.match(/\d+/g));
+    }
+    assert.equal(zikr.length, 3);
+    for (const e of [...surahs, ...zikr]) assert.ok(e.name.trim() && e.en.trim());
+  }
+});
+
+test('only the selected Quran edition loads and a late response cannot replace it', async () => {
+  const requests = [];
+  const reader = vm.createContext({
+    fetch(url) {
+      const { promise, resolve } = Promise.withResolvers();
+      requests.push({ url, resolve: text => resolve({ ok: true, json: () => Array.from({ length: 114 }, () => [text]) }) });
+      return promise;
+    }
+  });
+  const invoke = code => vm.runInContext(code, reader);
+  invoke(['i18n', ...dictionaries].map(name => read('js/' + name + '.js')).join('\n'));
+  invoke(`let S = { lang: 'ar' }; const esc = String;
+    ${app.slice(app.indexOf('let QURAN ='), app.indexOf('async function loadQuran()'))}`);
+  const select = lang => invoke(`S.lang = '${lang}'; loadMeanings()`);
+  await select('ar');
+  assert.equal(invoke("meaning(1, 0, ['', 'pronunciation', 'English'])"), '');
+  await select('en');
+  assert.equal(requests.length, 0);
+  const ur = select('ur'), tr = select('tr'), again = select('tr');
+  assert.deepEqual(requests.map(r => r.url), ['data/quran-ur.json', 'data/quran-tr.json']);
+  requests[1].resolve('Türkçe');
+  await Promise.all([tr, again]);
+  requests[0].resolve('اردو');
+  await ur;
+  assert.equal(invoke('translatedVerses(1)[0]'), 'Türkçe');
+  assert.match(invoke('meaningNotice(1)'), /turkish_rwwad.*1\.0\.4/);
+  const id = select('id');
+  assert.match(invoke('meaningNotice(1)'), /Terjemahan Indonesia/);
+  assert.match(invoke("meaning(1, 0, ['', '', 'English'])"), /lang="en".*English/);
+  requests[2].resolve('Indonesia');
+  await id;
+  assert.equal(invoke('translatedVerses(1)[0]'), 'Indonesia');
 });

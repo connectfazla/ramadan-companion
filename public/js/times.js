@@ -16,13 +16,13 @@ Object.entries({ kar: 'BD PK IN AF LK NP MM', uaq: 'SA YE', egy: 'EG SD LY', isn
 const HANAFI = 'BD PK IN AF LK NP MM UZ KZ KG TJ TM'.split(' ');
 // Expected first day of Ramadan 1448. South Asia usually starts a day after the Gulf. The moon decides.
 const LATER_START = 'BD PK IN LK NP MM'.split(' ');
-// Sahari and iftar offsets in minutes. See test/times.test.js for the published schedules.
+// Sehri and iftar offsets in minutes. See test/times.test.js for the published schedules.
 const COUNTRY_ADJ = { BD: [-1, 2], ID: [0, 3], MA: [0, 5], MY: [0, 1] };
 const daysOf = s => s.days === 29 ? 29 : 30; // 29 once the moon is seen early
 
 const addDays = (d, n) => new Date(Date.parse(d + 'T00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const dayDiff = (a, b) => Math.round((Date.parse(b + 'T00:00Z') - Date.parse(a + 'T00:00Z')) / 864e5);
-const fmtDate = (d, o) => new Intl.DateTimeFormat(S.lang === 'bn' ? 'bn-BD' : 'en-GB', { calendar: 'gregory', ...o, timeZone: 'UTC' }).format(new Date(d + 'T00:00Z'));
+const fmtDate = (d, o) => new Intl.DateTimeFormat(language().locale, { calendar: 'gregory', ...o, timeZone: 'UTC' }).format(new Date(d + 'T00:00Z'));
 const _f = {};
 const cityDate = (ts, tz) => (_f[tz] ??= new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' })).format(ts);
 
@@ -60,7 +60,7 @@ function times(d, s) {
     sunset = Math.ceil(new adhan.PrayerTimes(new adhan.Coordinates(e, f), day, q).maghrib / 6e4) * 6e4;
   }
   const iftar = sunset + r.iAdj * 6e4;
-  // A later sahari means the mosque's Fajr is later too, so sahari can never run past Fajr
+  // A later sehri means the mosque's Fajr is later too, so sehri can never run past Fajr
   const fajr = Math.max(+t.fajr, dawn) + Math.max(0, r.sAdj) * 6e4;
   return _t[d] = { fajr, sunrise: +t.sunrise, dhuhr: +t.dhuhr, asr: +t.asr, maghrib: iftar, isha: +t.isha, sahari: dawn + r.sAdj * 6e4, iftar };
 }
