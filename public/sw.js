@@ -1,6 +1,6 @@
 // Works offline, and shows reminders when the push server sends them.
-const CACHE = 'ramadan-v5';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'js/adhan.umd.min.js', 'js/geo.js', 'js/quran.js', 'js/duas.js', 'js/times.js', 'js/reminders.js', 'js/tools.js', 'privacy.html', 'notices.html', 'data/quran.json', 'data/cities.json', 'icons/icon-192.png', 'icons/icon-180.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/badge.png', 'fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2', 'fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2', 'fonts/scheherazade-new-arabic-400-normal.woff2'];
+const CACHE = 'ramadan-v6';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'js/adhan.umd.min.js', 'js/geo.js', 'js/quran.js', 'js/duas.js', 'js/times.js', 'js/reminders.js', 'js/tools.js', 'js/look.js', 'privacy.html', 'notices.html', 'data/quran.json', 'data/cities.json', 'icons/icon-192.png', 'icons/icon-180.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/badge.png', 'fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2', 'fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2', 'fonts/scheherazade-new-arabic-400-normal.woff2'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('ramadan-v') && x !== CACHE).map(x => caches.delete(x)))).then(() => clients.claim())));
 self.addEventListener('fetch', e => {
