@@ -371,11 +371,11 @@ async function loadAhsan(key) {
 }
 function tafsirBox(n, i) {
   const open = V.taf; if (open?.key !== `${n}:${i}` || !language().tafsir) return '';
-  const [id, title, version] = language().tafsir, text = TAFSIR?.lang === S.lang && TAFSIR.data[n - 1]?.[i - 1], size = `style="${readSize()}"`;
+  const [id, title, version] = language().tafsir, raw = TAFSIR?.lang === S.lang && TAFSIR.data[n - 1]?.[i - 1], text = raw && S.lang === 'bn' ? repairBangla(raw) : raw, size = `style="${readSize()}"`;
   const publisher = `<a href="https://quranenc.com/${S.lang}/browse/${id}/${n}#${i}">${T('QuranEnc.com')}</a>`;
   const more = S.lang !== 'bn' ? '' : Array.isArray(open.more) ? `<h3>${AHSAN.title}</h3>${open.more.map(p => `<p ${size}>${esc(p)}</p>`).join('')}${open.more.length < 2 ? `<p class="note">${AHSAN.none}</p>` : ''}<p class="note">${AHSAN.credit} <a href="https://quran.com/bn/${n}:${i}/tafsirs/bn-tafsir-ahsanul-bayaan">Quran.com</a></p>`
     : `${open.more === 'fail' ? `<p class="polar" role="status">${AHSAN.fail}</p>` : ''}<button data-act="ahsan" data-key="ahsan" ${open.more === 'wait' ? 'aria-disabled="true"' : ''}>${open.more === 'wait' ? T('Loading…') : AHSAN.open}</button>`;
-  return `<div class="taf" id="taf" role="region" aria-label="${T`Tafsir of verse ${i}`}">${text ? `<p ${size}>${esc(text)}</p><p class="note">${T`${title} · Published by Encyclopedia of the Noble Quran (${publisher}) · Version ${version}`}</p>${more}`
+  return `<div class="taf" id="taf" role="region" aria-label="${T`Tafsir of verse ${i}`}">${text ? `<p ${size}>${esc(text)}</p><p class="note">${T`${title} · Published by Encyclopedia of the Noble Quran (${publisher}) · Version ${version}`}${text !== raw ? ' ' + AHSAN.repaired : ''}</p>${more}`
     : `<p role="status">${open.fail ? T('The tafsir did not load. Check your internet and try again.') : T('Loading…')}</p>`}</div>`;
 }
 

@@ -227,5 +227,16 @@ const BN_SURAHS = [
 // Tafsir Ahsanul Bayan exists only in Bangla here, so its labels do too.
 const AHSAN = {
   title: 'তাফসির আহসানুল বায়ান', open: 'তাফসির আহসানুল বায়ান পড়ুন', none: 'এই আয়াতে শুধু অনুবাদ আছে, আলাদা ব্যাখ্যা নেই।',
+  repaired: 'প্রকাশকের লেখায় কিছু অক্ষর ভাঙা ছিল। আমরা শুধু অক্ষরগুলো ঠিক করেছি, কোনো শব্দ বদলাইনি।',
   fail: 'তাফসির আহসানুল বায়ান আসেনি। এটি পড়তে ইন্টারনেট লাগে। আবার চেষ্টা করুন।', credit: 'লেখক: সালাহুদ্দীন ইউসুফ। কুরআন ফাউন্ডেশন থেকে সরাসরি দেখানো হচ্ছে:'
 };
+// The published Bangla Al-Mukhtasar still has symbols from an old typing format (Bijoy) and a few typing slips in 1,165 verses.
+// Each symbol stands for one known letter. The data file stays as published. See docs/tafsir-source.md.
+const BIJOY = [['শাস্তিÍ', 'শাস্তি'], ['ল্লিø', 'ল্লি'], ['জ্জ্ব¡', 'জ্জ্ব'], ['ভর্‚', 'র্ভূ'], ['দ’ুটি', 'দু’টি'], ['আলিাই', 'আলাই'], ['উুঁচ', 'উঁচু'], ['কওে', 'করে'], ['অুগ্রহ', 'অনুগ্রহ'], ['আাদেশ', 'আদেশ'], ['দ্ব›েদ্ব', 'দ্বন্দ্বে'], ['‚', 'ূ'],
+  ['¯্', 'স্'], ['¯', 'স্'], ['¤œ', 'ম্ন'], ['¤', 'ম্'], ['œ', '্ন'], ['æ', 'ু'], ['Ð', 'ণ্ড'], ['Ÿ', '্ব'], ['¡', '্ব'], ['¦', '্ব'], ['›', 'ন্'],
+  ['ƒ', 'ূ'], ['²', 'ক্ষ্ম'], ['ø', '্ল'], ['Í', '্ত'], ['ñ', 'শ্ছ'], ['্্', '্']];
+function repairBangla(text) {
+  if (!/[¯¤œæÐŸ¡¦›ƒ²øÍñ‚]|দ’ুটি|আলিাই|উুঁচ|কওে|অুগ্রহ|আাদেশ/.test(text)) return text;
+  for (const [from, to] of BIJOY) text = text.replaceAll(from, to);
+  return text.replace(/্?([িে])(্[বন])/g, '$2$1').replaceAll('\u09be\u09c7', '\u09cb').replaceAll('\u09c7\u09be', '\u09cb'); // vowel signs go after the whole letter group
+}

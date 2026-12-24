@@ -1,13 +1,13 @@
 @property --sky{syntax:"<color>";inherits:true;initial-value:#17593f}
-@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
-@font-face{font-family:Atkinson;src:url(fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2122,U+2212}
-@font-face{font-family:Bangla;src:url(fonts/noto-sans-bengali.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0980-09FF,U+0964-0965,U+200C-200D}
+@font-face{font-family:Jakarta;src:url(fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+1EF2-1EFF}
+@font-face{font-family:Jakarta;src:url(fonts/plus-jakarta-sans-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2122,U+2212}
+@font-face{font-family:Bangla;src:url(fonts/baloo-da-2-bengali.woff2) format("woff2");font-weight:400 800;font-display:swap;unicode-range:U+0980-09FF,U+0964-0965,U+200C-200D}
 @font-face{font-family:Scheherazade;src:url(fonts/scheherazade-new-arabic-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
 :root{color-scheme:dark;--bg:light-dark(#f3f6f4,#06170f);--card:light-dark(#fff,#113526);--tint:light-dark(#e4f0e9,#1a4634);--ink:light-dark(#10231b,#eef6f1);--soft:light-dark(#4a5f55,#a9c2b5);--line:light-dark(#d3e1d8,#2a5a45);--g:light-dark(#07593a,#b9e88f);--on:light-dark(#fff,#0a2417);--warn:light-dark(#a33a1c,#ffb199);--lift:light-dark(#0632201a,#0000)}
 :root[data-theme=light]{color-scheme:light;--sky:#063d29}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding:72px 0 max(96px,4.5em);-webkit-text-size-adjust:100%}
-body{overflow-wrap:anywhere;margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.5 Atkinson,Bangla,"Atkinson Hyperlegible",Verdana,sans-serif;overflow-x:clip;padding-bottom:calc(max(104px,5.5em) + env(safe-area-inset-bottom,0px))}
+body{overflow-wrap:anywhere;margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.5 Jakarta,Bangla,Verdana,sans-serif;overflow-x:clip;padding-bottom:calc(max(104px,5.5em) + env(safe-area-inset-bottom,0px))}
 h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}h1,h2,h3{line-height:1.15;text-wrap:balance}h2{font-size:1.3125rem;margin:28px 0 12px}h3{font-size:1.0625rem;margin:22px 0 6px}
 button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:46px;padding:8px 16px;border:1.500px solid var(--line);border-radius:23px;background:var(--card);font-weight:600;touch-action:manipulation}
 button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid var(--g);outline-offset:2px}main:focus{outline:0}
@@ -78,7 +78,7 @@ dialog{scroll-padding-top:72px;border:0;padding:0 18px 28px;background:var(--bg)
 
 .surahs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));column-gap:24px;margin-top:12px;padding:6px 16px}.surahs .link{box-shadow:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:12px 4px}.link .no{min-width:1.7em;color:var(--g);font-variant-numeric:tabular-nums}
 .verse .stop{min-height:44px;padding:4px 12px;font-size:.9375rem;font-weight:500;border-color:transparent;color:var(--soft);margin:6px 0 0;margin-inline-start:-12px}.verse .stop .ic{width:18px;height:18px}.verse .stop[aria-pressed=true]{margin-inline-start:0}.tools select{width:auto;flex:1 1 9em}
-.q-say{text-align:center;font-size:1.25rem;margin-top:8px}.dial{display:block;width:min(300px,100%);margin:12px auto}.dial circle{fill:var(--card);stroke:var(--line);stroke-width:1.5}.dial #dial{transform-origin:100px 104px}.dial text{font:700 13px Atkinson,Bangla,sans-serif;fill:var(--soft);text-anchor:middle}.dial .top,.dial .hand{fill:var(--g)}.dial .kaaba{fill:var(--ink)}.dial .band{fill:#d9b64a}.dial .hub{fill:var(--bg);stroke:var(--g)}
+.q-say{text-align:center;font-size:1.25rem;margin-top:8px}.dial{display:block;width:min(300px,100%);margin:12px auto}.dial circle{fill:var(--card);stroke:var(--line);stroke-width:1.5}.dial #dial{transform-origin:100px 104px}.dial text{font:700 13px Jakarta,Bangla,sans-serif;fill:var(--soft);text-anchor:middle}.dial .top,.dial .hand{fill:var(--g)}.dial .kaaba{fill:var(--ink)}.dial .band{fill:#d9b64a}.dial .hub{fill:var(--bg);stroke:var(--g)}
 .mid{text-align:center;justify-content:center}.ar.mid{text-align:center}.bead{display:grid!important;place-content:center;justify-items:center;width:min(230px,70%);aspect-ratio:1;margin:18px auto;border-radius:50%;background:var(--g);border:0;color:var(--on);user-select:none}.bead b{font-size:4rem;line-height:1;font-variant-numeric:tabular-nums}.bead small{color:inherit;font-size:1.0625rem}
 input[data-z]{width:100%;min-height:48px;padding:8px 14px;border:1.5px solid var(--line);border-radius:16px;background:var(--card)}.zout{margin-top:20px}@media(min-height:640px){@container (width > 18em){.zout{position:sticky;bottom:0}}}
 .ad-offer{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}.ad-offer p{flex:1 1 200px;margin:0}
@@ -210,3 +210,7 @@ main.narrow>p.note a{display:inline-block;padding:11px 0}
 .ad-offer+button{margin-top:10px}
 .keep .how{margin:18px 0 0;gap:12px;font-size:1.125rem}.keep .how .ic{vertical-align:-4px;margin-inline-end:6px;color:var(--g)}.keep .city img{border-radius:13px}#sheet-title:focus{outline:0}.keep a.btn:not(.solid){display:grid;place-items:center;min-height:48px;margin-top:12px;border:1.500px solid var(--line);border-radius:24px;color:inherit;font-weight:600;text-decoration:none}
 .verse[data-act]{cursor:pointer}.verse .stop+.stop{margin-inline-start:8px}.taf{margin:10px 0 20px;padding:16px;background:var(--card);border-radius:14px}.taf p{margin:0 0 12px;white-space:pre-wrap}.taf h3{margin:20px 0 8px}.taf>:last-child{margin-bottom:0}
+html:not([dir=rtl]) body{word-spacing:.06em}button,select,input,textarea{word-spacing:inherit}[data-p=look]{word-spacing:normal}html:not([dir=rtl]) :is(h1,h1 strong,h2,.big b){word-spacing:.08em}
+.arches b{letter-spacing:-.03em}.arches time{letter-spacing:-.04em;word-spacing:.12em}
+@container (16em <= width < 22em){html:lang(en) .arches b{font-size:.8125rem}html:lang(en) .arches time{font-size:.76rem}}
+@container (16em <= width < 20em){html:lang(en) .arches b{font-size:.74rem;letter-spacing:-.045em}}

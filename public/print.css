@@ -14,7 +14,7 @@
 @page{margin:10mm}
 @media print{
   html:has(.print-month){color-scheme:light;background:white}
-  html:has(.print-month) body{background:white;color:black;padding:0;font:12pt/1.2 Atkinson,Bangla,sans-serif}
+  html:has(.print-month) body{background:white;color:black;padding:0;font:12pt/1.2 Jakarta,Bangla,sans-serif}
   body:has(.print-month)>:not(main),#main:has(.print-month) :is(.phead,.month,.acts){display:none!important}
   #main:has(.print-month) .wrap{display:flex;flex-direction:column;padding:0;max-width:none}
   .print-month{display:block;order:-1}

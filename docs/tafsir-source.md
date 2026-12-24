@@ -15,6 +15,14 @@ A short tafsir for every verse. Publisher: Encyclopedia of the Noble Quran, [Qur
 
 The [QuranEnc terms](languages.md#quran-meanings) apply, separate from the MIT licence. Keep the credit and version under the text, do not edit the text, and keep ads away from it. Check for new versions before each release.
 
+### Broken letters in the Bangla edition
+
+QuranEnc's version 1.0.0 has symbols left over from an old typing format (Bijoy), for example `¯্রষ্টা` for `স্রষ্টা`, and a few typing slips. They affect 1,165 verses. `public/data/tafsir-bn.json` stays exactly as published. When the app shows a verse, `repairBangla` in `public/js/bn-content.js` swaps each symbol for the letter it stands for. It does not change any wording, and repaired verses say so under the text. `test/quran-languages.test.js` checks every verse.
+
+QuranEnc's terms do not allow changes to the content. This display repair still needs their approval, and they need to be told about the errors. If they refuse, remove the `repairBangla` call in `public/app.js`. If they publish a corrected version, replace the data file and delete the repair.
+
+Two words are unclear, so the app leaves them as published: `ক্বিায়াতের` in 31:34 and `মদনিায়` in 33:50.
+
 ## Ahsanul Bayan (live only, Bangla)
 
 By Salahuddin Yusuf. The app requests one verse from `https://api.quran.com/api/v4/tafsirs/165/by_ayah/<surah>:<verse>` when the reader asks for it. Some verses, such as 112:1, contain only the translation, and the app says so.

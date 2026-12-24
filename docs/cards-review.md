@@ -25,7 +25,7 @@ These are the editions opened to check the words and references. In the Muslim c
 
 ## Fonts and data
 
-The existing [credits](../public/notices.html) cover all reused assets. No third-party files were added. The bundled [Atkinson Hyperlegible Next](../public/fonts/atkinson-LICENSE.txt), [Scheherazade New](../public/fonts/scheherazade-LICENSE.txt) and [Noto Sans Bengali](../public/fonts/noto-sans-bengali-LICENSE.txt) licences use the [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/). “The requirement for fonts to remain under this license does not apply to any document created using the fonts or their derivatives.”
+The existing [credits](../public/notices.html) cover all reused assets. No third-party files were added. The bundled [Plus Jakarta Sans](../public/fonts/plus-jakarta-sans-LICENSE.txt), [Scheherazade New](../public/fonts/scheherazade-LICENSE.txt) and [Baloo Da 2](../public/fonts/baloo-da-2-LICENSE.txt) licences use the [SIL Open Font License 1.1](https://openfontlicense.org/open-font-license-official-text/). “The requirement for fonts to remain under this license does not apply to any document created using the fonts or their derivatives.”
 
 The app uses [GeoNames](https://www.geonames.org/) city names under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). “You must give appropriate credit, provide a link to the license, and indicate if changes were made.”
 

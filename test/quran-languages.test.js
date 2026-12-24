@@ -39,3 +39,18 @@ for (const lang of ['bn', 'ar', 'id', 'tr']) test(`Tafsir ${lang} has text for e
   assert.deepEqual(book.map(s => s.length), lengths);
   for (const [s, surah] of book.entries()) for (const [i, text] of surah.entries()) assert.ok(typeof text === 'string' && text.trim(), `${s + 1}:${i + 1}`);
 });
+
+test('the Bangla tafsir shows no broken letters, and good verses stay as published', () => {
+  const code = readFileSync(new URL('../public/js/bn-content.js', import.meta.url), 'utf8');
+  const repair = new Function(code.slice(code.indexOf('const BIJOY')) + '; return repairBangla;')();
+  const verses = JSON.parse(data('tafsir-bn')).flat(), shown = verses.map(repair);
+  assert.equal(shown.filter((t, i) => t !== verses[i]).length, 1165);
+  for (const t of shown) {
+    assert.doesNotMatch(t, /[\u0080-\u009f\u00a1-\u024f\u201a\u2039\u203a]/, t);
+    assert.doesNotMatch(t, /(?<![\u0995-\u09b9\u09bc\u09ce\u09dc-\u09df])\u09cd/, t); // a joiner needs a letter before it
+    assert.doesNotMatch(t, /(?<![\u0995-\u09b9\u09bc-\u09cc\u09ce\u09d7\u09dc-\u09df\u0981])[\u09be-\u09cc]/, t); // so does a vowel sign
+  }
+  for (const [from, to] of [['¯্রষ্টা', 'স্রষ্টা'], ['¯্রােত', 'স্রোত'], ['সত্তে¡ও', 'সত্ত্বেও'], ['¯িœগ্ধ', 'স্নিগ্ধ'], ['¯েœহমায়া', 'স্নেহমায়া'], ['নি¤েœাক্ত', 'নিম্নোক্ত'], ['কর্মকাÐই', 'কর্মকাণ্ডই'], ['ত্রæটি', 'ত্রুটি'], ['ন¤্রতা', 'নম্রতা'], ['আবিভর্‚ত', 'আবির্ভূত'], ['সূ²', 'সূক্ষ্ম']])
+    assert.equal(repair(from), to);
+});
+

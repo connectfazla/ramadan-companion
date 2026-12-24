@@ -104,7 +104,7 @@ Ideas, corrections and translations are welcome. [Open an issue](https://github.
 - **Quran meanings:** M. Pickthall (1930) in English. Bangla, Urdu, Indonesian and Turkish from QuranEnc.com, unchanged.
 - **Tafsir:** Al-Mukhtasar from QuranEnc.com, unchanged, in Bangla, Arabic, Indonesian and Turkish. Ahsanul Bayan in Bangla is shown live from Quran Foundation. See [sources](docs/tafsir-source.md).
 - **Recitations:** Mohamed Siddiq al-Minshawi and Mishary Rashid Alafasy, streamed from Quran Foundation.
-- **Fonts:** Atkinson Hyperlegible Next, Noto Sans Bengali, Scheherazade New and DigitalKhatt IndoPak (SIL Open Font License).
+- **Fonts:** Plus Jakarta Sans, Baloo Da 2, Scheherazade New and DigitalKhatt IndoPak (SIL Open Font License).
 - **Android:** Capacitor (MIT).
 
 Editions, versions and full licence texts are on the [credits page](public/notices.html).

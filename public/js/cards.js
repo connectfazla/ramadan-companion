@@ -155,7 +155,7 @@ function installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile
     button.disabled = true;
     const original = DUAS.find(item => item.id === dua), u = duaInfo(original);
     try {
-      await Promise.all([document.fonts.load('500 40px Atkinson', 'Aā'), document.fonts.load('500 40px Bangla', 'ক'),
+      await Promise.all([document.fonts.load('500 40px Jakarta', 'Aā'), document.fonts.load('500 40px Bangla', 'ক'),
         document.fonts.load('40px Scheherazade', u.ar), document.fonts.load('700 40px Scheherazade', u.ar), document.fonts.ready]);
       if (version !== revision) return;
       canvas.height = size === 'story' ? 1920 : 1080;
@@ -224,7 +224,7 @@ function drawCard(canvas, type, look, data, { arch, frame, skyline, SKY }) {
   sky.addColorStop(1, tone('#f4dda8', '#266651', '#a84f38'));
   c.fillStyle = sky; c.fillRect(0, 0, 1080, h);
   c.textAlign = 'center';
-  const font = (size, weight) => `${weight} ${size}px Atkinson, Bangla, Scheherazade, sans-serif`;
+  const font = (size, weight) => `${weight} ${size}px Jakarta, Bangla, Scheherazade, sans-serif`;
   function line(text, x, y, size, weight = 500, color = ink, width = 880) {
     if (month && rtl && size <= 30) size *= /[٠-٩۰-۹]:/.test(text) ? 1.35 : 1.1; // Scheherazade draws small
     c.font = font(size, weight);

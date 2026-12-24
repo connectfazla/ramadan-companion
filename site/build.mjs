@@ -7,7 +7,7 @@ const T = {
     name: 'Ramadan companion', other: 'বাংলা', code: 'Source code', skip: 'Skip to content',
     h1: 'Iftar time for your city, in a free app', lead: 'Set a sehri alarm, follow prayer times, read the Quran and keep track of your fasts. You don’t need an account, and anyone can see the code.',
     apk: 'Get the Android app', web: 'Use it in your browser', ios: 'Add it to your iPhone', note: 'For Android 8 or newer. On an iPhone, open it in Safari and add it to your Home Screen.', live: 'Try the app here',
-    qH: 'After iftar, the Quran is waiting where you left it', q: ['The whole Quran in Arabic, with a translation you can turn on and audio for every verse. The app remembers your last verse.', 'Duas come with Arabic, pronunciation, meaning and the book they are from.'],
+    qH: 'After iftar, the Quran is waiting where you left it', q: ['The whole Quran in Arabic, with a translation you can turn on and audio for every verse. The app remembers your last verse. Tap a verse for a short tafsir in Bangla, Arabic, Indonesian or Turkish.', 'Duas come with Arabic, pronunciation, meaning and the book they are from.'],
     aH: 'Wake up for sehri, and be ready for iftar', a: ['Choose how early it should ring before sehri ends. You can get another alarm a few minutes before iftar, and one at iftar time.', 'In the Android app, the alarms stay on your phone and ring without internet. Battery settings can still delay them, so test yours before Ramadan. On an iPhone, save them to your calendar and it will remind you.'],
     dH: 'Plan the month, then mark each day', d: ['See sehri and iftar for every day of Ramadan. If your mosque uses a different time, move it by a few minutes.', 'Mark your fasts, prayers and Quran pages. These records stay on your phone unless you save a backup.'],
     cH: 'Send the times to your family', c: 'Make a card with your city’s times, a dua or a greeting, then share it or print the whole month.',
@@ -22,7 +22,7 @@ const T = {
     name: 'রমজান সঙ্গী', other: 'English', code: 'সোর্স কোড', skip: 'মূল লেখায় যান',
     h1: 'আপনার শহরের ইফতারের সময়, বিনামূল্যের অ্যাপে', lead: 'সেহরির অ্যালার্ম দিন, নামাজের সময় দেখুন, কুরআন পড়ুন আর রোজার হিসাব রাখুন। অ্যাকাউন্ট লাগে না, আর কোড সবার জন্য খোলা।',
     apk: 'অ্যান্ড্রয়েড অ্যাপ নিন', web: 'ব্রাউজারে ব্যবহার করুন', ios: 'আইফোনে যোগ করুন', note: 'অ্যান্ড্রয়েড ৮ বা তার নতুন ফোনে চলে। আইফোনে সাফারিতে খুলে হোম স্ক্রিনে যোগ করুন।', live: 'এখানেই অ্যাপটি চালিয়ে দেখুন',
-    qH: 'ইফতারের পর যেখানে থেমেছিলেন, সেখান থেকেই কুরআন পড়ুন', q: ['পুরো কুরআন আরবিতে আছে। চাইলে অনুবাদ দেখা যায়, আর প্রতিটি আয়াত শোনা যায়। শেষ কোন আয়াত পড়েছেন, অ্যাপ তা মনে রাখে।', 'দোয়ার সঙ্গে আছে আরবি, উচ্চারণ, অর্থ ও কোন কিতাব থেকে নেওয়া।'],
+    qH: 'ইফতারের পর যেখানে থেমেছিলেন, সেখান থেকেই কুরআন পড়ুন', q: ['পুরো কুরআন আরবিতে আছে। চাইলে অনুবাদ দেখা যায়, আর প্রতিটি আয়াত শোনা যায়। শেষ কোন আয়াত পড়েছেন, অ্যাপ তা মনে রাখে। আয়াতে চাপ দিলে সংক্ষিপ্ত তাফসির পাবেন।', 'দোয়ার সঙ্গে আছে আরবি, উচ্চারণ, অর্থ ও কোন কিতাব থেকে নেওয়া।'],
     aH: 'সেহরিতে সময়মতো উঠুন, ইফতারের জন্য তৈরি থাকুন', a: ['সেহরি শেষ হওয়ার কত আগে বাজবে, আপনিই ঠিক করুন। ইফতারের কয়েক মিনিট আগে আর ইফতারের সময়ও অ্যালার্ম দেওয়া যায়।', 'অ্যান্ড্রয়েড অ্যাপে অ্যালার্ম ফোনেই থাকে, তাই ইন্টারনেট ছাড়াই বাজে। তবে ব্যাটারি সেটিংসের কারণে দেরি হতে পারে, তাই রমজানের আগেই একবার পরীক্ষা করে নিন। আইফোনে অ্যালার্মগুলো ক্যালেন্ডারে রাখুন, ক্যালেন্ডারই মনে করিয়ে দেবে।'],
     dH: 'পুরো মাস দেখে নিন, প্রতিদিনের হিসাব রাখুন', d: ['রমজানের প্রতিদিনের সেহরি ও ইফতারের সময় দেখুন। আপনার মসজিদের সময় আলাদা হলে কয়েক মিনিট কমবেশি করে নিন।', 'রোজা, নামাজ ও কুরআন পড়ার হিসাব রাখুন। ব্যাকআপ না নিলে এই হিসাব শুধু আপনার ফোনেই থাকে।'],
     cH: 'পরিবারকে সময়সূচি পাঠান', c: 'আপনার শহরের সময়, দোয়া বা শুভেচ্ছা দিয়ে কার্ড বানিয়ে পাঠান। পুরো মাসের সময়সূচি প্রিন্টও করা যায়।',
@@ -49,7 +49,7 @@ const page = l => {
 <link rel="canonical" href="${self}"><link rel="alternate" hreflang="en" href="${HOME}"><link rel="alternate" hreflang="bn" href="${HOME}bn/"><link rel="alternate" hreflang="x-default" href="${HOME}">
 <meta name="theme-color" content="#3a1531"><meta property="og:type" content="website"><meta property="og:title" content="${t.title}"><meta property="og:description" content="${t.desc}"><meta property="og:url" content="${self}"><meta property="og:image" content="${HOME}img/share.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${up}img/icon-192.png"><link rel="apple-touch-icon" href="${up}img/icon-180.png">
-<link rel="preload" href="${up}fonts/${l === 'bn' ? 'bangla' : 'atkinson'}.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${up}style.css">
+<link rel="preload" href="${up}fonts/${l === 'bn' ? 'baloo' : 'jakarta'}.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="${up}style.css">
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'MobileApplication', name: t.name, operatingSystem: 'Android, Web', applicationCategory: 'LifestyleApplication', isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, url: self, license: 'https://opensource.org/license/mit', inLanguage: ['en', 'bn', 'ur', 'ar', 'id', 'tr'] })}</script>
 </head>
 <body>
