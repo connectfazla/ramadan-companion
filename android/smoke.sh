@@ -11,6 +11,8 @@ trap capture EXIT
 
 adb logcat -b main -b system -b events -b crash -c
 adb install -r apk/*.apk
+adb shell pm grant "$app" android.permission.POST_NOTIFICATIONS
+adb shell appops set "$app" SCHEDULE_EXACT_ALARM allow
 adb shell svc wifi disable
 adb shell svc data disable
 adb shell input keyevent KEYCODE_WAKEUP
@@ -45,3 +47,4 @@ if grep -F "$app" smoke/crashes.txt || grep -E 'am_crash|am_anr' smoke/events.tx
 fi
 adb exec-out screencap -p > smoke/ready.png
 test -s smoke/ready.png
+node android/alarm.mjs "$app"
