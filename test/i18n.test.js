@@ -213,3 +213,7 @@ test('only the selected Quran edition loads and a late response cannot replace i
   await id;
   assert.equal(invoke('translatedVerses(1)[0]'), 'Indonesia');
 });
+
+test('Indonesian and Turkish start on the 24-hour clock', () => {
+  assert.deepEqual(Object.keys(run('LANGUAGES')).filter(l => run('LANGUAGES')[l].h24), ['id', 'tr']);
+});

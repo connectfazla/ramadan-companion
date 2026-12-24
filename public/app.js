@@ -15,7 +15,7 @@ const ICON = {
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 
 // ---------- Saved data (stays on this device) ----------
-const blank = () => ({ lang: firstLanguage(), place: null, ok: false, method: null, asr: null, shift: 0, sAdj: null, iAdj: null, h24: false, theme: 'dark', mode: inFrame ? 'preview' : 'real', slot: 'day', goal: 1, guide: blankGuide(), fav: [], size: 34, script: 'madinah', reciter: 'minshawi', mean: true, stop: null, days: 30, beads: { k: 0, n: 0 }, remind: { ...REMIND_DEFAULT }, log: { preview: null, real: {} }, made: { preview: 0, real: 0 }, seen: false });
+const blank = () => ({ lang: firstLanguage(), place: null, ok: false, method: null, asr: null, shift: 0, sAdj: null, iAdj: null, h24: !!LANGUAGES[firstLanguage()].h24, theme: 'dark', mode: inFrame ? 'preview' : 'real', slot: 'day', goal: 1, guide: blankGuide(), fav: [], size: 34, script: 'madinah', reciter: 'minshawi', mean: true, stop: null, days: 30, beads: { k: 0, n: 0 }, remind: { ...REMIND_DEFAULT }, log: { preview: null, real: {} }, made: { preview: 0, real: 0 }, seen: false });
 S = blank();
 const fill = o => { const b = blank(); for (const k in b) if (o[k] == null) o[k] = b[k]; return o; };
 const load = () => { try { S = fill({ ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }); } catch {} if (!validLanguage(S.lang)) S.lang = firstLanguage(); S.size = +S.size || 34; };
@@ -566,7 +566,7 @@ const ACT = {
   lang: () => { V.fromSettings = sheet.open; openSheet(languageSheet); },
   choose: v => {
     if (!validLanguage(v)) return;
-    S.lang = v; V.qq = V.dq = '';
+    S.lang = v; S.h24 ||= !!LANGUAGES[v].h24; V.qq = V.dq = '';
     save(); draw(); resync();
     if (V.fromSettings) { openSheet(setSheet); $('.lang', sheet).focus(); }
     else sheet.close();
@@ -576,7 +576,7 @@ const ACT = {
   place: () => { V.q = ''; V.cc = null; openSheet(placeSheet); fillPlaces(); loadCities(); },
   okplace: () => { S.ok = true; save(); draw(); if (V.setup) ACT.setup(2); },
   setup: v => { V.setup = +v + 1; openSheet(setupSheet); $('[data-key=next]', sheet).focus({ preventScroll: true }); },
-  setlang: v => { S.lang = v; save(); draw(); drawSheet(); },
+  setlang: v => { S.lang = v; S.h24 = !!LANGUAGES[v].h24; save(); draw(); drawSheet(); },
   land: v => { V.cc = v || null; V.q = ''; $('#find').value = ''; fillPlaces(); $('#find').focus(); sheet.scrollTop = 0; },
   city: v => { const r = CITIES[v]; setPlace(toPlace(r, TZ[r[4]])); },
   gps: (_, button) => { const current = () => sheet.open && button.isConnected; if (!navigator.geolocation) return toast(T('Location is not available. Search for your city instead.')); toast(T('Finding your city…')); navigator.geolocation.getCurrentPosition(async ({ coords: c }) => { await loadCities(); if (!current()) return; if (!CITIES.length) return toast(T('City list did not load. Try again.')); let b, bd = 1e9; const k = Math.cos(c.latitude * Math.PI / 180); for (const r of CITIES) { const x = r[2] - c.latitude, y = ((r[3] - c.longitude + 540) % 360 - 180) * k, q = x * x + y * y; if (q < bd) { bd = q; b = r; } } setPlace({ n: b[0], cc: b[1], la: +c.latitude.toFixed(2), lo: +c.longitude.toFixed(2), tz: TZ[b[4]], ...(b[6] && { d: b[6] }) }); }, () => current() && toast(T('Could not get your location. Search for your city instead.')), { timeout: 15000, maximumAge: 6e5 }); },
