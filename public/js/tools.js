@@ -9,7 +9,7 @@ function qiblaKm(la, lo) {
   const r = Math.PI / 180, h = Math.sin((KAABA[0] - la) * r / 2) ** 2 + Math.cos(la * r) * Math.cos(KAABA[0] * r) * Math.sin((KAABA[1] - lo) * r / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(h));
 }
-const compassWord = b => ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(b / 45) % 8];
+const compassWord = (b, T = x => x) => T(['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'][Math.round(b / 45) % 8]);
 
 const NISAB = { silver: 612.36, gold: 87.48 }; // grams
 // z: cash, goods, owed, debts in money; gold and silver in grams; goldPrice and silverPrice per gram; by: 'silver' or 'gold'

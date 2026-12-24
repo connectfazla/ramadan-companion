@@ -4,7 +4,7 @@ import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
 const context = vm.createContext({ navigator: { userAgent: '' }, atob });
-const scripts = ['adhan.umd.min', 'geo', 'duas', 'times', 'reminders'].map(name =>
+const scripts = ['adhan.umd.min', 'geo', 'duas', 'bd', 'times', 'reminders'].map(name =>
   readFileSync(new URL(`../public/js/${name}.js`, import.meta.url), 'utf8'));
 const { buildCalendar, buildReminders, Push, daysOf } = vm.runInContext(
   'var self=globalThis, top=globalThis;\n' + scripts.join('\n;') + '\n;({ buildCalendar, buildReminders, Push, daysOf })', context), DAYS = daysOf({});

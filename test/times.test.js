@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const read = file => readFileSync(new URL('../public/' + file, import.meta.url), 'utf8');
 const cities = JSON.parse(read('data/cities.json'));
 const { TZ, times, rules } = vm.runInNewContext('var self = globalThis;\n' +
-  ['adhan.umd.min', 'geo', 'times'].map(f => read('js/' + f + '.js')).join('\n;') + '\n;({ TZ, times, rules })');
+  ['adhan.umd.min', 'geo', 'bd', 'times'].map(f => read('js/' + f + '.js')).join('\n;') + '\n;({ TZ, times, rules })');
 
 // Local Fajr, Dhuhr, Asr, Maghrib, Isha, then separate sahari/iftar where given.
 // Limits are observed absolute differences in minutes, not religious tolerances.
@@ -84,4 +84,14 @@ test('country corrections respect manual method and minute settings', () => {
     assert.equal(rules({ place, iAdj: 0 }).iAdj, 0);
     assert.equal(rules({ place, sAdj: -3 }).sAdj, -3);
   }
+});
+
+test('all 64 districts of Bangladesh can be found by name, and iftar follows each city', () => {
+  const bd = cities.filter(r => r[1] === 'BD'), names = bd.map(r => r[0]);
+  const districts = 'Bagerhat Bandarban Barguna Barishal Bhola Bogura Brahmanbaria Chandpur Chapainawabganj Chattogram Chuadanga Cox’s~Bazar Cumilla Dhaka Dinajpur Faridpur Feni Gaibandha Gazipur Gopalganj Habiganj Jamalpur Jashore Jhalokathi Jhenaidah Joypurhat Khagrachhari Khulna Kishoreganj Kurigram Kushtia Lakshmipur Lalmonirhat Madaripur Magura Manikganj Meherpur Moulvibazar Munshiganj Mymensingh Naogaon Narail Narayanganj Narsingdi Natore Netrokona Nilphamari Noakhali Pabna Panchagarh Patuakhali Pirojpur Rajbari Rajshahi Rangamati Rangpur Satkhira Shariatpur Sherpur Sirajganj Sunamganj Sylhet Tangail Thakurgaon'.split(' ').map(x => x.replace('~', ' '));
+  assert.equal(districts.length, 64);
+  assert.deepEqual(districts.filter(d => !names.includes(d)), []);
+  assert.equal(new Set(names).size, names.length);
+  for (const r of bd) { assert.match(r[5], /[\u0980-\u09ff]/, r[0]); assert.ok(r[2] > 20.5 && r[2] < 26.7 && r[3] > 88 && r[3] < 92.7, r[0]); }
+  for (const [n, old] of [['Barishal', 'Barisal'], ['Jashore', 'Jessore'], ['Khulna', 'খুলনা']]) assert.ok(bd.find(r => r[0] === n)[5].includes(old));
 });

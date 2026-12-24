@@ -5,26 +5,33 @@ const inFrame = (() => { try { return self !== top; } catch { return true; } })(
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isInstalled = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 
+// Calendar and schedule builders can also run standalone with just the English data.
+const reminderText = lang => typeof translate === 'function' ? (...args) => translate(lang, ...args)
+  : (parts, ...args) => typeof parts === 'string' ? parts : String.raw(parts, ...args);
+
 function buildReminders(s, clock, from = Date.now()) {
+  const T = reminderText(s.lang);
   const r = { ...REMIND_DEFAULT, ...s.remind }, out = [], add = (at, title, body, hash, tag, until) => at > from && out.push({ at, title, body, hash, tag, ...(until && { until }) });
   const dua = id => DUAS.find(x => x.id === id);
   for (let n = 1; n <= daysOf(s); n++) {
     const d = addDays(startDate(s), n - 1), t = times(d, s);
     if (!sane(t)) continue;
-    if (r.sahari) add(t.sahari - r.sahariMin * 6e4, 'Time for sahari', `Eat and drink until ${clock(t.sahari)}. That is ${r.sahariMin} minutes from now.`, 'today', 'sahari', t.sahari);
-    if (r.iftar) add(t.iftar - r.iftarMin * 6e4, `Iftar in ${r.iftarMin} minutes`, `Iftar is at ${clock(t.iftar)}. A good time to make dua.`, 'dua-iftar', 'iftar', t.iftar);
-    if (r.iftarNow) add(t.iftar, 'It is iftar time', 'You can break your fast now. Tap to read the iftar dua.', 'dua-iftar', 'iftar');
+    if (r.sahari) add(t.sahari - r.sahariMin * 6e4, T('Time for sahari'), T`Eat and drink until ${clock(t.sahari)}. That is ${r.sahariMin} minutes from now.`, 'today', 'sahari', t.sahari);
+    if (r.iftar) add(t.iftar - r.iftarMin * 6e4, T`Iftar in ${r.iftarMin} minutes`, T`Iftar is at ${clock(t.iftar)}. A good time to make dua.`, 'dua-iftar', 'iftar', t.iftar);
+    if (r.iftarNow) add(t.iftar, T('It is iftar time'), T('You can break your fast now. Tap to read the iftar dua.'), 'dua-iftar', 'iftar');
     if (r.dua) {
       const q = dua(DAILY_DUAS[(n - 1) % DAILY_DUAS.length]);
-      add(t.asr + 20 * 6e4, 'A dua for today', `${q.t}. Tap to read it.`, 'dua-' + q.id, 'dua');
-      if (n >= 20 && n < daysOf(s)) add(t.isha + 45 * 6e4, 'One of the last ten nights', 'Tap to read the dua for Laylat al-Qadr.', 'dua-qadr', 'night');
+      const title = s.lang === 'bn' ? bnDua(q.id)?.t : q.t;
+      add(t.asr + 20 * 6e4, T('A dua for today'), title ? T`${title}. Tap to read it.` : T('Tap to read today’s dua.'), 'dua-' + q.id, 'dua');
+      if (n >= 20 && n < daysOf(s)) add(t.isha + 45 * 6e4, T('One of the last ten nights'), T('Tap to read the dua for Laylat al-Qadr.'), 'dua-qadr', 'night');
     }
-    if (r.prayers) for (const [k, name] of [['fajr', 'Fajr'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']]) add(t[k], `Time for ${name}`, `${name} started at ${clock(t[k])}.`, 'today', 'salat');
+    if (r.prayers) for (const [k, name] of [['fajr', 'Fajr'], ['dhuhr', 'Dhuhr'], ['asr', 'Asr'], ['maghrib', 'Maghrib'], ['isha', 'Isha']]) add(t[k], T`Time for ${T(name)}`, T`${T(name)} started at ${clock(t[k])}.`, 'today', 'salat');
   }
   return out.sort((a, b) => a.at - b.at);
 }
 
 function buildCalendar(s, clock) {
+  const T = reminderText(s.lang);
   const r = { ...REMIND_DEFAULT, ...s.remind }, z = ts => new Date(ts).toISOString().replace(/[-:]|\.\d+/g, ''), e = x => x.replace(/([,;\\])/g, '\\$1');
   const ev = (id, at, title, ...alarms) => ['BEGIN:VEVENT', `UID:${id}@ramadan-companion`, 'DTSTAMP:' + z(Date.now()), 'DTSTART:' + z(at), 'DTEND:' + z(at + 3e5), 'SUMMARY:' + e(title),
     ...alarms.filter(min => min !== false).flatMap(min => ['BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + e(title), min ? `TRIGGER:-PT${min}M` : 'TRIGGER:PT0M', 'END:VALARM']), 'END:VEVENT'];
@@ -32,7 +39,7 @@ function buildCalendar(s, clock) {
   for (let n = 1; n <= daysOf(s); n++) {
     const d = addDays(startDate(s), n - 1), t = times(d, s);
     if (!sane(t)) continue;
-    l.push(...ev('sahari-' + d, t.sahari, `Sahari ends ${clock(t.sahari)}`, r.sahari && r.sahariMin), ...ev('iftar-' + d, t.iftar, `Iftar ${clock(t.iftar)}`, r.iftar && r.iftarMin, r.iftarNow ? 0 : false));
+    l.push(...ev('sahari-' + d, t.sahari, T`Sahari ends ${clock(t.sahari)}`, r.sahari && r.sahariMin), ...ev('iftar-' + d, t.iftar, T`Iftar ${clock(t.iftar)}`, r.iftar && r.iftarMin, r.iftarNow ? 0 : false));
   }
   return [...l, 'END:VCALENDAR', ''].join('\r\n');
 }

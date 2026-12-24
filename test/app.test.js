@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { createApp, checkSubscription, checkItems } from '../server/index.js';
 
 const ctx = vm.createContext({ console, navigator: { userAgent: '', maxTouchPoints: 0 }, matchMedia: () => ({ matches: false }), Intl, Date });
-vm.runInContext('var self=globalThis, top=globalThis;' + ['adhan.umd.min', 'geo', 'quran', 'duas', 'times', 'reminders'].map(f => readFileSync(new URL(`../public/js/${f}.js`, import.meta.url), 'utf8')).join('\n;') + '\n;globalThis.X={times,startDate,ramDay,rules,buildReminders,buildCalendar,DUAS,SURAHS,TZ_CITY,COUNTRIES,DAILY_DUAS,addDays}', ctx);
+vm.runInContext('var self=globalThis, top=globalThis;' + ['adhan.umd.min', 'geo', 'quran', 'duas', 'bd', 'times', 'reminders'].map(f => readFileSync(new URL(`../public/js/${f}.js`, import.meta.url), 'utf8')).join('\n;') + '\n;globalThis.X={times,startDate,ramDay,rules,buildReminders,buildCalendar,DUAS,SURAHS,TZ_CITY,COUNTRIES,DAILY_DUAS,addDays}', ctx);
 const X = ctx.X;
 const state = (n, cc, la, lo, tz, o = {}) => ({ place: { n, cc, la, lo, tz }, shift: 0, method: null, asr: null, sAdj: null, iAdj: null, remind: {}, ...o });
 const dhaka = state('Dhaka', 'BD', 23.8103, 90.4125, 'Asia/Dhaka'), makkah = state('Makkah', 'SA', 21.4225, 39.8262, 'Asia/Riyadh');
@@ -34,7 +34,7 @@ test('iftar alarm is exactly 5 minutes before iftar, in every city', () => {
   const all = X.buildReminders({ ...dhaka, remind: { prayers: true } }, String, 0); assert.ok(all.length <= 600);
 });
 test('sahari never runs past Fajr, 29 days stops day 30, and impossible polar days make no alarms', () => {
-  const t = X.times('2027-02-09', { ...dhaka, sAdj: 5 }); assert.equal(t.sahari, t.fajr); assert.equal(hm(t.sahari, 'Asia/Dhaka'), '05:24');
+  const t = X.times('2027-02-09', { ...dhaka, sAdj: 5 }); assert.ok(t.sahari <= t.fajr); assert.equal(hm(t.sahari, 'Asia/Dhaka'), '05:23');
   const short = { ...dhaka, days: 29 }; assert.equal(X.buildCalendar(short, String).match(/BEGIN:VEVENT/g).length, 58); assert.equal(X.ramDay('2027-03-10', short), null);
   const far = state('Longyearbyen', 'SJ', 78.22, 15.64, 'Arctic/Longyearbyen'), first = X.times(X.startDate(far), far); if (first.asr >= first.iftar) assert.ok(X.buildReminders(far, String, 0).every(r => r.at > first.iftar + 36e5));
 });

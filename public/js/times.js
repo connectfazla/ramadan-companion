@@ -9,6 +9,7 @@ const METHODS = {
   mor: ['Morocco', custom(19, 17)], alg: ['Algeria', custom(18, 17)], tun: ['Tunisia', custom(18, 18)], jor: ['Jordan', custom(18, 18)], rus: ['Russia', custom(16, 15)],
   teh: ['Tehran (Shia)', CM.Tehran]
 };
+const methodName = key => T(METHODS[key][0]);
 const COUNTRY_METHOD = {};
 Object.entries({ kar: 'BD PK IN AF LK NP MM', uaq: 'SA YE', egy: 'EG SD LY', isna: 'US CA', moon: 'GB IE', dub: 'AE OM BH', kw: 'KW', qa: 'QA', tur: 'TR', sg: 'SG ID BN', my: 'MY', mor: 'MA EH', alg: 'DZ', tun: 'TN', jor: 'JO PS', rus: 'RU', teh: 'IR' })
   .forEach(([m, cs]) => cs.split(' ').forEach(c => COUNTRY_METHOD[c] = m));
@@ -21,15 +22,16 @@ const daysOf = s => s.days === 29 ? 29 : 30; // 29 once the moon is seen early
 
 const addDays = (d, n) => new Date(Date.parse(d + 'T00:00Z') + n * 864e5).toISOString().slice(0, 10);
 const dayDiff = (a, b) => Math.round((Date.parse(b + 'T00:00Z') - Date.parse(a + 'T00:00Z')) / 864e5);
-const fmtDate = (d, o) => new Intl.DateTimeFormat('en-GB', { ...o, timeZone: 'UTC' }).format(new Date(d + 'T00:00Z'));
+const fmtDate = (d, o) => new Intl.DateTimeFormat(S.lang === 'bn' ? 'bn-BD' : 'en-GB', { calendar: 'gregory', ...o, timeZone: 'UTC' }).format(new Date(d + 'T00:00Z'));
 const _f = {};
 const cityDate = (ts, tz) => (_f[tz] ??= new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' })).format(ts);
 
 function rules(s) {
   const c = s.place.cc, method = s.method || COUNTRY_METHOD[c] || 'mwl';
   // Keep Bangladesh's existing fasting offsets. The other corrections are specific to the default method.
-  const adj = (c === 'BD' || method === COUNTRY_METHOD[c]) && COUNTRY_ADJ[c] || [0, 0];
-  return { method, asr: s.asr || (HANAFI.includes(c) ? 'late' : 'std'), sAdj: s.sAdj ?? adj[0], iAdj: s.iAdj ?? adj[1] };
+  const official = c === 'BD' && method === 'kar'; // times come from js/bd.js, so no extra minutes
+  const adj = !official && (c === 'BD' || method === COUNTRY_METHOD[c]) && COUNTRY_ADJ[c] || [0, 0];
+  return { method, official, asr: s.asr || (HANAFI.includes(c) ? 'late' : 'std'), sAdj: s.sAdj ?? adj[0], iAdj: s.iAdj ?? adj[1] };
 }
 const isPolar = s => Math.abs(s.place.la) > 64;
 const startDate = s => addDays(LATER_START.includes(s.place.cc) ? '2027-02-09' : '2027-02-08', s.shift);
@@ -51,10 +53,16 @@ function times(d, s) {
   // The library works in UTC days. Places far from UTC (Samoa, Tonga, Kiribati) can land on the day before or after.
   const off = dayDiff(cityDate(+t.dhuhr, s.place.tz), d);
   if (off) t = new adhan.PrayerTimes(at, new Date(y, m - 1, dd + off), p);
-  const iftar = +t.maghrib + r.iAdj * 6e4;
+  let dawn = +t.fajr, sunset = +t.maghrib;
+  if (r.official) {
+    const [a, b, e, f] = BD_DISTRICTS[districtOf(s.place)], day = new Date(y, m - 1, dd), q = METHODS.kar[1](); q.rounding = adhan.Rounding.None;
+    dawn = Math.floor(new adhan.PrayerTimes(new adhan.Coordinates(a, b), day, q).fajr / 6e4) * 6e4;
+    sunset = Math.ceil(new adhan.PrayerTimes(new adhan.Coordinates(e, f), day, q).maghrib / 6e4) * 6e4;
+  }
+  const iftar = sunset + r.iAdj * 6e4;
   // A later sahari means the mosque's Fajr is later too, so sahari can never run past Fajr
-  const fajr = +t.fajr + Math.max(0, r.sAdj) * 6e4;
-  return _t[d] = { fajr, sunrise: +t.sunrise, dhuhr: +t.dhuhr, asr: +t.asr, maghrib: iftar, isha: +t.isha, sahari: +t.fajr + r.sAdj * 6e4, iftar };
+  const fajr = Math.max(+t.fajr, dawn) + Math.max(0, r.sAdj) * 6e4;
+  return _t[d] = { fajr, sunrise: +t.sunrise, dhuhr: +t.dhuhr, asr: +t.asr, maghrib: iftar, isha: +t.isha, sahari: dawn + r.sAdj * 6e4, iftar };
 }
 // Near the poles the sums can put prayers in an impossible order. No alarm is made from such a day.
 const sane = t => t.sahari <= t.fajr && t.fajr < t.dhuhr && t.dhuhr < t.asr && t.asr < t.iftar && t.iftar < t.isha;
