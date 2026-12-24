@@ -11,7 +11,7 @@ import { DatabaseSync } from 'node:sqlite';
 import webpush from 'web-push';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
-const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', json: 'application/json', webmanifest: 'application/manifest+json', png: 'image/png', woff2: 'font/woff2', otf: 'font/otf', txt: 'text/plain; charset=utf-8' };
+const TYPES = { html: 'text/html; charset=utf-8', css: 'text/css', js: 'text/javascript', json: 'application/json', webmanifest: 'application/manifest+json', png: 'image/png', woff2: 'font/woff2', otf: 'font/otf', txt: 'text/plain; charset=utf-8', xml: 'application/xml' };
 // Only real browser push services, so nobody can make this server call other addresses
 const PUSH_HOSTS = /^(fcm\.googleapis\.com|([\w-]+\.)*push\.services\.mozilla\.com|([\w-]+\.)*push\.apple\.com|([\w-]+\.)*notify\.windows\.com)$/;
 const LATE = 10 * 6e4; // a reminder more than 10 minutes late is dropped, not sent
