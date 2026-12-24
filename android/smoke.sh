@@ -13,8 +13,10 @@ adb logcat -b main -b system -b events -b crash -c || true # Android 8 can refus
 adb install -r apk/*.apk
 adb shell pm grant "$app" android.permission.POST_NOTIFICATIONS || true # Android 13 and newer
 adb shell appops set "$app" SCHEDULE_EXACT_ALARM allow || true # Android 12 and newer
-adb shell svc wifi disable
-adb shell svc data disable
+adb shell svc wifi disable || true # Android 8 reports an error even when this works
+adb shell svc data disable || true
+sleep 3
+if adb shell ping -c 1 -W 2 8.8.8.8; then echo "::error::The emulator is still online"; exit 1; fi
 adb shell input keyevent KEYCODE_WAKEUP
 adb shell wm dismiss-keyguard || true
 adb shell am start -W -n "$app/.MainActivity" | tee smoke/start.txt

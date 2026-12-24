@@ -3,6 +3,7 @@
 <p align="center">Everything for Ramadan in one free app, for any city in the world.<br>No account. No tracking. Works without internet.</p>
 <p align="center">
   <a href="https://ramadan-companion-kohl.vercel.app"><b>Open the app</b></a> ·
+  <a href="https://ramadan-companion-app.vercel.app"><b>Website</b></a> ·
   <a href="https://github.com/connectfazla/ramadan-companion/releases/latest"><b>Download for Android</b></a> ·
   <a href="docs/android.md">Android help</a>
 </p>
@@ -57,6 +58,7 @@ The app is plain HTML, CSS and JavaScript in `public/`. There is no build step.
 | Folder | What is in it |
 |---|---|
 | `public/` | The whole app. Any static host can serve it |
+| `site/` | The website about the app. Edit `site/build.mjs`, then run `node site/build.mjs` |
 | `server/` | A small Node server that also sends web notifications |
 | `android/` | The Android app, built by GitHub Actions |
 | `test/` | Tests for times, trackers, translations, reminders and the Quran text |

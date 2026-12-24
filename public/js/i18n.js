@@ -446,6 +446,8 @@ const LANGUAGES = {
 const validLanguage = lang => typeof lang === 'string' && Object.hasOwn(LANGUAGES, lang);
 const language = (lang = S.lang) => validLanguage(lang) ? LANGUAGES[lang] : LANGUAGES.en;
 const firstLanguage = () => {
+  const asked = /[?&]lang=([a-z]{2})/.exec(globalThis.location?.search)?.[1];
+  if (validLanguage(asked)) return asked;
   const prefs = (navigator.languages?.length ? navigator.languages : [navigator.language || '']).map(l => l.split('-')[0].toLowerCase());
   // Preserve the Bangla default for English phones in Bangladesh or with Bangla enabled.
   const first = prefs.find(validLanguage);

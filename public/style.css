@@ -206,3 +206,5 @@ select,input:not([type=checkbox]){border-color:color-mix(in srgb,var(--soft) 65%
 .stats:has(+.since){margin-bottom:8px}.since{margin:0 0 16px}
 main.narrow>p.note a{display:inline-block;padding:11px 0}
 .zout~.link{margin-top:14px}
+
+.ad-offer+button{margin-top:10px}

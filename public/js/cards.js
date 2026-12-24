@@ -270,7 +270,7 @@ function drawCard(canvas, type, look, data, { arch, frame, skyline, SKY }) {
     moon(rtl ? 1010 : 70, tall ? 122 : 68, tall ? 46 : 27);
     line(T('Ramadan timetable') + ' ' + year, 540, tall ? 84 : 42, tall ? 58 : 39, 700, ink, 830);
     line(city, 540, tall ? 162 : 88, tall ? 46 : 31, 550, accent, 830);
-    columns.forEach((text, j) => line(text, xs[j], top - (tall ? 38 : 21), tall ? 28 : 21, 650, accent, widths[j]));
+    [T('Day'), ...columns.slice(1)].forEach((text, j) => line(text, xs[j], top - (tall ? 38 : 21), tall ? 28 : 21, 650, accent, widths[j]));
     rows.forEach((row, i) => {
       const y = top + i * step;
       if (i % 2 === 0) { c.fillStyle = tone('#1764420d', '#ffffff0b', '#ffffff12'); c.fillRect(31, y, 1018, step); }
