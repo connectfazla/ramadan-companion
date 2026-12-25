@@ -16,7 +16,6 @@ Object.assign(BN, {
   'Charity': 'দান',
   'Look for Laylat al-Qadr in the last ten nights, especially the odd nights.': 'রমজানের শেষ দশ রাতে লাইলাতুল কদর খুঁজুন। বিশেষ করে বেজোড় রাতগুলোতে।',
   'Each night starts at sunset the evening before. Night 21 starts at Maghrib on day 20. Night 30 only comes if Ramadan lasts 30 days. Check with your mosque.': 'প্রতিটি রাত শুরু হয় আগের দিন সূর্য ডোবার সময়। ২০ রমজান মাগরিব থেকে ২১তম রাত শুরু। রমজান ৩০ দিন হলেই ৩০তম রাত হবে। আপনার মসজিদে জেনে নিন।',
-  'Your checklist stays on this phone.': 'আপনার তালিকা শুধু এই ফোনে থাকে।',
   'Night {0}': '{0}তম রাত',
   'Odd': 'বেজোড়',
   'Tonight': 'আজ রাত',

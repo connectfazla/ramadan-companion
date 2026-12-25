@@ -8,7 +8,7 @@ const read = path => readFileSync(file(path), 'utf8');
 const hasContent = existsSync(file('js/bn-content.js'));
 const languages = ['ur', 'ar', 'id', 'tr'];
 const dictionaries = languages.map(lang => 'lang/' + lang);
-const scripts = ['adhan.umd.min', 'geo', 'quran', 'duas', ...(hasContent ? ['bn-content'] : []), 'i18n', ...dictionaries, 'audio', 'guide-content', 'guide', 'quran-text', 'legal', 'bd', 'times', 'tools', 'reminders', 'cards', 'native'];
+const scripts = ['adhan.umd.min', 'geo', 'quran', 'duas', ...(hasContent ? ['bn-content'] : []), 'i18n', ...dictionaries, 'audio', 'guide-content', 'guide', 'quran-text', 'legal', 'bd', 'times', 'tools', 'reminders', 'cards', 'native', 'account'];
 const app = read('app.js');
 const context = vm.createContext({ navigator: { userAgent: '', languages: ['en', 'bn-BD'] } });
 const run = code => vm.runInContext(code, context);

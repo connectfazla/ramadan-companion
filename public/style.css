@@ -214,3 +214,6 @@ html:not([dir=rtl]) body{word-spacing:.06em}button,select,input,textarea{word-sp
 .arches b{letter-spacing:-.03em}.arches time{letter-spacing:-.04em;word-spacing:.12em}
 @container (16em <= width < 22em){html:lang(en) .arches b{font-size:.8125rem}html:lang(en) .arches time{font-size:.76rem}}
 @container (16em <= width < 20em){html:lang(en) .arches b{font-size:.74rem;letter-spacing:-.045em}}
+/* Google asks for this look on its button */
+.google{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border-color:#747775;color:#1f1f1f}.google svg{width:20px;height:20px;flex:none}
+.account{display:grid;gap:12px}.account:not(:empty){margin-bottom:22px}.account>*{margin:0}

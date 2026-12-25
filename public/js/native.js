@@ -130,6 +130,9 @@ if (Android) {
         else if (canGoBack) history.back();
         else App.minimizeApp();
       });
+      // Google sign-in happens in the browser, which then opens the app with this link
+      App.addListener('appUrlOpen', ({ url }) => options.arrive(url));
+      App.getLaunchUrl?.().then(link => { if (link?.url) options.arrive(link.url); }).catch(() => {});
       alerts.addListener('localNotificationActionPerformed', ({ notification }) => {
         if (options.sheet.open) options.sheet.close();
         location.hash = notification?.extra?.hash || 'today';

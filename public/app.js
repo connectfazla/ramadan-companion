@@ -14,13 +14,13 @@ const ICON = {
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
 
-// ---------- Saved data (stays on this device) ----------
+// ---------- Saved data (stays on this device unless the person signs in) ----------
 const blank = () => ({ lang: firstLanguage(), place: null, ok: false, method: null, asr: null, shift: 0, sAdj: null, iAdj: null, h24: !!LANGUAGES[firstLanguage()].h24, theme: 'dark', mode: inFrame ? 'preview' : 'real', slot: 'day', goal: 1, guide: blankGuide(), fav: [], size: 34, script: 'madinah', reciter: 'minshawi', mean: true, stop: null, days: 30, beads: { k: 0, n: 0 }, remind: { ...REMIND_DEFAULT }, log: { preview: null, real: {} }, made: { preview: 0, real: 0 }, seen: false });
 S = blank();
 const fill = o => { const b = blank(); for (const k in b) if (o[k] == null) o[k] = b[k]; return o; };
 const load = () => { try { S = fill({ ...blank(), ...JSON.parse(localStorage.getItem(KEY) || '{}') }); } catch {} if (!validLanguage(S.lang)) S.lang = firstLanguage(); S.size = +S.size || 34; };
 load();
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch { if (!inFrame) toast(T('Your phone’s storage is full, so this was not saved.')); return false; } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); Account.soon(); return true; } catch { if (!inFrame) toast(T('Your phone’s storage is full, so this was not saved.')); return false; } };
 const deviceTZ = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 const ALIAS = { 'Asia/Calcutta': 'Asia/Kolkata', 'Asia/Katmandu': 'Asia/Kathmandu', 'Asia/Saigon': 'Asia/Ho_Chi_Minh', 'Asia/Rangoon': 'Asia/Yangon', 'Europe/Kiev': 'Europe/Kyiv' };
 const tzName = z => ALIAS[z] || z;
@@ -199,7 +199,7 @@ const VIEWS = {
        <div class="stats"><div><b>${digits(c('ontime', 'group'))}</b>${T('On time')}</div><div><b>${digits(c('late'))}</b>${T('Late')}</div><div><b>${digits(c('missed'))}</b>${T('Missed')}</div></div><p class="note since">${T`Counted from ${fmtDate(first, { day: 'numeric', month: 'long' })} until today.`}</p>
        <section class="card narrow"><h2>${sel === td ? T('Today') : fmtDate(sel, { weekday: 'long', day: 'numeric', month: 'long' })}</h2>${prayerList(sel)}<p class="note">${T('Tap a circle to mark a prayer. Then choose how you prayed, or that you missed it.')}</p></section>`;
     } else body = `<section class="narrow">${quranBox(true)}</section>`;
-    return pageHead(T('My Ramadan')) + `<div class="wrap"><div class="seg" role="group" aria-label="${T('Tracker')}">${seg.map(([k, l]) => `<button data-act="seg" data-v="${k}" data-key="g${k}" aria-pressed="${V.seg === k}">${T(l)}</button>`).join('')}</div>${body}<p class="note">${T('Everything you mark stays on this phone, unless you save or share a backup.')}</p></div>`;
+    return pageHead(T('My Ramadan')) + `<div class="wrap"><div class="seg" role="group" aria-label="${T('Tracker')}">${seg.map(([k, l]) => `<button data-act="seg" data-v="${k}" data-key="g${k}" aria-pressed="${V.seg === k}">${T(l)}</button>`).join('')}</div>${body}<p class="note">${T('What you mark stays on this phone, unless you sign in or share a backup.')}</p></div>`;
   },
   quran() {
     return pageHead(T('Quran'), S.stop ? '' : T('All 114 surahs with their meanings.')) + `<div class="wrap">${S.stop ? `<button class="link go" data-act="resume" data-key="resume">${ic('mark')}<span><b>${T('Continue reading')}</b><small>${bookmark()}</small></span></button>` : ''}
@@ -545,6 +545,16 @@ function remindSheet() {
    ${early ? '' : act}${dl.save ? `<h3>${T('Alarms that work without internet')}</h3><p>${T('Save sehri and iftar times with your selected alarms to your phone’s calendar. If you change city, do this again.')}</p><button class="wide" data-act="ics">${T('Save calendar alarms')}</button>` : ''}<p class="note">${T('Alerts use your phone’s normal notification sound and stay quiet in silent mode. For sehri, also set your clock alarm until you trust these.')}</p>`;
 }
 
+const GOOGLE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.560 12.250c0-.780-.070-1.530-.200-2.250H12v4.260h5.920a5.060 5.060 0 0 1-2.200 3.320v2.770h3.570c2.080-1.920 3.280-4.740 3.280-8.100z"/><path fill="#34A853" d="M12 23c2.970 0 5.460-.980 7.280-2.660l-3.570-2.770c-.980.660-2.230 1.060-3.710 1.060-2.860 0-5.290-1.930-6.160-4.530H2.180v2.840A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.840 14.090a6.600 6.600 0 0 1 0-4.180V7.070H2.180a11 11 0 0 0 0 9.860z"/><path fill="#EA4335" d="M12 5.380c1.620 0 3.060.560 4.210 1.640l3.150-3.150A11 11 0 0 0 2.180 7.070l3.660 2.840C6.710 7.310 9.140 5.380 12 5.380z"/></svg>';
+// Optional account. The button appears only while Google sign-in is switched on in Supabase.
+function accountBox() {
+  const a = Account.get(), who = `<bdi>${esc(a?.email || '')}</bdi>`, google = `<button class="wide google" data-act="signin" data-key="signin">${GOOGLE}${T('Continue with Google')}</button>`;
+  const ask = (text, act, label) => `<div class="polar"><p>${text}</p><div class="step"><button class="solid" data-act="${act}" data-v="yes" data-key="${act}-yes" ${V.busy ? 'disabled' : ''}>${label}</button><button data-act="${act}" data-v="no">${T('Not now')}</button></div></div>`;
+  if (!a) return V.google ? `<p>${T('Keep your records if you lose or change your phone. An account is optional.')}</p>${google}<p class="note">${T('If you sign in, you agree that we store your name, email address and records in your account. Prayer and fasting records can show your beliefs. Your city and settings stay on this phone.')} <a href="privacy.html#account">${T('Privacy')}</a></p>` : '';
+  return `<div class="city">${ic(a.refresh && !Account.dirty() ? 'check' : 'dash')}<span><b>${T`Signed in as ${who}`}</b><small role="status">${!a.refresh ? T('Please sign in again to keep saving to your account.') : Account.dirty() ? T('Some changes are not in your account yet. We will save them when you are online.') : T('Everything is saved to your account.')}</small></span></div>${a.refresh ? '' : google}
+   ${V.ask === 'signout' ? ask(T('Your records will leave this phone and stay in your account. Sign out?'), 'signout', T('Sign out')) : V.ask === 'unaccount' ? ask(T('This deletes your account and the copy of your records on our server. It cannot be undone. The records on this phone stay.'), 'unaccount', T('Delete account'))
+    : a.refresh ? `<div class="step"><button data-act="signout" data-key="signout">${T('Sign out')}</button><button data-act="unaccount" data-key="unaccount">${T('Delete account')}</button></div>` : ''}`;
+}
 function setSheet() {
   const usual = rules({ ...S, sAdj: null, iAdj: null }), r = rules(S), step = (k, v, l, h) => `<div class="num-row"><span><b>${l}</b><small>${h}</small></span><div><button data-act="adj" data-p="${k}" data-v="-1" data-key="${k}-" aria-label="${T`${l}: less`}">−</button><output>${v}</output><button data-act="adj" data-p="${k}" data-v="1" data-key="${k}+" aria-label="${T`${l}: more`}">+</button></div></div>`, min = v => (v > 0 ? '+' : '') + T`${v} min`;
   return head(T('Settings')) + `<div class="num-row"><b>${T('Language')}</b>${languageButton()}</div><div class="city">${ic('pin')}<span><b>${esc(placeName())}</b><small>${T('Your city')}</small></span><button data-act="place">${T('Change')}</button></div>
@@ -555,9 +565,9 @@ function setSheet() {
    <label for="method">${T('How times are calculated')}</label><select id="method" data-set="method">${Object.keys(METHODS).map(k => `<option value="${k}" ${r.method === k ? 'selected' : ''}>${esc(methodName(k))}</option>`).join('')}</select><p class="note">${T('We picked the usual one for your country. Change it only if your mosque uses another.')}</p>
    <div class="pick" role="group" aria-label="${T('Look')}"><b>${T('Look')}</b><div class="seg">${[['dark', 'Dark'], ['light', 'Light']].map(([v, l]) => `<button data-act="theme" data-v="${v}" data-key="look-${v}" aria-pressed="${S.theme === v}">${T(l)}</button>`).join('')}</div></div>
    <label class="tog"><span><b>${T('24-hour clock')}</b><small>${T('Show 17:50 instead of 5:50 pm')}</small></span><input type="checkbox" role="switch" id="h24" data-set="h24" ${S.h24 ? 'checked' : ''}></label>
-   <h3>${T('Your data')}</h3><p>${T('Your trackers are saved only on this device.')} ${T('A backup file holds your trackers and your city with its rough location. Keep it private.')}</p>${V.restored ? `<div class="polar"><p>${T('This backup replaces everything now in the app.')}</p><div class="step"><button class="solid" data-act="replace" data-key="replace">${T('Replace')}</button><button data-act="replace" data-v="no">${T('Not now')}</button></div></div>` : ''}<div class="step">${dl.save ? `<button data-act="backup">${T('Save a backup')}</button>` : ''}<button data-act="restore">${T('Open a backup')}</button><button data-act="wipe">${V.wipe ? T('Tap again to delete all') : T('Delete everything')}</button></div><input type="file" id="file" accept=".json" hidden>
+   <h3>${T('Your data')}</h3><div class="account">${accountBox()}</div><p>${Account.get() ? '' : T('Your trackers are saved only on this device.')} ${T('A backup file holds your trackers and your city with its rough location. Keep it private.')}</p>${V.restored ? `<div class="polar"><p>${T('This backup replaces everything now in the app.')}</p><div class="step"><button class="solid" data-act="replace" data-key="replace">${T('Replace')}</button><button data-act="replace" data-v="no">${T('Not now')}</button></div></div>` : ''}<div class="step">${dl.save ? `<button data-act="backup">${T('Save a backup')}</button>` : ''}<button data-act="restore">${T('Open a backup')}</button><button data-act="wipe">${V.wipe ? T('Tap again to delete all') : T('Delete everything')}</button></div>${V.wipe && Account.get() ? `<p class="polar">${T('This clears this phone and signs you out. The copy in your account stays. To delete that too, delete your account first.')}</p>` : ''}<input type="file" id="file" accept=".json" hidden>
    ${canInstall() ? `<button class="wide" data-act="install">${T('Add to Home Screen')}</button>` : ''}${adSettings()}
-   <h3>${T('About')}</h3><p>${T('Free and open source. No account.')} ${window.nativeAd?.on ? T('There are no ads unless you choose to watch one.') : T('No ads and no tracking.')} ${T('City data from GeoNames.')}</p><p class="about"><a href="privacy.html">${T('Privacy')}</a> <a href="terms.html">${T('Terms of use')}</a> <a href="notices.html">${T('Credits')}</a> <a href="https://github.com/connectfazla/ramadan-companion">${T('Source code')}</a></p>`;
+   <h3>${T('About')}</h3><p>${T('Free and open source. No account needed.')} ${window.nativeAd?.on ? T('There are no ads unless you choose to watch one.') : T('No ads and no tracking.')} ${T('City data from GeoNames.')}</p><p class="about"><a href="privacy.html">${T('Privacy')}</a> <a href="terms.html">${T('Terms of use')}</a> <a href="notices.html">${T('Credits')}</a> <a href="https://github.com/connectfazla/ramadan-companion">${T('Source code')}</a></p>`;
 }
 
 // ---------- Draw ----------
@@ -623,10 +633,30 @@ let rs; const resync = quiet => { if (Push.bindAndroid) return Push.sync(); if (
   if (sheet.open && sheetDraw === remindSheet) drawSheet(); ok();
 }, 600); }); };
 const reconnect = async () => { try { await Push.connect(); await Push.forget(); } catch {} if (Push.sub && pending()) await resync(true); else if (sheet.open && sheetDraw === remindSheet) drawSheet(); };
-addEventListener('online', reconnect);
+addEventListener('online', () => { reconnect(); syncAccount(); });
 // Another tab saved something: use the newest copy, so neither tab overwrites the other
 addEventListener('storage', e => { if (e.key !== KEY || !e.newValue) return; load(); S.place ??= guessPlace(); setClock(); draw(); if (sheet.open && sheetDraw !== placeSheet && sheetDraw !== zakatSheet) drawSheet(); });
 const saveFile = async (filename, data, done) => { try { await dl.save({ filename, data }); toast(done); } catch (e) { if (e?.code !== 'declined') toast(T('Your phone could not save the file.')); } };
+
+// ---------- Account ----------
+const accountStatus = () => { if (sheet.open && sheetDraw === setSheet) drawSheet(); };
+Account.bind({ save, status: accountStatus, draw: () => { setClock(); draw(); accountStatus(); }, load: () => { load(); S.place ??= guessPlace(); try { return !!localStorage.getItem(KEY); } catch { return false; } } });
+const askGoogle = () => { if (!inFrame && !V.google) Account.available().then(on => { V.google = on; if (on) accountStatus(); }); };
+const syncAccount = () => Account.sync().catch(() => {}).then(accountStatus);
+async function arrive(url) {
+  try { if (!await Account.finish(url)) return; } catch { return toast(T('Sign-in did not work. Try again.')); }
+  await syncAccount();
+  toast(Account.dirty() ? T('Some changes are not in your account yet. We will save them when you are online.') : T('Everything is saved to your account.'));
+}
+async function leaveAccount(name, answer, work, done) {
+  if (!answer) { V.ask = name; drawSheet(); return $(`[data-key=${name}-yes]`, sheet).focus(); }
+  if (answer === 'yes') {
+    V.busy = true; drawSheet();
+    try { await work(); toast(done); } catch { toast(T('That did not work. Connect to the internet and try again.')); }
+    V.busy = false;
+  }
+  V.ask = null; accountStatus(); askGoogle();
+}
 
 // ---------- Taps ----------
 const ACT = {
@@ -648,7 +678,7 @@ const ACT = {
   land: v => { V.cc = v || null; V.q = ''; $('#find').value = ''; fillPlaces(); $('#find').focus(); sheet.scrollTop = 0; },
   city: v => { const r = CITIES[v]; setPlace(toPlace(r, TZ[r[4]])); },
   gps: (_, button) => { const current = () => sheet.open && button.isConnected; const geo = window.nativeLocation || navigator.geolocation; if (!geo) return toast(T('Location is not available. Search for your city instead.')); toast(T('Finding your city…')); geo.getCurrentPosition(async ({ coords: c }) => { await loadCities(); if (!current()) return; if (!CITIES.length) return toast(T('City list did not load. Try again.')); let b, bd = 1e9; const k = Math.cos(c.latitude * Math.PI / 180); for (const r of CITIES) { const x = r[2] - c.latitude, y = ((r[3] - c.longitude + 540) % 360 - 180) * k, q = x * x + y * y; if (q < bd) { bd = q; b = r; } } setPlace({ n: b[0], cc: b[1], la: +c.latitude.toFixed(2), lo: +c.longitude.toFixed(2), tz: TZ[b[4]], ...(b[6] && { d: b[6] }) }); }, () => current() && toast(T('Could not get your location. Search for your city instead.')), { timeout: 15000, maximumAge: 6e5 }); },
-  remind: () => { V.setup = 0; openSheet(remindSheet); }, settings: () => { V.wipe = 0; V.restored = null; openSheet(setSheet); }, dua: openDua,
+  remind: () => { V.setup = 0; openSheet(remindSheet); }, settings: () => { V.wipe = 0; V.restored = V.ask = null; openSheet(setSheet); askGoogle(); }, dua: openDua,
   mode: v => { S.mode = v; V.day = V.open = null; save(); setClock(); draw(); scrollTo(0, 0); (v === 'preview' ? $('.demo span') : $('#main')).focus({ preventScroll: true }); },
   tabs: () => $('#tabs a').focus(),
   seg: v => { V.seg = v; V.day = V.open = null; draw(); },
@@ -699,7 +729,10 @@ const ACT = {
     S = restored; setClock(); draw(); if (!save()) { S = previous; setClock(); draw(); return; }
     sheet.close(); toast(T('Backup opened')); resync();
   },
-  wipe: () => { if (!V.wipe) { V.wipe = 1; return drawSheet(); } V.wipe = 0; V.z = undefined; V.q = V.qq = V.dq = ''; Push.off(); pending(false); S = { ...blank(), lang: S.lang, place: guessPlace(), mode: S.mode, log: { preview: {}, real: {} } }; save(); setClock(); sheet.close(); draw(); toast(T('Everything was deleted, and reminders are off')); }
+  signin: () => Account.start().catch(() => toast(T('Sign-in did not work. Try again.'))),
+  signout: v => leaveAccount('signout', v, () => Account.signOut(), T('You are signed out')),
+  unaccount: v => leaveAccount('unaccount', v, () => Account.remove(), T('Your account was deleted')),
+  wipe: () => { if (!V.wipe) { V.wipe = 1; return drawSheet(); } V.wipe = 0; Account.leave(); V.z = undefined; V.q = V.qq = V.dq = ''; Push.off(); pending(false); S = { ...blank(), lang: S.lang, place: guessPlace(), mode: S.mode, log: { preview: {}, real: {} } }; save(); setClock(); sheet.close(); draw(); toast(T('Everything was deleted, and reminders are off')); }
 };
 const guide = makeGuide({ $, esc, ic, head, openSheet, drawSheet, sheet, ACT, save, draw, now, today, clock, count, plain, duaInfo, PRAYERS, commaDecimals, showAmount });
 Object.assign(ACT, guide.actions);
@@ -749,10 +782,12 @@ if (history.state?.sheet) history.replaceState(null, '');
 addEventListener('popstate', () => { if (sheet.open && !history.state?.sheet) sheet.close(); }); // Back closes the panel first
 addEventListener('hashchange', route);
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); Push.installEvent = e; if (sheet.open) { if ([remindSheet, installSheet].includes(sheetDraw)) drawSheet(); } else if (S.ok) askInstall(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (!sheet.open) { load(); S.place ??= guessPlace(); setClock(); draw(); } reconnect(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; if (!sheet.open) { load(); S.place ??= guessPlace(); setClock(); draw(); } reconnect(); syncAccount(); });
 
-Push.bindAndroid?.({ ACT, sheet, clock, toast, refresh() { draw(); if (sheet.open && sheetDraw === remindSheet) drawSheet(); } });
+Push.bindAndroid?.({ ACT, sheet, clock, toast, arrive, refresh() { draw(); if (sheet.open && sheetDraw === remindSheet) drawSheet(); } });
 setClock(); route();
+if (/[?&](code|error)=/.test(location.search)) { const url = location.href; history.replaceState(null, '', location.pathname); route(); arrive(url); }
+else if (!inFrame) syncAccount();
 if (/[?&]install\b/.test(location.search)) { history.replaceState(null, '', location.pathname + location.hash); if (canInstall() && !sheet.open) { asked('1'); showInstall(); } }
 else if (isIOS || inApp) askInstall();
 if (!S.ok && !S.seen && !inFrame && S.mode === 'real' && !sheet.open) { S.seen = true; save(); ACT.setup(0); }

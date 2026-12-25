@@ -55,6 +55,10 @@ if grep -F "$app" smoke/crashes.txt || grep -E 'am_crash|am_anr' smoke/events.tx
   exit 1
 fi
 adb exec-out screencap -p > smoke/ready.png
+# The browser must be able to return to the app after Google sign-in
+adb shell am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d "$app://signin" | tee smoke/signin.txt
+grep -F "$app/.MainActivity" smoke/signin.txt
+adb shell pidof "$app"
 test -s smoke/ready.png
 node android/alarm.mjs "$app"
 node android/ad.mjs "$app"

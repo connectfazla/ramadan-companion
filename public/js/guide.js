@@ -97,7 +97,7 @@ function makeGuide({ $, esc, ic, head, openSheet, drawSheet, sheet, ACT, save, d
     const tasks = [T('Night prayer'), T('Quran'), T('Dua'), T('Charity')];
     return `<p>${T('Look for Laylat al-Qadr in the last ten nights, especially the odd nights.')}</p>
       <p class="note">${T('Each night starts at sunset the evening before. Night 21 starts at Maghrib on day 20. Night 30 only comes if Ramadan lasts 30 days. Check with your mosque.')}</p>
-      <p class="note">${T('Your checklist stays on this phone.')}</p>
+      <p class="note">${T('What you mark stays on this phone, unless you sign in or share a backup.')}</p>
       ${guideNights(S, now()).map(({ n, date, next, sunset, dawn, tonight }) => {
         const mask = log().nights[date] || 0;
         return `<details data-night="${date}" ${tonight ? 'open' : ''}><summary><span><b>${T`Night ${n}`}</b> ${n % 2 ? `<i class="tag">${T('Odd')}</i>` : ''}
