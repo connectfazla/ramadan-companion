@@ -10,6 +10,8 @@
 
 ![The app on six phones: Today, timetable, tracker, Quran, share card and the Ramadan guide](docs/screens/app.png)
 
+15 second video: [English](https://github.com/connectfazla/ramadan-companion/releases/download/v1.2.1/ramadan-2027-en-9x16.mp4) · [বাংলা](https://github.com/connectfazla/ramadan-companion/releases/download/v1.2.1/ramadan-2027-bn-9x16.mp4)
+
 ## What it does
 
 | | |
