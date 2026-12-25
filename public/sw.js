@@ -1,7 +1,7 @@
 // Works offline, and shows reminders when the push server sends them.
 const LANGUAGE_FILES = ['js/lang/ur.js', 'js/lang/ar.js', 'js/lang/id.js', 'js/lang/tr.js'];
 importScripts('js/i18n.js', ...LANGUAGE_FILES);
-const CACHE = 'ramadan-v24';
+const CACHE = 'ramadan-v25';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'js/adhan.umd.min.js', 'js/geo.js', 'js/i18n.js', 'js/audio.js', 'js/bn-content.js', 'js/bn-places.js', 'fonts/baloo-da-2-bengali.woff2', 'js/quran.js', 'js/duas.js', 'js/bd.js', 'js/times.js', 'js/reminders.js', 'js/sky.js', 'js/tools.js', 'js/look.js', 'js/guide-content.js', 'js/guide.js', 'privacy.html', 'terms.html', 'js/legal.js', 'js/quran-text.js', 'notices.html', 'data/quran.json', 'data/cities.json', 'icons/icon-192.png', 'icons/icon-180.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/badge.png', 'fonts/plus-jakarta-sans-latin-wght-normal.woff2', 'fonts/plus-jakarta-sans-latin-ext-wght-normal.woff2', 'fonts/scheherazade-new-arabic-400-normal.woff2'];
 FILES.push(...LANGUAGE_FILES);
 FILES.push('js/cards.js', 'print.css');

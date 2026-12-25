@@ -465,7 +465,7 @@ const BN = {
 const UR = {}, AR = {}, ID = {}, TR = {};
 const LANGUAGES = {
   en: { name: 'English', locale: 'en-GB', strings: {} },
-  bn: { name: 'বাংলা', locale: 'bn-BD', strings: BN, numerals: '০১২৩৪৫৬৭৮৯',
+  bn: { name: 'বাংলা', locale: 'bn-BD-u-nu-beng', strings: BN, numerals: '০১২৩৪৫৬৭৮৯',
     edition: ['bengali_rwwad', 'রুওয়াদ অনুবাদ সেন্টার', '১.১.৪'],
     tafsir: ['bengali_mokhtasar', 'সংক্ষিপ্ত তাফসির (আল-মুখতাসার)', '১.০.০'] },
   ur: { name: 'اردو', locale: 'ur-PK-u-nu-arabext', strings: UR, rtl: true, numerals: '۰۱۲۳۴۵۶۷۸۹' },

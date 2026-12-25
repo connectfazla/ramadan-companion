@@ -72,6 +72,8 @@ test('dates, 12/24-hour clocks, numbers, durations and reordered templates', () 
   assert.equal(run("asciiDigits('১২৩.৪৫')"), '123.45');
   assert.equal(run('left(134 * 60000)'), '২ ঘণ্টা ১৪ মিনিট');
   assert.equal(run("fmtDate('2027-02-09', { year: 'numeric' })"), '২০২৭');
+  // Some iPhones write Bangla dates with 0-9 unless the locale names its digits.
+  assert.equal(run("Object.values(LANGUAGES).every(l => !l.numerals || l.locale.includes('-u-nu-'))"), true);
   assert.equal(run("countryName('BD')"), 'বাংলাদেশ');
   assert.equal(run('T`${2} of ${14} pages`'), '১৪ পাতার মধ্যে ২ পাতা');
   assert.equal(run("formatClock(Date.parse('2027-02-08T23:18Z'), S)"), 'ভোর ৫:১৮');
