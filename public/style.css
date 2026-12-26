@@ -205,6 +205,10 @@ select,input:not([type=checkbox]){border-color:color-mix(in srgb,var(--soft) 65%
 #skip:focus-visible{position:fixed;top:8px;inset-inline-start:8px;width:auto;height:auto;clip-path:none;z-index:3}
 .stats:has(+.since){margin-bottom:8px}.since{margin:0 0 16px}
 main.narrow>p.note a{display:inline-block;padding:11px 0}
+main.narrow .links{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:0;list-style:none}main.narrow .links a{display:inline-block;padding:11px 0;color:var(--g)}main.narrow .rows{display:block}
+.credit{padding:18px 0 10px;border-top:1px solid var(--line)}.credit h3{margin:0 0 6px}.credit .links+p{margin-top:12px}
+.licence{margin:6px 0 24px;padding:0 16px;border-radius:16px;background:var(--card)}html .licence summary{display:flex;justify-content:space-between;gap:16px;padding-inline:0;font-weight:600}
+.licence summary::after{content:"";flex:none;width:9px;height:9px;margin-inline-end:4px;border:solid;border-width:0 2px 2px 0;transform:translateY(-3px) rotate(45deg)}.licence[open] summary::after{transform:translateY(2px) rotate(225deg)}.licence div{padding-bottom:18px}.licence .note:first-child{margin-top:0}
 .zout~.link{margin-top:14px}
 
 .ad-offer+button{margin-top:10px}
