@@ -160,5 +160,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum --check *.sha256
+          cp "ramadan-companion-$GITHUB_REF_NAME.apk" ramadan-companion.apk # the website links to this name
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
             --title "$APP_NAME $GITHUB_REF_NAME" --generate-notes *.apk *.sha256

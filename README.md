@@ -4,7 +4,7 @@
 <p align="center">
   <a href="https://app.getramadan.info"><b>Open the app</b></a> ·
   <a href="https://getramadan.info"><b>Website</b></a> ·
-  <a href="https://github.com/connectfazla/ramadan-companion/releases/latest"><b>Download for Android</b></a> ·
+  <a href="https://github.com/connectfazla/ramadan-companion/releases/latest/download/ramadan-companion.apk"><b>Download for Android</b></a> ·
   <a href="docs/android.md">Android help</a>
 </p>
 
@@ -30,7 +30,7 @@
 
 ## Get it on your phone
 
-**Android app.** Download the `.apk` from [Releases](https://github.com/connectfazla/ramadan-companion/releases/latest) and open it. The alarms run on the phone itself, so they need no internet. There is a home screen widget too. [Step by step help](docs/android.md)
+**Android app.** [Download the app](https://github.com/connectfazla/ramadan-companion/releases/latest/download/ramadan-companion.apk) and open the file. Older versions are in [Releases](https://github.com/connectfazla/ramadan-companion/releases). The alarms run on the phone itself, so they need no internet. There is a home screen widget too. [Step by step help](docs/android.md)
 
 **iPhone.** Open [the app](https://app.getramadan.info) in Safari, tap Share, then **Add to Home Screen**.
 
