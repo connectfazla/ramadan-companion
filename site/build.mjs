@@ -4,7 +4,7 @@ const here = new URL('.', import.meta.url), HOME = 'https://getramadan.info/', A
 const T = {
   en: {
     title: 'Ramadan 2027 app: sehri and iftar time, alarms, Quran', desc: 'A free, open source Ramadan app. Sehri and iftar time for your city, alarms, prayer times, the Quran, duas and fasting trackers. No account needed.',
-    name: 'Ramadan companion', other: 'বাংলা', code: 'Source code', skip: 'Skip to content',
+    name: 'Ramadan companion', other: 'বাংলা', code: 'Source code', skip: 'Skip to content', menu: 'Menu', links: [['quran', 'Quran'], ['alarms', 'Alarms'], ['timetable', 'Timetable'], ['questions', 'Questions']], open: 'Open the app',
     h1: 'Iftar time for your city, in a free app', lead: 'Set a sehri alarm, follow prayer times, read the Quran and keep track of your fasts. You don’t need an account, and anyone can see the code.',
     apk: 'Get the Android app', web: 'Use it in your browser', ios: 'Add it to your iPhone', note: 'For Android 8 or newer. On an iPhone, open it in Safari and add it to your Home Screen.', live: 'Try the app here',
     qH: 'After iftar, the Quran is waiting where you left it', q: ['The whole Quran in Arabic, with a translation you can turn on and audio for every verse. The app remembers your last verse. Tap a verse for a short tafsir in Bangla, Arabic, Indonesian or Turkish.', 'Duas come with Arabic, pronunciation, meaning and the book they are from.'],
@@ -19,7 +19,7 @@ const T = {
   },
   bn: {
     title: 'রমজান ২০২৭: সেহরি ও ইফতারের সময়, অ্যালার্ম, কুরআন', desc: 'বিনামূল্যের ওপেন সোর্স রমজান অ্যাপ। আপনার শহরের সেহরি ও ইফতারের সময়, অ্যালার্ম, নামাজের সময়, কুরআন, দোয়া ও রোজার হিসাব। অ্যাকাউন্ট লাগে না।',
-    name: 'রমজান সঙ্গী', other: 'English', code: 'সোর্স কোড', skip: 'মূল লেখায় যান',
+    name: 'রমজান সঙ্গী', other: 'English', code: 'সোর্স কোড', skip: 'মূল লেখায় যান', menu: 'মেনু', links: [['quran', 'কুরআন'], ['alarms', 'অ্যালার্ম'], ['timetable', 'সময়সূচি'], ['questions', 'প্রশ্ন']], open: 'অ্যাপ খুলুন',
     h1: 'আপনার শহরের ইফতারের সময়, বিনামূল্যের অ্যাপে', lead: 'সেহরির অ্যালার্ম দিন, নামাজের সময় দেখুন, কুরআন পড়ুন আর রোজার হিসাব রাখুন। অ্যাকাউন্ট লাগে না, আর কোড সবার জন্য খোলা।',
     apk: 'অ্যান্ড্রয়েড অ্যাপ নিন', web: 'ব্রাউজারে ব্যবহার করুন', ios: 'আইফোনে যোগ করুন', note: 'অ্যান্ড্রয়েড ৮ বা তার নতুন ফোনে চলে। আইফোনে সাফারিতে খুলে হোম স্ক্রিনে যোগ করুন।', live: 'এখানেই অ্যাপটি চালিয়ে দেখুন',
     qH: 'ইফতারের পর যেখানে থেমেছিলেন, সেখান থেকেই কুরআন পড়ুন', q: ['পুরো কুরআন আরবিতে আছে। চাইলে অনুবাদ দেখা যায়, আর প্রতিটি আয়াত শোনা যায়। শেষ কোন আয়াত পড়েছেন, অ্যাপ তা মনে রাখে। আয়াতে চাপ দিলে সংক্ষিপ্ত তাফসির পাবেন।', 'দোয়ার সঙ্গে আছে আরবি, উচ্চারণ, অর্থ ও কোন কিতাব থেকে নেওয়া।'],
@@ -54,21 +54,24 @@ const page = l => {
 </head>
 <body>
 <a class="skip" href="#main">${t.skip}</a>
-<header><a class="brand" href="${self.replace(HOME, '/')}"><img src="${up}img/icon-192.png" width="44" height="44" alt="">${t.name}</a><nav><a href="${CODE}">${t.code}</a><a href="${l === 'bn' ? '/' : '/bn/'}" lang="${l === 'bn' ? 'en' : 'bn'}">${t.other}</a></nav></header>
+<header><div class="wrap"><a class="brand" href="${self.replace(HOME, '/')}"><img src="${up}img/icon-192.png" width="40" height="40" alt="">${t.name}</a>
+<nav id="menu" popover aria-label="${t.menu}">${t.links.map(([id, name]) => `<a href="#${id}">${name}</a>`).join('')}<a class="btn" href="${APP}?lang=${l}">${t.open}</a></nav>
+<a class="lang" href="${l === 'bn' ? '/' : '/bn/'}" lang="${l === 'bn' ? 'en' : 'bn'}">${t.other}</a><button class="menu" type="button" popovertarget="menu" aria-label="${t.menu}"><i></i></button></div></header>
 <main id="main">
 <section class="dusk"><i class="sun" aria-hidden="true"></i>${skyline('far')}
 <div class="wrap hero"><div><h1>${t.h1}</h1><p class="lead">${t.lead}</p>${go}<p class="note">${t.note}</p></div>
 <div class="try">${phone}<button class="btn small" type="button" hidden data-try="${APP}?lang=${l}">${t.live}</button></div></div></section>
-<section class="night"><div class="wrap two">${shot('hand', 1100, 1995)}<div>${text(t.qH, t.q)}</div></div></section>
-<section class="predawn"><div class="wrap two flip"><div>${text(t.aH, t.a)}</div>${shot('tilt', 760, 1778)}</div>${skyline('near')}</section>
-<section class="day"><div class="wrap"><div class="cols">${text(t.dH, t.d).replace('</h2>', '</h2><div>')}</div></div>${shot('trio', 2000, 1699)}</div>
+<section class="night"><div class="wrap two" id="quran">${shot('hand', 1100, 1995)}<div>${text(t.qH, t.q)}</div></div></section>
+<section class="predawn"><div class="wrap two flip" id="alarms"><div>${text(t.aH, t.a)}</div>${shot('tilt', 760, 1778)}</div>${skyline('near')}</section>
+<section class="day"><div class="wrap" id="timetable"><div class="cols">${text(t.dH, t.d).replace('</h2>', '</h2><div>')}</div></div>${shot('trio', 2000, 1699)}</div>
 <div class="wrap send"><div><h2>${t.cH}</h2><p>${t.c}</p></div><div class="cards">${['sunset', 'light', 'dark'].map((k, i) => `<img src="${img('card-' + k)}" width="640" height="640" loading="lazy" alt="${t.cards[i]}">`).join('')}</div></div></section>
 <section class="open"><div class="wrap two top"><div><h2>${t.oH}</h2><p>${t.o}</p><p class="go"><a class="btn dark" href="${CODE}">${t.see}</a><a class="text" href="${CODE}/issues">${t.help}</a></p></div><dl>${t.facts.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div></section>
-<section class="day faq"><div class="wrap two top"><h2>${t.fH}</h2><div>${t.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div></section>
+<section class="day faq"><div class="wrap two top" id="questions"><h2>${t.fH}</h2><div>${t.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div></section>
 <section class="end"><div class="wrap"><div><h2>${t.eH}</h2>${go}<p class="note">${t.note}</p></div><figure class="qr"><img src="${up}img/qr.svg" width="132" height="132" loading="lazy" alt=""><figcaption>${t.scan}</figcaption></figure></div>${skyline('near')}</section>
 </main>
 <footer><div class="wrap"><span>${t.name}</span><a href="${APP}privacy.html">${t.priv}</a><a href="${CODE}">${t.code}</a><a href="${CODE}/issues">${t.help}</a><a href="mailto:hello@ortha.studio">hello@ortha.studio</a></div></footer>
-<script>for(const b of document.querySelectorAll('[data-try]'))if(matchMedia('(min-width:900px) and (pointer:fine)').matches){b.hidden=false;b.onclick=()=>{const f=document.createElement('iframe'),p=b.previousElementSibling;f.src=b.dataset.try;f.title=b.textContent;f.onload=()=>{p.classList.add('on');f.focus()};p.append(f);b.remove()}}
+<script>const m=document.getElementById('menu');m.onclick=e=>{if(e.target.closest('a')&&m.matches(':popover-open'))m.hidePopover()}
+for(const b of document.querySelectorAll('[data-try]'))if(matchMedia('(min-width:900px) and (pointer:fine)').matches){b.hidden=false;b.onclick=()=>{const f=document.createElement('iframe'),p=b.previousElementSibling;f.src=b.dataset.try;f.title=b.textContent;f.onload=()=>{p.classList.add('on');f.focus()};p.append(f);b.remove()}}
 if(/iPhone|iPad|iPod/.test(navigator.userAgent))for(const a of document.querySelectorAll('[data-ios]')){a.textContent=a.dataset.ios;a.classList.remove('ghost');a.previousElementSibling.remove()}</script>
 </body>
 </html>
