@@ -1,6 +1,6 @@
 // Writes index.html (English) and bn/index.html (Bangla) from one template. Run: node site/build.mjs
 import { writeFileSync, mkdirSync } from 'node:fs';
-const here = new URL('.', import.meta.url), HOME = 'https://ramadan-companion-app.vercel.app/', APP = 'https://ramadan-companion-kohl.vercel.app/', CODE = 'https://github.com/connectfazla/ramadan-companion', APK = CODE + '/releases/latest';
+const here = new URL('.', import.meta.url), HOME = 'https://getramadan.info/', APP = 'https://app.getramadan.info/', CODE = 'https://github.com/connectfazla/ramadan-companion', APK = CODE + '/releases/latest';
 const T = {
   en: {
     title: 'Ramadan 2027 app: sehri and iftar time, alarms, Quran', desc: 'A free, open source Ramadan app. Sehri and iftar time for your city, alarms, prayer times, the Quran, duas and fasting trackers. No account needed.',
@@ -67,7 +67,7 @@ const page = l => {
 <section class="day faq"><div class="wrap two top"><h2>${t.fH}</h2><div>${t.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('')}</div></div></section>
 <section class="end"><div class="wrap"><div><h2>${t.eH}</h2>${go}<p class="note">${t.note}</p></div><figure class="qr"><img src="${up}img/qr.svg" width="132" height="132" loading="lazy" alt=""><figcaption>${t.scan}</figcaption></figure></div>${skyline('near')}</section>
 </main>
-<footer><div class="wrap"><span>${t.name}</span><a href="${APP}privacy.html">${t.priv}</a><a href="${CODE}">${t.code}</a><a href="${CODE}/issues">${t.help}</a></div></footer>
+<footer><div class="wrap"><span>${t.name}</span><a href="${APP}privacy.html">${t.priv}</a><a href="${CODE}">${t.code}</a><a href="${CODE}/issues">${t.help}</a><a href="mailto:hello@ortha.studio">hello@ortha.studio</a></div></footer>
 <script>for(const b of document.querySelectorAll('[data-try]'))if(matchMedia('(min-width:900px) and (pointer:fine)').matches){b.hidden=false;b.onclick=()=>{const f=document.createElement('iframe'),p=b.previousElementSibling;f.src=b.dataset.try;f.title=b.textContent;f.onload=()=>{p.classList.add('on');f.focus()};p.append(f);b.remove()}}
 if(/iPhone|iPad|iPod/.test(navigator.userAgent))for(const a of document.querySelectorAll('[data-ios]')){a.textContent=a.dataset.ios;a.classList.remove('ghost');a.previousElementSibling.remove()}</script>
 </body>

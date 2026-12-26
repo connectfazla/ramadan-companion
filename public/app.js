@@ -786,7 +786,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) retur
 
 Push.bindAndroid?.({ ACT, sheet, clock, toast, arrive, refresh() { draw(); if (sheet.open && sheetDraw === remindSheet) drawSheet(); } });
 setClock(); route();
-if (/[?&](code|error)=/.test(location.search)) { const url = location.href; history.replaceState(null, '', location.pathname); route(); arrive(url); }
+if (/[#&](id_token|error)=/.test(location.hash)) { const url = location.href; history.replaceState(null, '', location.pathname); route(); arrive(url); }
 else if (!inFrame) syncAccount();
 if (/[?&]install\b/.test(location.search)) { history.replaceState(null, '', location.pathname + location.hash); if (canInstall() && !sheet.open) { asked('1'); showInstall(); } }
 else if (isIOS || inApp) askInstall();

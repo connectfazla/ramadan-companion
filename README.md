@@ -2,8 +2,8 @@
 <h1 align="center">Ramadan: Sehri, Iftar &amp; Quran</h1>
 <p align="center">Everything for Ramadan in one free app, for any city in the world.<br>No account needed. No tracking. Works without internet.</p>
 <p align="center">
-  <a href="https://ramadan-companion-kohl.vercel.app"><b>Open the app</b></a> ·
-  <a href="https://ramadan-companion-app.vercel.app"><b>Website</b></a> ·
+  <a href="https://app.getramadan.info"><b>Open the app</b></a> ·
+  <a href="https://getramadan.info"><b>Website</b></a> ·
   <a href="https://github.com/connectfazla/ramadan-companion/releases/latest"><b>Download for Android</b></a> ·
   <a href="docs/android.md">Android help</a>
 </p>
@@ -32,7 +32,7 @@
 
 **Android app.** Download the `.apk` from [Releases](https://github.com/connectfazla/ramadan-companion/releases/latest) and open it. The alarms run on the phone itself, so they need no internet. There is a home screen widget too. [Step by step help](docs/android.md)
 
-**iPhone.** Open [the app](https://ramadan-companion-kohl.vercel.app) in Safari, tap Share, then **Add to Home Screen**.
+**iPhone.** Open [the app](https://app.getramadan.info) in Safari, tap Share, then **Add to Home Screen**.
 
 **Any other device.** Open the same link in a browser. After the first visit it works offline.
 
@@ -96,7 +96,7 @@ There is one small ad spot, meant only for a Google Play version. It is off, and
 
 ## Help out
 
-Ideas, corrections and translations are welcome. [Open an issue](https://github.com/connectfazla/ramadan-companion/issues) or send a pull request.
+Ideas, corrections and translations are welcome. [Open an issue](https://github.com/connectfazla/ramadan-companion/issues) or send a pull request. For anything private, write to hello@ortha.studio.
 
 - **Wrong time for your city?** Send the city, the date and a link to the official timetable.
 - **A mistake in a dua or translation?** Send the right wording with its source.

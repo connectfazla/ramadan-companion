@@ -25,7 +25,7 @@ Review the [Data safety form](https://support.google.com/googleplay/android-deve
 
 ## Main store listing
 
-Go to **Grow users → Store presence → Store listing**. Add the support email and the following English copy.
+Go to **Grow users → Store presence → Store listing**. Add the support email `hello@ortha.studio` and the following English copy.
 
 **Name:** Ramadan 2027: Sehri & Iftar
 

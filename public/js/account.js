@@ -1,7 +1,10 @@
 // Optional sign-in with Google through Supabase. The phone always keeps its own copy.
-// Both values are public. supabase/saves.sql lets each person reach only their own row.
+// These values are public. supabase/saves.sql lets each person reach only their own row.
 const CLOUD = 'https://mfmokvcszuongbhtwacr.supabase.co';
 const CLOUD_KEY = 'sb_publishable_1SNpxze3SYXYZn3MPUOeCw_Wsu4HDkK';
+const GOOGLE_ID = '101373924813-pka50jvmno6huc28hppp3rim0j98u8fh.apps.googleusercontent.com';
+// Google returns to a page of ours, so its sign-in screen names our own address. That page opens the Android app.
+const ANDROID_RETURN = 'https://app.getramadan.info/signed-in.html';
 
 // What a new phone starts with. Without it, defaults would replace saved values on first sign-in.
 const PACK_START = { goal: 1, made: 0 };
@@ -75,12 +78,13 @@ function mergePacks(base, mine, theirs) {
 const samePack = (a, b) => { const k = Object.keys(a); return k.length === Object.keys(b).length && k.every(x => a[x] === b[x]); };
 
 const Account = (() => {
-  const KEY = 'ramadan.account', VERIFIER = 'ramadan.verifier';
+  const KEY = 'ramadan.account', ASKED = 'ramadan.signin';
   let app, timer;
   const get = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
   const put = a => a ? localStorage.setItem(KEY, JSON.stringify(a)) : localStorage.removeItem(KEY);
   const base64 = bytes => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
-  const home = () => typeof Android !== 'undefined' && Android ? 'io.github.connectfazla.ramadancompanion://signin' : location.origin + location.pathname;
+  const random = () => base64(crypto.getRandomValues(new Uint8Array(32)));
+  const home = () => typeof Android !== 'undefined' && Android ? ANDROID_RETURN : location.origin + '/';
 
   async function call(path, { method = 'POST', body, token, headers } = {}) {
     const r = await fetch(CLOUD + path, {
@@ -151,18 +155,20 @@ const Account = (() => {
     soon() { if (!get()?.refresh || !me.dirty()) return; clearTimeout(timer); timer = setTimeout(() => me.sync().catch(() => {}).then(app.status), 2500); },
     async available() { try { return !!(await call('/auth/v1/settings', { method: 'GET' })).external.google; } catch { return false; } },
     async start() {
-      const verifier = base64(crypto.getRandomValues(new Uint8Array(32)));
-      localStorage.setItem(VERIFIER, verifier);
-      const hash = base64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
-      location.href = CLOUD + '/auth/v1/authorize?' + new URLSearchParams({ provider: 'google', redirect_to: home(), code_challenge: hash, code_challenge_method: 's256', prompt: 'select_account' });
+      // Google signs the hash of the nonce into its answer. Only this phone knows the nonce, so a stolen answer is useless.
+      const nonce = random(), state = S.lang + '.' + random();
+      localStorage.setItem(ASKED, JSON.stringify({ nonce, state }));
+      const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(nonce)))].map(b => b.toString(16).padStart(2, '0')).join('');
+      location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + new URLSearchParams({ client_id: GOOGLE_ID, redirect_uri: home(), response_type: 'id_token', scope: 'openid email profile', nonce: hash, state, prompt: 'select_account' });
     },
     // Google sent the person back. True once signed in, false if this link is not for us.
     async finish(url) {
-      const q = new URL(url).searchParams, code = q.get('code'), verifier = localStorage.getItem(VERIFIER);
-      if (!verifier || !code && !q.get('error')) return false;
-      localStorage.removeItem(VERIFIER);
-      if (!code) throw Error('Not signed in');
-      const s = session(await call('/auth/v1/token?grant_type=pkce', { body: { auth_code: code, code_verifier: verifier } })), old = get();
+      const q = new URLSearchParams(new URL(url).hash.slice(1)), token = q.get('id_token');
+      let asked = null; try { asked = JSON.parse(localStorage.getItem(ASKED)); } catch {}
+      if (!asked || q.get('state') !== asked.state) return false;
+      localStorage.removeItem(ASKED);
+      if (!token) throw Error('Not signed in');
+      const s = session(await call('/auth/v1/token?grant_type=id_token', { body: { provider: 'google', id_token: token, nonce: asked.nonce } })), old = get();
       put({ ...(old?.id === s.id ? { base: old.base, rev: old.rev } : { base: PACK_START, rev: 0 }), ...s });
       return true;
     },

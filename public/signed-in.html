@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Ramadan companion</title>
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script src="js/look.js"></script>
+</head>
+<body>
+<main class="wrap narrow" style="min-height:100vh">
+  <h1 class="page">Go back to the app</h1>
+  <p>Google is done. Open the app to finish signing in.</p>
+  <p><a class="btn solid" href="./">Open the app</a></p>
+</main>
+<script>
+// Google returns here when someone signs in from the Android app. Its answer goes straight on to the app.
+const answer = location.hash, lang = (/[#&]state=([a-z]{2})\./.exec(answer) || [])[1];
+const words = {
+  bn: ['অ্যাপে ফিরে যান', 'গুগলের কাজ শেষ। সাইন ইন শেষ করতে অ্যাপ খুলুন।', 'অ্যাপ খুলুন'],
+  ur: ['ایپ پر واپس جائیں', 'گوگل کا کام مکمل ہو گیا۔ سائن اِن مکمل کرنے کے لیے ایپ کھولیں۔', 'ایپ کھولیں'],
+  ar: ['ارجع إلى التطبيق', 'انتهت خطوة جوجل. افتح التطبيق لإكمال تسجيل الدخول.', 'افتح التطبيق'],
+  id: ['Kembali ke aplikasi', 'Langkah Google selesai. Buka aplikasi untuk menyelesaikan proses masuk.', 'Buka aplikasi'],
+  tr: ['Uygulamaya dönün', 'Google adımı tamamlandı. Girişi bitirmek için uygulamayı açın.', 'Uygulamayı aç']
+}[lang];
+if (words) {
+  document.documentElement.lang = lang;
+  if (lang === 'ur' || lang === 'ar') document.documentElement.dir = 'rtl';
+  ['h1', 'h1 + p', 'a'].forEach((e, i) => { document.querySelector(e).textContent = words[i]; });
+}
+if (/[#&]state=/.test(answer)) {
+  const app = 'io.github.connectfazla.ramadancompanion://signin' + answer;
+  document.querySelector('a').href = app;
+  history.replaceState(null, '', location.pathname);
+  location.href = app; // some browsers wait for a tap instead, so the button stays
+}
+</script>
+</body>
+</html>

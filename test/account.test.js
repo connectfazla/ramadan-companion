@@ -45,7 +45,7 @@ function phone(c) {
     Account.bind({ save, status() {}, draw() {}, load() { const s = localStorage.getItem('s'); if (s) S = JSON.parse(s); return !!s; } });`);
   return {
     run, store, sync: () => run('Account.sync()'), state: () => plain(run('S')), edit: code => run(code + '; save()'), account: () => plain(run('Account.get()')), dirty: () => run('Account.dirty()'),
-    async signIn() { await run('Account.start()'); assert.equal(await run(`Account.finish('https://app.test/?code=abc')`), true); await run('Account.sync()'); }
+    async signIn() { await run('Account.start()'); assert.equal(await run(`Account.finish('https://app.test/#id_token=abc&state=' + encodeURIComponent(JSON.parse(localStorage.getItem('ramadan.signin')).state))`), true); await run('Account.sync()'); }
   };
 }
 const fast = (d, f) => `(S.log.real['${d}'] ??= { p: {} }).f = '${f}'`;
@@ -102,5 +102,5 @@ test('an ended session asks to sign in again, and foreign links are ignored', as
   a.run(`localStorage.setItem('ramadan.account', JSON.stringify({ ...Account.get(), exp: 0 }))`);
   c.online = false; await assert.rejects(a.sync()); assert.ok(a.account().refresh, 'being offline is not a sign out');
   c.online = true; c.dead = true; await assert.rejects(a.sync()); assert.equal(a.account().refresh, null);
-  assert.equal(await a.run(`Account.finish('https://app.test/?code=someone-else')`), false);
+  assert.equal(await a.run(`Account.finish('https://app.test/#id_token=someone-else&state=x')`), false);
 });
