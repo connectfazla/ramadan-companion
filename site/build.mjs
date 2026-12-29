@@ -77,8 +77,9 @@ const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);if(ios||/Android/.test(na
 if(ios)for(const a of document.querySelectorAll('[data-ios]')){a.textContent=a.dataset.ios;a.classList.remove('ghost');a.previousElementSibling.remove()}</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script async src="https://us-assets.i.posthog.com/static/array.js" onload="posthog.init('phc_xzCjRBzqc3rs4XWYerUe2AYQhxRAg6DmuivJMjo9Z7rm',{api_host:'https://us.i.posthog.com',cookieless_mode:'always',autocapture:false,capture_pageleave:false,capture_performance:false,disable_session_recording:true,disable_surveys:true,advanced_disable_flags:true})"></script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-RVNRQTKW3L"></script>
-<script>window.dataLayer=[];function gtag(){dataLayer.push(arguments)}const noAds={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};gtag('consent','default',{...noAds,analytics_storage:'denied',region:'AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE GB CH'.split(' ')});gtag('consent','default',{...noAds,analytics_storage:'granted'});gtag('js',new Date());gtag('config','G-RVNRQTKW3L',{allow_google_signals:false,allow_ad_personalization_signals:false})</script>
+<script>window.dataLayer=[];function gtag(){dataLayer.push(arguments)}const noAds={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};gtag('consent','default',{...noAds,analytics_storage:'denied',region:'AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE GB CH'.split(' ')});gtag('consent','default',{...noAds,analytics_storage:'granted'});dataLayer.push({'gtm.start':Date.now(),event:'gtm.js'});
+addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;const event=a.href.endsWith('.apk')?'install_android':a.dataset.ios?(ios?'add_to_iphone':'use_in_browser'):a.href.startsWith('https://app.getramadan.info/?')?'open_app':'';if(event)dataLayer.push({event})})</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-WWHVMH8Q"></script>
 </body>
 </html>
 `;

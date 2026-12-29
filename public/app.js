@@ -799,17 +799,16 @@ if (location.hostname === 'app.getramadan.info' && !inFrame) {
   const counter = document.createElement('script');
   counter.src = '/_vercel/insights/script.js';
   document.head.append(counter);
-  // Google Analytics: no ad features, always the plain address, and no cookies in Europe, the UK or Switzerland, where they need consent.
+  // Google Tag Manager runs Google Analytics: no ad features, always the plain address, and no cookies in Europe, the UK or Switzerland, where they need consent.
   window.dataLayer = [];
   window.gtag = function () { window.dataLayer.push(arguments); };
   const noAds = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
   gtag('consent', 'default', { ...noAds, analytics_storage: 'denied', region: 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE GB CH'.split(' ') });
   gtag('consent', 'default', { ...noAds, analytics_storage: 'granted' });
-  gtag('js', new Date());
-  gtag('config', 'G-RVNRQTKW3L', { allow_google_signals: false, allow_ad_personalization_signals: false, page_location: location.origin + '/' });
+  window.dataLayer.push({ page_address: location.origin + '/', 'gtm.start': Date.now(), event: 'gtm.js' });
   const google = document.createElement('script');
   google.async = true;
-  google.src = 'https://www.googletagmanager.com/gtag/js?id=G-RVNRQTKW3L';
+  google.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WWHVMH8Q';
   document.head.append(google);
   // PostHog: one page view, no cookies, and every address of ours cut back to the home page.
   const hog = document.createElement('script');
