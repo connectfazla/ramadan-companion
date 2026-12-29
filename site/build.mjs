@@ -76,6 +76,7 @@ for(const b of document.querySelectorAll('[data-try]'))if(matchMedia('(min-width
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);if(ios||/Android/.test(navigator.userAgent))for(const n of document.querySelectorAll(ios?'[data-for=android]':'[data-for=iphone]'))n.remove();
 if(ios)for(const a of document.querySelectorAll('[data-ios]')){a.textContent=a.dataset.ios;a.classList.remove('ghost');a.previousElementSibling.remove()}</script>
 <script defer src="/_vercel/insights/script.js"></script>
+<script async src="https://us-assets.i.posthog.com/static/array.js" onload="posthog.init('phc_xzCjRBzqc3rs4XWYerUe2AYQhxRAg6DmuivJMjo9Z7rm',{api_host:'https://us.i.posthog.com',cookieless_mode:'always',autocapture:false,capture_pageleave:false,capture_performance:false,disable_session_recording:true,disable_surveys:true,advanced_disable_flags:true})"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RVNRQTKW3L"></script>
 <script>window.dataLayer=[];function gtag(){dataLayer.push(arguments)}const noAds={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};gtag('consent','default',{...noAds,analytics_storage:'denied',region:'AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE GB CH'.split(' ')});gtag('consent','default',{...noAds,analytics_storage:'granted'});gtag('js',new Date());gtag('config','G-RVNRQTKW3L',{allow_google_signals:false,allow_ad_personalization_signals:false})</script>
 </body>

@@ -811,6 +811,16 @@ if (location.hostname === 'app.getramadan.info' && !inFrame) {
   google.async = true;
   google.src = 'https://www.googletagmanager.com/gtag/js?id=G-RVNRQTKW3L';
   document.head.append(google);
+  // PostHog: one page view, no cookies, and every address of ours cut back to the home page.
+  const hog = document.createElement('script');
+  hog.async = true;
+  hog.src = 'https://us-assets.i.posthog.com/static/array.js';
+  hog.onload = () => window.posthog.init('phc_xzCjRBzqc3rs4XWYerUe2AYQhxRAg6DmuivJMjo9Z7rm', { api_host: 'https://us.i.posthog.com', cookieless_mode: 'always', autocapture: false, capture_pageleave: false, capture_performance: false, disable_session_recording: true, disable_surveys: true, advanced_disable_flags: true, before_send: event => {
+    if (event?.event !== '$pageview') return null;
+    for (const [key, value] of Object.entries(event.properties)) if (typeof value === 'string' && value.startsWith(location.origin)) event.properties[key] = location.origin + '/';
+    return event;
+  } });
+  document.head.append(hog);
 }
 Push.init().then(() => {
   if (!inFrame && !Push.bindAndroid) navigator.serviceWorker?.ready.then(reg => reg.active?.postMessage({ lang: S.lang }));
