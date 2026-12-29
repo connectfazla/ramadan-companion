@@ -805,7 +805,9 @@ if (location.hostname === 'app.getramadan.info' && !inFrame) {
   const noAds = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
   gtag('consent', 'default', { ...noAds, analytics_storage: 'denied', region: 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE GB CH'.split(' ') });
   gtag('consent', 'default', { ...noAds, analytics_storage: 'granted' });
-  window.dataLayer.push({ page_address: location.origin + '/', 'gtm.start': Date.now(), event: 'gtm.js' });
+  window.dataLayer.push({ page_address: location.origin + '/' }); // both lines are needed: Google ignores the tag's own address setting
+  gtag('set', { page_location: location.origin + '/' });
+  window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
   const google = document.createElement('script');
   google.async = true;
   google.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-WWHVMH8Q';
