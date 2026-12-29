@@ -63,7 +63,7 @@ async function sendCard(blob, saveFile) {
   return saveFile(filename, blob, T('Picture saved'));
 }
 
-function installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile, save, today, clock, currentCity, duaInfo, SKYLINE, ARCH, SKY }) {
+function installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile, save, today, clock, currentCity, duaInfo, verseCard, SKYLINE, ARCH, SKY }) {
   const cardButton = id => `<button data-act="card" data-v="${esc(id)}">${ic('share')}${T('Share a card')}</button>`;
   const cardActions = () => `<div class="acts card-links">${cardButton('month')}<button data-act="printMonth">${T('Print timetable')}</button></div>`;
   const webView = () => /Android.*; wv\)/i.test(navigator.userAgent) || typeof window.print !== 'function';
@@ -76,7 +76,7 @@ function installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile
 
   ACT.share = () => openSheet(() => head(T('Share')) + `<div class="step">${cardButton('today')}<button data-act="shareText">${T('Share times as text')}</button></div>`);
   const skyline = SKYLINE.match(/ d="([^"]+)"/)[1];
-  const types = () => ({ today: T('Today’s times'), dua: T('Dua'), month: T('Ramadan timetable'), ramadan: T('Ramadan Mubarak'), eid: T('Eid Mubarak') });
+  const types = () => ({ today: T('Today’s times'), verse: T('Verse of the day'), dua: T('Dua'), month: T('Ramadan timetable'), ramadan: T('Ramadan Mubarak'), eid: T('Eid Mubarak') });
   // Extend the arch's sides past the horizon, leaving the base open.
   const frame = ARCH.replace('96', '200').replace('64z', '168');
   let editor, revision = 0;
@@ -86,7 +86,7 @@ function installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile
 
   ACT.card = id => {
     const dua = DUAS.find(u => u.id === id) || DUAS[0];
-    editor = { type: id === 'month' || id === 'today' ? id : 'dua', dua: dua.id, name: '', size: 'square', look: S.theme };
+    editor = { type: ['month', 'today', 'verse'].includes(id) ? id : 'dua', dua: dua.id, name: '', size: 'square', look: S.theme };
     openSheet(cardSheet);
   };
   function cardSheet() {
@@ -153,7 +153,7 @@ function installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile
     $('label', box).hidden = !['ramadan', 'eid'].includes(type);
     if ($('.note', box)) $('.note', box).hidden = type !== 'month';
     button.disabled = true;
-    const original = DUAS.find(item => item.id === dua), u = duaInfo(original);
+    const original = DUAS.find(item => item.id === dua), u = type === 'verse' ? verseCard() : duaInfo(original);
     try {
       await Promise.all([document.fonts.load('500 40px Jakarta', 'Aā'), document.fonts.load('500 40px Bangla', 'ক'),
         document.fonts.load('40px Scheherazade', u.ar), document.fonts.load('700 40px Scheherazade', u.ar), document.fonts.ready]);
@@ -168,6 +168,9 @@ function installCards({ ACT, $, sheet, head, openSheet, esc, ic, toast, saveFile
         const date = (day ? T`${day} Ramadan, ` : '') + fmtDate(d, { day: 'numeric', month: 'long', year: 'numeric' });
         data = { city, date, sahari: clock(t.sahari), iftar: clock(t.iftar) };
         description = [city, date, T('Sehri ends'), data.sahari, T('Iftar'), data.iftar];
+      } else if (type === 'verse') {
+        data = u;
+        description = [u.t, u.ar, u.en, u.source];
       } else if (type === 'dua') {
         data = { ...u, source: original.g === 'Weak' ? u.s + ' · ' + u.w : u.s };
         description = [u.t, u.ar, u.en, data.source];
@@ -323,7 +326,7 @@ function drawCard(canvas, type, look, data, { arch, frame, skyline, SKY }) {
       c.fillStyle = ink; c.font = font(timeSize * fit, 700);
       c.fillText(i ? data.iftar : data.sahari, x, middle + (tall ? 218 : 136) + timeSize * fit * .32);
     });
-  } else if (type === 'dua') {
+  } else if (type === 'dua' || type === 'verse') {
     line(data.t, 540, tall ? 469 : 258, tall ? 56 : 41, 650, accent);
     // Use the tallest ink bounds in each paragraph, including marks above and below the baseline.
     function paragraph(text, top, bottom, size, arabic) {

@@ -1,5 +1,13 @@
 // English keys and numbered placeholders. Sources and editions in docs/languages.md.
 Object.assign(AR, {
+  "Verse of the day": "آية اليوم",
+  "Mercy": "الرحمة",
+  "Hope": "الرجاء",
+  "Patience": "الصبر",
+  "Gratitude": "الشكر",
+  "Trust": "التوكل",
+  "Share this verse": "شارك هذه الآية",
+  "Read it in the surah": "اقرأها في السورة",
   "Sunset sky": "سماء الغروب",
   "Sunset sky card": "بطاقة سماء الغروب",
   "Watch one short ad to use the Sunset sky card for 30 days.": "شاهد إعلانًا قصيرًا واحدًا لاستخدام بطاقة سماء الغروب لمدة 30 يومًا.",

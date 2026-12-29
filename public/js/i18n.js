@@ -1,5 +1,13 @@
 // English source strings are the keys. Keep numbered placeholders intact.
 const BN = {
+  "Verse of the day": "আজকের আয়াত",
+  "Mercy": "রহমত",
+  "Hope": "আশা",
+  "Patience": "সবর",
+  "Gratitude": "শোকর",
+  "Trust": "তাওয়াক্কুল",
+  "Share this verse": "আয়াতটি শেয়ার করুন",
+  "Read it in the surah": "সূরায় গিয়ে পড়ুন",
   "Ramadan 2027: Sehri and Iftar Time, Quran, Duas": "রমজান ২০২৭: সেহরি ও ইফতারের সময়সূচি, কুরআন ও দোয়া",
   "You can change this later in Settings.": "পরে সেটিংস থেকে বদলাতে পারবেন।",
   "Continue": "এগিয়ে যান",

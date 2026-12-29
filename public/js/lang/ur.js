@@ -1,5 +1,13 @@
 // English keys and numbered placeholders. Sources and editions in docs/languages.md.
 Object.assign(UR, {
+  "Verse of the day": "آج کی آیت",
+  "Mercy": "رحمت",
+  "Hope": "امید",
+  "Patience": "صبر",
+  "Gratitude": "شکر",
+  "Trust": "توکل",
+  "Share this verse": "یہ آیت شیئر کریں",
+  "Read it in the surah": "سورت میں پڑھیں",
   "Sunset sky": "غروب کا آسمان",
   "Sunset sky card": "غروب کے آسمان والا کارڈ",
   "Watch one short ad to use the Sunset sky card for 30 days.": "ایک مختصر اشتہار دیکھیں اور غروب کے آسمان والا کارڈ 30 دن استعمال کریں۔",

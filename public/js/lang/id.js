@@ -1,5 +1,13 @@
 // English keys and numbered placeholders. Sources and editions in docs/languages.md.
 Object.assign(ID, {
+  "Verse of the day": "Ayat hari ini",
+  "Mercy": "Rahmat",
+  "Hope": "Harapan",
+  "Patience": "Sabar",
+  "Gratitude": "Syukur",
+  "Trust": "Tawakal",
+  "Share this verse": "Bagikan ayat ini",
+  "Read it in the surah": "Baca di surahnya",
   "Sunset sky": "Langit senja",
   "Sunset sky card": "Kartu langit senja",
   "Watch one short ad to use the Sunset sky card for 30 days.": "Tonton satu iklan singkat untuk memakai kartu langit senja selama 30 hari.",

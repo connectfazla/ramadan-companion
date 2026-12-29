@@ -8,7 +8,7 @@ const read = path => readFileSync(file(path), 'utf8');
 const hasContent = existsSync(file('js/bn-content.js'));
 const languages = ['ur', 'ar', 'id', 'tr'];
 const dictionaries = languages.map(lang => 'lang/' + lang);
-const scripts = ['adhan.umd.min', 'geo', 'quran', 'duas', ...(hasContent ? ['bn-content'] : []), 'i18n', ...dictionaries, 'audio', 'guide-content', 'guide', 'quran-text', 'legal', 'bd', 'times', 'tools', 'reminders', 'cards', 'native', 'account'];
+const scripts = ['adhan.umd.min', 'geo', 'quran', 'duas', ...(hasContent ? ['bn-content'] : []), 'i18n', ...dictionaries, 'audio', 'guide-content', 'guide', 'quran-text', 'verses', 'legal', 'bd', 'times', 'tools', 'reminders', 'cards', 'native', 'account'];
 const app = read('app.js');
 const context = vm.createContext({ navigator: { userAgent: '', languages: ['en', 'bn-BD'] } });
 const run = code => vm.runInContext(code, context);
@@ -39,7 +39,7 @@ test('every UI and reminder key is translated and placeholders are preserved', (
     ...PRAYERS.flatMap(p => p.slice(1)), ...Object.values(MARKS), ...Object.values(FAST),
     ...Object.values(METHODS).map(m => m[0]), ...DUAS.map(d => d.s),
     ...SURAHS.flatMap(s => [s.note, ...(!s.n ? [s.name, s.en] : [])]).filter(Boolean),
-    ...Array.from({ length: 8 }, (_, i) => compassWord(i * 45)), ZIKR_NOTE, ZAKAT_NOTE
+    ...Array.from({ length: 8 }, (_, i) => compassWord(i * 45)), ZIKR_NOTE, ZAKAT_NOTE, ...VERSES.map(x => x.theme)
   ]`)) keys.add(key);
   for (const [, label] of app.matchAll(/\['\w+', '([A-Z][^']*)'\]/g)) keys.add(label);
   for (const label of ['n/a', 'Saved', 'Short surahs', 'gold', 'silver', 'once', 'twice', 'three times', 'N', 'S', 'E', 'W']) keys.add(label);
