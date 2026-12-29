@@ -424,7 +424,7 @@ Object.assign(AR, {
   "You are signed out": "تم تسجيل خروجك",
   "Your account was deleted": "حُذف حسابك",
   "That did not work. Connect to the internet and try again.": "لم ينجح ذلك. اتصل بالإنترنت وحاول مرة أخرى.",
-  "No ads and no tracking.": "بلا إعلانات أو تتبع.",
+  "No ads.": "بلا إعلانات.",
   "City data from GeoNames.": "بيانات المدن من جيو نيمز.",
   "Privacy": "الخصوصية",
   "Credits": "المصادر",

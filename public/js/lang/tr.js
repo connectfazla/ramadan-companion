@@ -424,7 +424,7 @@ Object.assign(TR, {
   "You are signed out": "Çıkış yaptınız",
   "Your account was deleted": "Hesabınız silindi",
   "That did not work. Connect to the internet and try again.": "İşlem tamamlanamadı. İnternete bağlanıp yeniden deneyin.",
-  "No ads and no tracking.": "Reklam ve izleme yok.",
+  "No ads.": "Reklam yok.",
   "City data from GeoNames.": "Şehir verileri GeoNames’ten alınmıştır.",
   "Privacy": "Gizlilik",
   "Credits": "Kaynaklar",

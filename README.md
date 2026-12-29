@@ -1,6 +1,6 @@
 <p align="center"><img src="public/icons/icon-192.png" width="96" alt=""></p>
 <h1 align="center">Ramadan: Sehri, Iftar &amp; Quran</h1>
-<p align="center">Everything for Ramadan in one free app, for any city in the world.<br>No account needed. No tracking. Works without internet.</p>
+<p align="center">Everything for Ramadan in one free app, for any city in the world.<br>No account needed. Works without internet.</p>
 <p align="center">
   <a href="https://app.getramadan.info"><b>Open the app</b></a> ·
   <a href="https://getramadan.info"><b>Website</b></a> ·
@@ -90,7 +90,7 @@ Every push builds a test APK in the cloud and opens it on an Android emulator. P
 
 ## Privacy
 
-Your city and trackers stay on your phone. If you choose to sign in with Google, a copy of your trackers, bookmark, saved duas and goal is kept in your account on Supabase, and you can delete it in Settings. Your city is never part of it. The app has no analytics. If you turn on notifications on the website, the server keeps your browser's push address and a list of times with short messages, and those times can hint at your region. The Android app sends nothing to that server. When you listen to the Quran, the audio host sees your internet address. The same is true when you open Tafsir Ahsanul Bayan. Full text: [privacy policy](public/privacy.html) and [terms of use](public/terms.html).
+Your city and trackers stay on your phone. If you choose to sign in with Google, a copy of your trackers, bookmark, saved duas and goal is kept in your account on Supabase, and you can delete it in Settings. Your city is never part of it. The Android app has no analytics. The websites count visits with Vercel Web Analytics and Google Analytics. Google sets cookies only outside the EEA, the UK and Switzerland, its ad features are off, and neither learns which part of the app you open. If you turn on notifications on the website, the server keeps your browser's push address and a list of times with short messages, and those times can hint at your region. The Android app sends nothing to that server. When you listen to the Quran, the audio host sees your internet address. The same is true when you open Tafsir Ahsanul Bayan. Full text: [privacy policy](public/privacy.html) and [terms of use](public/terms.html).
 
 There is one small ad spot, meant only for a Google Play version. It is off, and it never appears near the Quran, duas or trackers.
 

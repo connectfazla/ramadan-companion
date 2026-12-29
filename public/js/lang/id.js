@@ -424,7 +424,7 @@ Object.assign(ID, {
   "You are signed out": "Anda sudah keluar",
   "Your account was deleted": "Akun Anda sudah dihapus",
   "That did not work. Connect to the internet and try again.": "Tidak berhasil. Sambungkan ke internet, lalu coba lagi.",
-  "No ads and no tracking.": "Tanpa iklan dan pelacakan.",
+  "No ads.": "Tanpa iklan.",
   "City data from GeoNames.": "Data kota dari GeoNames.",
   "Privacy": "Privasi",
   "Credits": "Sumber",

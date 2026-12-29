@@ -424,7 +424,7 @@ Object.assign(UR, {
   "You are signed out": "آپ سائن آؤٹ ہو گئے ہیں",
   "Your account was deleted": "آپ کا اکاؤنٹ حذف ہو گیا ہے",
   "That did not work. Connect to the internet and try again.": "یہ کام نہیں ہو سکا۔ انٹرنیٹ سے جڑ کر دوبارہ کوشش کریں۔",
-  "No ads and no tracking.": "نہ اشتہار، نہ نگرانی۔",
+  "No ads.": "کوئی اشتہار نہیں۔",
   "City data from GeoNames.": "شہروں کی معلومات جیو نیمز سے ہیں۔",
   "Privacy": "رازداری",
   "Credits": "ماخذ",

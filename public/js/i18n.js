@@ -424,7 +424,7 @@ const BN = {
   "You are signed out": "আপনি সাইন আউট করেছেন",
   "Your account was deleted": "আপনার অ্যাকাউন্ট মুছে ফেলা হয়েছে",
   "That did not work. Connect to the internet and try again.": "কাজটি হয়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।",
-  "No ads and no tracking.": "বিজ্ঞাপন নেই। আপনি কী করেন, আমরা তার খোঁজ রাখি না।",
+  "No ads.": "বিজ্ঞাপন নেই।",
   "City data from GeoNames.": "শহরের তথ্য জিওনেমস থেকে।",
   "Privacy": "গোপনীয়তা",
   "Credits": "কৃতজ্ঞতা",

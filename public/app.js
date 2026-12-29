@@ -567,7 +567,7 @@ function setSheet() {
    <label class="tog"><span><b>${T('24-hour clock')}</b><small>${T('Show 17:50 instead of 5:50 pm')}</small></span><input type="checkbox" role="switch" id="h24" data-set="h24" ${S.h24 ? 'checked' : ''}></label>
    <h3>${T('Your data')}</h3><div class="account">${accountBox()}</div><p>${Account.get() ? '' : T('Your trackers are saved only on this device.')} ${T('A backup file holds your trackers and your city with its rough location. Keep it private.')}</p>${V.restored ? `<div class="polar"><p>${T('This backup replaces everything now in the app.')}</p><div class="step"><button class="solid" data-act="replace" data-key="replace">${T('Replace')}</button><button data-act="replace" data-v="no">${T('Not now')}</button></div></div>` : ''}<div class="step">${dl.save ? `<button data-act="backup">${T('Save a backup')}</button>` : ''}<button data-act="restore">${T('Open a backup')}</button><button data-act="wipe">${V.wipe ? T('Tap again to delete all') : T('Delete everything')}</button></div>${V.wipe && Account.get() ? `<p class="polar">${T('This clears this phone and signs you out. The copy in your account stays. To delete that too, delete your account first.')}</p>` : ''}<input type="file" id="file" accept=".json" hidden>
    ${canInstall() ? `<button class="wide" data-act="install">${T('Add to Home Screen')}</button>` : ''}${adSettings()}
-   <h3>${T('About')}</h3><p>${T('Free and open source. No account needed.')} ${window.nativeAd?.on ? T('There are no ads unless you choose to watch one.') : T('No ads and no tracking.')} ${T('City data from GeoNames.')}</p><p class="about"><a href="privacy.html">${T('Privacy')}</a> <a href="terms.html">${T('Terms of use')}</a> <a href="notices.html">${T('Credits')}</a> <a href="https://github.com/connectfazla/ramadan-companion">${T('Source code')}</a></p>`;
+   <h3>${T('About')}</h3><p>${T('Free and open source. No account needed.')} ${window.nativeAd?.on ? T('There are no ads unless you choose to watch one.') : T('No ads.')} ${T('City data from GeoNames.')}</p><p class="about"><a href="privacy.html">${T('Privacy')}</a> <a href="terms.html">${T('Terms of use')}</a> <a href="notices.html">${T('Credits')}</a> <a href="https://github.com/connectfazla/ramadan-companion">${T('Source code')}</a></p>`;
 }
 
 // ---------- Draw ----------
@@ -791,6 +791,27 @@ else if (!inFrame) syncAccount();
 if (/[?&]install\b/.test(location.search)) { history.replaceState(null, '', location.pathname + location.hash); if (canInstall() && !sheet.open) { asked('1'); showInstall(); } }
 else if (isIOS || inApp) askInstall();
 if (!S.ok && !S.seen && !inFrame && S.mode === 'real' && !sheet.open) { S.seen = true; save(); ACT.setup(0); }
+// Count visits on our own website only, never in the Android app. The address is always the plain home page:
+// the real one can hold a sign-in token, and shows which part of the app is open.
+if (location.hostname === 'app.getramadan.info' && !inFrame) {
+  window.va = (...args) => (window.vaq ||= []).push(args);
+  window.va('beforeSend', event => ({ ...event, url: location.origin + '/' }));
+  const counter = document.createElement('script');
+  counter.src = '/_vercel/insights/script.js';
+  document.head.append(counter);
+  // Google Analytics: no ad features, always the plain address, and no cookies in Europe, the UK or Switzerland, where they need consent.
+  window.dataLayer = [];
+  window.gtag = function () { window.dataLayer.push(arguments); };
+  const noAds = { ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' };
+  gtag('consent', 'default', { ...noAds, analytics_storage: 'denied', region: 'AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE GB CH'.split(' ') });
+  gtag('consent', 'default', { ...noAds, analytics_storage: 'granted' });
+  gtag('js', new Date());
+  gtag('config', 'G-RVNRQTKW3L', { allow_google_signals: false, allow_ad_personalization_signals: false, page_location: location.origin + '/' });
+  const google = document.createElement('script');
+  google.async = true;
+  google.src = 'https://www.googletagmanager.com/gtag/js?id=G-RVNRQTKW3L';
+  document.head.append(google);
+}
 Push.init().then(() => {
   if (!inFrame && !Push.bindAndroid) navigator.serviceWorker?.ready.then(reg => reg.active?.postMessage({ lang: S.lang }));
   if (Push.sub && !Push.bindAndroid) resync();

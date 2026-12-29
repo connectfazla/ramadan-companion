@@ -31,5 +31,8 @@
 for(const b of document.querySelectorAll('[data-try]'))if(matchMedia('(min-width:900px) and (pointer:fine)').matches){b.hidden=false;b.onclick=()=>{const f=document.createElement('iframe'),p=b.previousElementSibling;f.src=b.dataset.try;f.title=b.textContent;f.onload=()=>{p.classList.add('on');f.focus()};p.append(f);b.remove()}}
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent);if(ios||/Android/.test(navigator.userAgent))for(const n of document.querySelectorAll(ios?'[data-for=android]':'[data-for=iphone]'))n.remove();
 if(ios)for(const a of document.querySelectorAll('[data-ios]')){a.textContent=a.dataset.ios;a.classList.remove('ghost');a.previousElementSibling.remove()}</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-RVNRQTKW3L"></script>
+<script>window.dataLayer=[];function gtag(){dataLayer.push(arguments)}const noAds={ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'};gtag('consent','default',{...noAds,analytics_storage:'denied',region:'AT BE BG HR CY CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE GB CH'.split(' ')});gtag('consent','default',{...noAds,analytics_storage:'granted'});gtag('js',new Date());gtag('config','G-RVNRQTKW3L',{allow_google_signals:false,allow_ad_personalization_signals:false})</script>
 </body>
 </html>
