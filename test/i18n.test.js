@@ -8,7 +8,7 @@ const read = path => readFileSync(file(path), 'utf8');
 const hasContent = existsSync(file('js/bn-content.js'));
 const languages = ['ur', 'ar', 'id', 'tr'];
 const dictionaries = languages.map(lang => 'lang/' + lang);
-const scripts = ['adhan.umd.min', 'geo', 'quran', 'duas', ...(hasContent ? ['bn-content'] : []), 'i18n', ...dictionaries, 'audio', 'guide-content', 'guide', 'quran-text', 'verses', 'legal', 'bd', 'times', 'tools', 'reminders', 'cards', 'native', 'account'];
+const scripts = ['adhan.umd.min', 'geo', 'quran', 'duas', ...(hasContent ? ['bn-content'] : []), 'i18n', ...dictionaries, 'audio', 'guide-content', 'guide', 'quran-text', 'verses', 'legal', 'bd', 'times', 'tools', 'reminders', 'cards', 'native', 'account', 'howto'];
 const app = read('app.js');
 const context = vm.createContext({ navigator: { userAgent: '', languages: ['en', 'bn-BD'] } });
 const run = code => vm.runInContext(code, context);
@@ -20,7 +20,7 @@ const BN = run('BN');
 
 test('every UI and reminder key is translated and placeholders are preserved', () => {
   const keys = new Set();
-  for (const path of ['app.js', 'sw.js', 'js/i18n.js', 'js/audio.js', 'js/quran-text.js', 'js/legal.js', 'js/times.js', 'js/tools.js', 'js/reminders.js', 'js/guide.js', 'js/guide-content.js', ...dictionaries.map(name => 'js/' + name + '.js'), 'js/cards.js', 'js/native.js']) {
+  for (const path of ['app.js', 'sw.js', 'js/i18n.js', 'js/audio.js', 'js/quran-text.js', 'js/legal.js', 'js/times.js', 'js/tools.js', 'js/reminders.js', 'js/guide.js', 'js/guide-content.js', ...dictionaries.map(name => 'js/' + name + '.js'), 'js/cards.js', 'js/native.js', 'js/howto.js']) {
     const source = read(path);
     for (const [, , key] of source.matchAll(/\bT\(\s*(['"])(.*?)\1\s*\)/g)) keys.add(key);
     for (const [, template] of source.matchAll(/\bT`([^`]*)`/g)) {
@@ -39,7 +39,7 @@ test('every UI and reminder key is translated and placeholders are preserved', (
     ...PRAYERS.flatMap(p => p.slice(1)), ...Object.values(MARKS), ...Object.values(FAST),
     ...Object.values(METHODS).map(m => m[0]), ...DUAS.map(d => d.s),
     ...SURAHS.flatMap(s => [s.note, ...(!s.n ? [s.name, s.en] : [])]).filter(Boolean),
-    ...Array.from({ length: 8 }, (_, i) => compassWord(i * 45)), ZIKR_NOTE, ZAKAT_NOTE, ...VERSES.map(x => x.theme)
+    ...Array.from({ length: 8 }, (_, i) => compassWord(i * 45)), ZIKR_NOTE, ZAKAT_NOTE, ...VERSES.map(x => x.theme), ...HOW_WORDS
   ]`)) keys.add(key);
   for (const [, label] of app.matchAll(/\['\w+', '([A-Z][^']*)'\]/g)) keys.add(label);
   for (const label of ['n/a', 'Saved', 'Short surahs', 'gold', 'silver', 'once', 'twice', 'three times', 'N', 'S', 'E', 'W']) keys.add(label);

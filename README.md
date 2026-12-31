@@ -32,7 +32,7 @@
 
 **Android app.** [Download the app](https://github.com/connectfazla/ramadan-companion/releases/latest/download/ramadan-companion.apk) and open the file. Older versions are in [Releases](https://github.com/connectfazla/ramadan-companion/releases). The alarms run on the phone itself, so they need no internet. There is a home screen widget too. [Step by step help](docs/android.md)
 
-**iPhone.** Open [the app](https://app.getramadan.info) in Safari, tap Share, then **Add to Home Screen**.
+**iPhone.** Open [this link](https://app.getramadan.info/?install) in Safari. It plays each tap for your version of iOS.
 
 **Any other device.** Open the same link in a browser. After the first visit it works offline.
 

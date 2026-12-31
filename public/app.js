@@ -260,7 +260,7 @@ const drawSheet = () => {
   const el = document.activeElement, key = el.dataset.key;
   const selector = key ? `[data-key="${CSS.escape(key)}"]` : el.id ? '#' + CSS.escape(el.id) : `[data-act="${el.dataset.act}"]`;
   const y = sheet.scrollTop, place = verseNow; sheet.innerHTML = sheetDraw();
-  recitation.draw();
+  recitation.draw(); requestAnimationFrame(() => How.play($('.howto', sheet))); // after the sheet opens, when its sizes are known
   if (sheet.open) { ($(selector, sheet) || $('.sh button', sheet)).focus({ preventScroll: true }); sheet.scrollTop = y; keepVerse(place); }
 };
 // Turning the phone or changing the text size moves every line. Remember the verse at the top and go back to it.
@@ -533,12 +533,9 @@ const setupSheet = () => {
 const inApp = /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|; wv\)/.test(navigator.userAgent), onAndroid = /Android/.test(navigator.userAgent);
 const canInstall = () => (isIOS || onAndroid) && !inFrame && !Push.bindAndroid && !isInstalled();
 const asked = v => { try { return v ? localStorage.setItem('ramadan.install', v) : localStorage.getItem('ramadan.install'); } catch { return v; } };
+const howTo = () => howDemo(installPath(navigator.userAgent, { inApp, ios: isIOS, canPrompt: !!Push.installEvent, newShare: CSS.supports('animation-timeline', 'scroll()') }));
 function installSheet() {
-  const how = l => `<ol class="how">${l.map(x => `<li>${x}</li>`).join('')}</ol>`;
-  const body = inApp ? how([T('Tap <b>•••</b> or <b>⋮</b> at the top and choose to open this page in your browser.'), T('There, tap <b>Add to Home Screen</b> again.')])
-    : isIOS ? how([ic('share') + T('Tap <b>Share</b>. If you do not see it, tap <b>•••</b> first.'), T('Choose <b>Add to Home Screen</b>, then <b>Add</b>.'), T('Open <b>Ramadan</b> from your Home Screen.')]) + `<p class="note">${T('The Home Screen app keeps its own records, so add it before you mark your fasts.')}</p>`
-    : Push.installEvent ? `<button class="solid wide" data-act="install" data-key="next">${T('Add to Home Screen')}</button>` : how([T('Tap <b>⋮</b> at the top of your browser.'), T('Choose <b>Add to Home Screen</b> or <b>Install app</b>.')]);
-  return `<div class="setup keep">${head(T('Add to Home Screen'))}<div class="city"><img src="icons/icon-192.png" width="56" height="56" alt=""><span><b>${T('Ramadan companion')}</b><small>${T('It opens like an app and works without internet.')}</small></span></div>${body}
+  return `<div class="setup keep">${head(T('Add to Home Screen'))}<p>${T('It opens like an app and works without internet.')}</p>${Push.installEvent && !inApp && !isIOS ? `<button class="solid wide" data-act="install" data-key="next">${T('Add to Home Screen')}</button>` : ''}${howTo()}${isIOS && !inApp ? `<p class="note">${T('The Home Screen app keeps its own records, so add it before you mark your fasts.')}</p>` : ''}
    ${onAndroid ? `<h3>${T('Get alarms on this phone')}</h3><p>${T('The Android app has its own alarms. They work without internet.')}</p><p><a class="btn ${Push.installEvent ? '' : 'solid'} wide" href="https://github.com/connectfazla/ramadan-companion/releases/latest/download/ramadan-companion.apk">${T('Get the Android app')}</a></p>` : ''}<button class="wide" data-act="later" data-key="later">${T('Not now')}</button></div>`;
 }
 const showInstall = () => { openSheet(installSheet); const h = $('#sheet-title', sheet); h.tabIndex = -1; h.focus({ preventScroll: true }); };
@@ -551,10 +548,9 @@ function remindSheet() {
   const r = S.remind, t = times(ramDay(cityDate(Date.now(), S.place.tz), S) ? cityDate(Date.now(), S.place.tz) : startDate(S), S), st = Push.state();
   const tog = (k, l, s) => `<label class="tog"><span><b>${l}</b><small>${s}</small></span><input type="checkbox" role="switch" id="r-${k}" data-key="r-${k}" data-rem="${k}" ${r[k] ? 'checked' : ''}></label>`;
   const pick = (k, opts, l) => `<label class="pick" for="r-${k}">${l}<select id="r-${k}" data-key="r-${k}" data-rem="${k}">${opts.map(o => `<option value="${o}" ${r[k] === o ? 'selected' : ''}>${T`${o} minutes before`}</option>`).join('')}</select></label>`;
-  const steps = l => `<ol class="how">${l.map(x => `<li>${x}</li>`).join('')}</ol>`;
   const act = Push.controls?.() ?? {
     preview: `<h3>${T('Turn on')}</h3><p>${T('Notifications start working when this app is on its own web address. This preview link cannot send them.')}</p>`,
-    'install-ios': `<h3>${T('First, add the app to your Home Screen')}</h3>${steps([T('Tap the <b>Share</b> button in Safari.'), T('Choose <b>Add to Home Screen</b>, then <b>Add</b>.'), T('Open <b>Ramadan</b> from your Home Screen and come back here.')])}<p class="note">${T('iPhone allows notifications only from the Home Screen app.')}</p>`,
+    'install-ios': `<h3>${T('First, add the app to your Home Screen')}</h3>${howTo()}<p class="note">${T('iPhone allows notifications only from the Home Screen app.')}</p>`,
     none: /Android/.test(navigator.userAgent) ? `<h3>${T('Get alarms on this phone')}</h3><p>${T('The Android app has its own alarms. They work without internet.')}</p><p><a class="btn solid wide" href="https://github.com/connectfazla/ramadan-companion/releases/latest/download/ramadan-companion.apk">${T('Get the Android app')}</a></p>`
       : `<h3>${T('Turn on')}</h3><p>${T('This browser cannot get notifications right now. Use the calendar alarms below, or open the app in Chrome or Safari.')}</p>`,
     blocked: `<h3>${T('Notifications are blocked')}</h3><p>${T('Open your phone settings, find this app or your browser, and allow notifications. Then come back here.')}</p>`,
@@ -741,6 +737,8 @@ const ACT = {
   shareText: async () => { const d = ramDay(today(), S) ? today() : startDate(S), t = times(d, S), text = T`Ramadan times for ${currentCity()}, ${fmtDate(d, { weekday: 'long', day: 'numeric', month: 'long' })}\nSahari ends: ${clock(t.sahari)}\nIftar: ${clock(t.iftar)}`; try { if (window.nativeShare) await window.nativeShare({ text }); else if (navigator.share) await navigator.share({ text, ...(inFrame ? {} : { url: location.origin + location.pathname }) }); else { await navigator.clipboard.writeText(text); toast(T('Times copied. Paste them in a message.')); } } catch (e) { if (e.name !== 'AbortError') toast(T('Your phone did not allow sharing.')); } },
   adj: (v, b) => { const k = b.dataset.p, r = rules(S), lim = k === 'shift' ? 2 : 30; S[k] = Math.min(lim, Math.max(-lim, (k === 'shift' ? S.shift : r[k]) + +v)); save(); setClock(); draw(); drawSheet(); resync(); },
   install: async () => { const e = Push.installEvent; if (!e) return showInstall(); Push.installEvent = null; await e.prompt(); const { outcome } = await e.userChoice; if (sheetDraw === installSheet && outcome === 'accepted') ACT.later(); else if (sheet.open) drawSheet(); },
+  'how-play': () => How.toggle(),
+  'how-step': v => How.step(+v),
   later: () => { if (!S.ok && !S.seen) { S.seen = true; save(); ACT.setup(0); } else sheet.close(); },
   'push-on': async () => { if (!S.ok) { toast(T('First check that your city is right.')); return ACT.place(); } try { toast(await Push.on(buildReminders(S, clock)) ? T('Reminders are on') : T('Notifications were not allowed.')); } catch (e) { console.error(e); toast(T('Could not turn on notifications. Try again.')); } drawSheet(); draw(); },
   'push-test': async () => { try { await Push.test(); toast(T('Sent. It should arrive in a few seconds.')); } catch { toast(T('The test did not go through. Try again.')); } },
